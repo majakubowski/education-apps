@@ -216,6 +216,7 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
 .semantics-demo-item {padding:7px 11px;border:1px solid #dbe4fb;border-radius:8px;background:#eef2ff;font-weight:650;}
 .semantics-demo-item + .semantics-demo-item {margin-top:6px;}
 .lab-advanced {border-top:1px solid #e4e9f2;margin-top:19px;padding-top:13px;}
+.lab-advanced.lab-html-source {border-top:0;margin-top:6px;padding-top:0;}
 .lab-advanced summary {cursor:pointer;color:#414aaf;font-weight:820;padding:8px 0;font-size:13px;}
 .lab-advanced summary:hover {text-decoration:underline;}
 .lab-advanced p {font-size:13px;color:#4b5a70;line-height:1.75;}
@@ -1453,7 +1454,8 @@ ${LAB_GALLERY_ITEMS}
       source=GALLERY_HTML;
       html=makeLab('Ile kolumn się zmieści?','Zmień szerokość podglądu i policz kolumny.',
         `<div class="lab-controls">${labSelect('gallery-width','Szerokość podglądu',['460px','330px','240px'],'460px')}</div>
-         <div class="media-stage"><iframe id="gallery-frame" class="media-frame" sandbox="" title="Responsywna galeria"></iframe></div>`);
+         <div class="media-stage"><iframe id="gallery-frame" class="media-frame" sandbox="" title="Responsywna galeria"></iframe></div>
+         <pre class="lab-code">${escapeHTML(task.answerCSS)}</pre>`);
       initializer=()=>{
         const frame=$('gallery-frame'),width=$('gallery-width');
         frame.style.height='370px';
@@ -1515,40 +1517,57 @@ ${LAB_GALLERY_ITEMS}
       break;
     }
     case 48: {
-      source=`<header>
-  Szkolny magazyn
-  <nav>
-    <span>Start</span>
-    <span>Artykuły</span>
-    <span>Kontakt</span>
-  </nav>
-</header>
-<div class="project-cols">
-  <main>
-    <article>
-      main → article<br>
-      <strong>Nowa wycieczka</strong>
-      <p>Opis i zdjęcie...</p>
-    </article>
-  </main>
-  <aside>aside<br>Ciekawostki</aside>
-</div>
-<footer>footer → Stopka</footer>`;
+      source=`<div class="project-demo">
+  <header>
+    Szkolny magazyn
+    <nav>
+      <span>Start</span>
+      <span>Artykuły</span>
+      <span>Kontakt</span>
+    </nav>
+  </header>
+  <div class="project-cols">
+    <main>
+      <article>
+        main → article<br>
+        <strong>Nowa wycieczka</strong>
+        <p>Opis i zdjęcie...</p>
+      </article>
+    </main>
+    <aside>aside<br>Ciekawostki</aside>
+  </div>
+  <footer>footer → Stopka</footer>
+</div>`;
       html=makeLab('Projekt końcowy — wygląd szeroki i wąski','Ten sam zestaw semantycznych elementów może przyjąć różny układ na różnych ekranach.',
         `<div class="lab-control" style="max-width:245px;margin-bottom:12px">${labSelect('project-view','Przełącz makietę',['Komputer','Telefon'],'Komputer')}</div>
-         <div class="project-demo" id="project-demo">${source}</div>
+         ${source}
+         <pre class="lab-code">.project-demo .project-cols {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+}
+.project-demo.compact .project-cols {
+  grid-template-columns: 1fr;
+}</pre>
          <p class="lab-caption">To makieta poglądowa, nie obowiązkowy wzór rozwiązania. Kod HTML pozostaje semantyczny, a CSS zmienia układ.</p>`);
-      initializer=()=>{const update=()=>{$('project-demo').classList.toggle('compact',$('project-view').value==='Telefon');};$('project-view').addEventListener('input',update);update();};
+      initializer=()=>{
+        const preview=host.querySelector('.project-demo'),view=$('project-view');
+        const update=()=>{preview.classList.toggle('compact',view.value==='Telefon');};
+        view.addEventListener('input',update);update();
+      };
       break;
     }
   }
   host.hidden=!html;
   host.innerHTML=html;
-  if(source)host.querySelector('.lab-body').insertAdjacentHTML('beforeend',`
-    <details class="lab-advanced">
-      <summary>Pokaż kod HTML</summary>
-      <pre class="lab-code" data-language="html">${escapeHTML(source)}</pre>
-    </details>`);
+  if(source){
+    const cssExample=Array.from(host.querySelectorAll('.lab-code:not([data-language]), .demo-rule, .emmet-scroll')).at(-1);
+    cssExample.insertAdjacentHTML('afterend',`
+      <details class="lab-advanced lab-html-source">
+        <summary>Pokaż kod HTML</summary>
+        <pre class="lab-code" data-language="html">${escapeHTML(source)}</pre>
+      </details>`);
+  }
   host.querySelectorAll('.lab-code').forEach(block=>setHighlightedExample(block,block.textContent,block.dataset.language||'css'));
   if(initializer)initializer();
 }
