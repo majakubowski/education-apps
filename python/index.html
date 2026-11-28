@@ -311,6 +311,28 @@
 @media(max-width:1100px){.lesson-layout.practice-mode{grid-template-columns:1fr}.lesson-notes{position:static}}
 @media(max-width:570px){.guided-trace li{flex-wrap:wrap;gap:5px}.guided-trace strong{flex-basis:calc(100% - 42px);max-width:none}.guided-trace span{margin-left:37px;flex-basis:100%}}
 .prymo-external{line-height:1.75}.prymo-label{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:15px}.prymo-external ol{padding-left:25px}.prymo-external li{margin:10px 0}.prymo-link{display:inline-block;padding:13px 17px;border:1px solid #e0b77b;border-radius:10px;background:#4b3544;color:#ffe0ac;font-weight:700}.prymo-small{font-size:12px!important;color:var(--muted)!important}.prymo-catalog{margin:20px 0;padding:13px;border:1px solid #665073;border-radius:10px}.prymo-catalog summary{cursor:pointer;color:var(--gold)}.prymo-catalog ul{columns:2}@media(max-width:700px){.prymo-catalog ul{columns:1}}
+
+    .topbar-actions,.codebar-actions {display:flex;align-items:center;gap:8px;}
+    .codebar {gap:8px;flex-wrap:wrap;}
+    .play-btn {border:1px solid #a07ab0;border-radius:8px;background:#684779;color:#fff;padding:8px 12px;white-space:nowrap;}
+    .play-btn:hover {background:#7e568f;}
+    .codebar-actions button {display:grid;place-items:center;width:34px;height:34px;padding:0;}
+    .codebar-actions svg {width:16px;height:16px;}
+    .copy-btn .copied-icon,.copy-btn[data-copied] .copy-icon {display:none;}
+    .copy-btn[data-copied] .copied-icon {display:block;color:#b9efca;}
+    .play-btn [aria-hidden] {color:inherit;font-size:inherit;}
+    #playgroundDialog {box-sizing:border-box;width:calc(100% - 32px);height:calc(100dvh - 32px);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:14px;background:#101827;color:var(--text);overflow:hidden;}
+    #playgroundDialog[open] {display:flex;flex-direction:column;}
+    #playgroundDialog::backdrop {background:#0d0915c9;}
+    .playground-header {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);}
+    .app[hidden] {display:none;}
+    .standalone-playground {display:block;width:100%;height:100dvh;border:0;}
+    #playgroundDialog iframe {display:block;width:100%;flex:1;min-height:0;border:0;}
+    @media(max-width:520px) {
+      .topbar-actions {gap:5px;}
+      .topbar-actions .play-btn,.topbar-actions .mobile-menu {padding:7px;font-size:12px;}
+      #playgroundDialog {width:calc(100% - 12px);height:calc(100dvh - 12px);}
+    }
 </style>
 </head>
 <body>
@@ -322,7 +344,10 @@
       <button class="nav-btn" data-view="plan">▦ &nbsp;Plan kursu</button>
       <button class="nav-btn" data-view="about">ⓘ &nbsp;O kursie</button>
     </nav>
-    <button class="mobile-menu" id="menuBtn" aria-label="Otwórz menu" aria-expanded="false">☰ &nbsp;Menu</button>
+    <div class="topbar-actions">
+      <button class="play-btn" type="button" data-playground aria-haspopup="dialog"><span aria-hidden="true">▶</span> Edytor Python</button>
+      <button class="mobile-menu" id="menuBtn" aria-label="Otwórz menu" aria-expanded="false">☰ &nbsp;Menu</button>
+    </div>
   </header>
   <div id="menuShade" class="top-clear hidden"></div>
   <aside id="sidebar">
@@ -337,6 +362,208 @@
     <div id="content"></div>
   </main>
 </div>
+<dialog id="playgroundDialog" aria-labelledby="playgroundTitle">
+  <div class="playground-header">
+    <strong id="playgroundTitle">Edytor Python</strong>
+    <form method="dialog"><button class="play-btn" type="submit" autofocus>Zamknij</button></form>
+  </div>
+</dialog>
+<template id="playgroundSource">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Python Playground — historia wykonania</title><style>body{margin:0;background:#101827;color:#e5edf8;font:15px system-ui}header{padding:16px 22px;border-bottom:1px solid #344158}h1{margin:0;font-size:21px}small{color:#9baec6}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;padding:16px}.panel{background:#192438;border:1px solid #344158;border-radius:12px;overflow:hidden}.heading{padding:12px 14px;font-weight:650;border-bottom:1px solid #344158}#editor{height:420px}textarea{box-sizing:border-box;width:100%;background:#0e1725;color:#e5edf8;border:1px solid #45536a;border-radius:7px;padding:10px;font:13px monospace}button,select{background:#2f68ba;color:white;border:0;border-radius:7px;padding:9px 12px;cursor:pointer}button:disabled{opacity:.4;cursor:default}select{background:#263b58}.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px}.inner{padding:12px}.variables{width:100%;border-collapse:collapse}.variables tr.changed{background:rgba(35,157,108,.20)}.variables tr.changed td:first-child{border-left:3px solid #34d399}.variables td,.variables th{padding:7px;border-bottom:1px solid #344158;text-align:left;overflow-wrap:anywhere}.value-cell{font:12px ui-monospace,monospace;white-space:pre-wrap;max-width:380px}.value-cell details{margin:3px 0}.value-cell summary{cursor:pointer}.scope-label{color:#93c5fd;font-size:12px;margin:8px 0}.muted{color:#9baec6}.console{white-space:pre-wrap;background:#0c1421;border-radius:8px;padding:12px;min-height:55px;font:13px monospace;overflow:auto}.status{padding:0 12px 12px;color:#a9c7f3}.active-line{background:rgba(74,151,247,.23)}.line-marker{border-left:4px solid #fbbf24}.grid{display:grid;gap:16px}.filetabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}.filetabs button{background:#263b58}.filetabs button.selected{background:#2f68ba}.filehint{font-size:12px;color:#9baec6;margin:8px 0}.resultfile{border:1px solid #45536a;padding:10px;border-radius:7px;white-space:pre-wrap;font:13px monospace;min-height:42px;max-height:180px;overflow:auto;background:#0e1725}@media(max-width:850px){.layout{grid-template-columns:1fr}}[hidden]{display:none!important}*{box-sizing:border-box}body{background:#0e1521}header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:#151f30}.brand{display:flex;align-items:center;gap:12px}.logo{background:#315f9e;color:#fff;font-weight:800;border-radius:10px;padding:10px}.local{font-size:12px;color:#8dd9b4}.workspace{max-width:1600px;margin:auto;padding:16px 22px}.command{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.command label{display:flex;align-items:center;gap:10px;color:#aebed2;font-size:13px}.actions{display:flex;gap:8px}#run{background:#3979d0}#stop{background:#49303b}.status{padding:10px 0;font-size:13px}.workgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.workgrid.hasdebug{grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr)}.mainpane{min-width:0;display:grid;gap:12px}.panel{background:#172233;border-color:#2c3b50;border-radius:10px}.heading{display:flex;align-items:center;justify-content:space-between;background:#1b293c;font-size:13px}.heading small{font-size:10px;letter-spacing:1px}#editor{height:clamp(300px,48vh,600px)}.dockbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #344158;padding:0 10px}.dockbar button,.mobiletabs button{background:transparent;color:#aebed2;border-radius:0}.dockbar button[aria-selected=true],.mobiletabs button[aria-selected=true]{color:#fff;border-bottom:2px solid #75aaff}.console{min-height:72px;max-height:200px}.debugtools{padding:12px;border-bottom:1px solid #344158}.stepcaption{font-size:13px;color:#aebed2}#timeline{width:100%;accent-color:#75aaff}.debugtools .toolbar{padding:8px 0 0}.debugtools button{font-size:12px;background:#263b58}.variablespane{max-height:55vh;overflow:auto}.variablespane h2{font-size:14px;margin:0 0 8px}.hint,.help{font-size:12px}.help{margin-top:14px;color:#aebed2}.help summary{cursor:pointer}.mobiletabs{display:none}#showdebug{margin-top:10px}#inputarea details{margin-top:8px}#inputarea p{margin:4px 0}.resultfile{max-height:140px}@media(max-width:850px){.workspace{padding:12px}.workgrid.hasdebug{grid-template-columns:1fr}.mobiletabs{display:flex;margin-bottom:10px}.workgrid[data-view=debug] #mainpane{display:contents}.workgrid[data-view=debug] .editorpanel{order:0}.workgrid[data-view=debug] #debugpane{order:1}.workgrid[data-view=debug] .dock{order:2}.workgrid[data-view=debug] #editor{height:32vh;min-height:180px}.workgrid[data-view=code] #debugpane{display:none}.variablespane{max-height:none}header{padding:12px}.command label{flex-wrap:wrap}#editor{height:42vh;min-height:260px}}.terminal-console{cursor:text;min-height:100px;max-height:260px;overflow-wrap:anywhere}.terminal-console #answer{display:inline-block;vertical-align:baseline;width:12ch;min-width:2ch;max-width:100%;border:0;border-bottom:1px solid #75aaff;border-radius:0;background:transparent;color:#a7f3d0;font:inherit;padding:0;outline:none;caret-color:#a7f3d0}.terminal-console #answer:focus{border-bottom-color:#a7f3d0}#inputprompt{margin-top:6px}
+/* Explicit workspace modes, independent of screen size. */
+.workgrid[data-view=debug] .dock{display:none!important}
+.workgrid[data-view=code] #debugpane{display:none!important}
+.workgrid[data-view=code]{grid-template-columns:minmax(0,1fr)}
+.mobiletabs{display:flex;margin-bottom:10px}
+.workgrid[data-view=debug] #editor{height:clamp(300px,65vh,850px)}
+@media(max-width:850px){.workgrid[data-view=debug] #editor{height:32vh;min-height:180px}}
+.inline-scalar{color:#a7e8b7!important;font-style:italic;background:#233b32;border-radius:3px}.fallback-history{margin:0;padding:12px;overflow:auto;height:100%;font:14px/1.6 monospace;white-space:pre-wrap}.fallback-history .active-line{display:block}.fallback-history .inline-scalar{white-space:pre-wrap}.history-lock{color:#a9c7f3!important} .inline-before{color:#a0a7b1!important;font-style:italic}.inline-after{color:#86efac!important;font-weight:600}.history-console h2,.history-variables summary{font-size:14px;font-weight:650;margin:0 0 8px}.history-variables{border-top:1px solid #344158}.history-variables>summary{padding:12px;cursor:pointer;margin:0}.history-variables>.inner{padding-top:0}.editor-controls{display:flex;align-items:center;gap:12px}.workgrid[data-view=debug] .editorpanel .actions{display:none!important}.status:empty{display:none}.command{margin-bottom:10px}.history-navigation{display:none}.workgrid[data-view=debug] .history-navigation{display:block;border-bottom:1px solid #344158}.history-nav-title{font-size:13px;font-weight:650;padding:10px 14px 0}.history-navigation .debugtools{border-bottom:0;padding:8px 14px 12px}.history-navigation .toolbar{padding-top:6px}.history-navigation #timeline{display:block;margin:5px 0}.history-navigation .stepcaption{margin-bottom:4px}.history-navigation .toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:7px}.history-navigation .toolbar button svg{flex-shrink:0}.editorpanel .status{padding:7px 12px;border-top:1px solid #344158;background:#263449;font-size:12px;color:#93c5fd}.editorpanel .status[data-kind="waiting"]{color:#fbbf24}.editorpanel .status[data-kind="error"]{color:#fca5a5}.workgrid[data-view=debug] .editorpanel .status{display:none}.python-error-line{background:rgba(239,68,68,.22)!important}.python-error-gutter{border-left:3px solid #ef4444}.fallback-error{outline:2px solid #ef4444;outline-offset:-2px}
+body.embedded > header {display:none;}
+</style><script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script><header><div class="brand"><span class="logo">Py</span><div><h1>Python Playground</h1><small>Pracownia programowania · Python 3</small></div></div><span class="local">● Client-side</span></header><main class="workspace"><div class="command"><label>Przykład <select id="example"><option value="blank" selected>Pusty edytor</option><option value="gcd">NWD — Euklides</option><option value="prime">Liczby pierwsze — sprawdzanie dzielników</option><option value="sieve">Liczby pierwsze — sito Eratostenesa</option><option value="files">Pliki — suma parzystych</option><option value="custom">Własny kod</option></select></label></div><nav class="mobiletabs" aria-label="Widok"><button data-view="code" aria-selected="true">Kod</button><button data-view="debug" id="mobiledebug" hidden>Historia wykonania</button></nav><div class="workgrid" id="workgrid"><div class="mainpane" id="mainpane"><section class="panel editorpanel"><div class="heading"><span>program.py</span><div class="editor-controls"><small id="editorMode">PYTHON</small><div class="actions"><button id="run">▶ Uruchom</button><button id="stop" disabled>■ Stop</button></div></div></div><div class="history-navigation"><div class="history-nav-title">Historia wykonania</div><div class="debugtools"><div class="stepcaption">Krok <strong id="counter">—</strong></div><input id="timeline" type="range" min="0" max="0" value="0" aria-label="Krok historii"><div class="toolbar"><button id="prev" disabled><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M5 12h14"/></svg><span>Wstecz</span></button><button id="next" disabled><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span>Dalej</span></button><button id="reset" disabled><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 9 9"/><path d="M3 3v9h9"/></svg><span>Restart</span></button></div></div></div><div id="editor"></div><div id="status" class="status" role="status">Ładowanie edytora…</div></section><section class="panel dock"><div class="dockbar"><div role="tablist"><button role="tab" data-tab="terminal" aria-selected="true">Konsola</button><button role="tab" data-tab="files" aria-selected="false">Pliki</button></div><button id="collapse" aria-expanded="true" title="Zwiń panel">−</button></div><div id="dockbody"><div id="terminal" role="tabpanel" class="inner"><div class="console terminal-console" id="terminalbox"><span id="console"></span><span id="inputarea" hidden><input id="answer" aria-label="Odpowiedź w konsoli" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" disabled></span></div><div id="inputprompt" class="muted hint" role="status"></div><textarea id="stdin" hidden></textarea></div><div id="files" role="tabpanel" class="inner" hidden><div class="filetabs"><button id="filetab">liczby.txt</button><button id="addfile">+ Dodaj plik</button><button id="removefile">Usuń wybrany</button></div><textarea id="filecontent" rows="7" spellcheck="false"></textarea><div class="filehint">Pliki wejściowe są tworzone od nowa przed każdym uruchomieniem. Zmiany w edytorze plików są przechowywane w pamięci strony.</div><strong>Pliki po wykonaniu</strong><div id="fileoutputs" class="filehint">Uruchom program, aby zobaczyć pliki wynikowe.</div></div></div></section></div><aside id="debugpane" class="panel" hidden><section class="inner history-console"><h2>Konsola</h2><div class="console" id="stepconsole"></div></section><details class="history-variables"><summary>Zmienne</summary><div class="inner variablespane"><div id="event" class="muted">Uruchom kod, aby zebrać historię.</div><table class="variables"><thead><tr><th>Zmienna</th><th>Typ</th><th>Wartość</th></tr></thead><tbody id="vars"></tbody></table><p class="muted hint">Zielony kolor: nowa lub zmieniona wartość. Stan przed wykonaniem linii. Adnotacje: szary — odczytywane zmienne przed instrukcją; zielony — zmienione wartości po instrukcji. Panel pokazuje stan przed instrukcją. Adnotacje pozostają przy odwiedzonych liniach; w pętli pokazują ostatnie wykonanie danej linii do wybranego kroku.</p></div></details></aside></div><button id="showdebug" hidden>Otwórz historię wykonania</button><details class="help"><summary>Jak działa aplikacja?</summary><div class="inner muted">Zielone wyróżnienie oznacza zmienną nową lub zmienioną od poprzedniego kroku. Rozwijaj listy i słowniki, aby zobaczyć elementy. Historia pokazuje stan <b>przed</b> wykonaniem podświetlonej linii. Limit: 3000 zdarzeń i 30 sekund (łącznie z pobieraniem interpretera). Cofanie przegląda zapisane stany, nie cofa rzeczywistego procesu. Kod działa w izolowanym Workerze, ale nie należy traktować tego jako bezpiecznego sandboxa dla niezaufanego kodu.</div></details></main><script>
+const $=id=>document.getElementById(id);
+const examples={blank:{code:'',input:''},gcd:{code:'a = int(input("Pierwsza liczba: "))\nb = int(input("Druga liczba: "))\nwhile b != 0:\n    r = a % b\n    a = b\n    b = r\nprint("NWD:", a)',input:'48\n18'},prime:{code:'start = int(input("Od: "))\nkoniec = int(input("Do: "))\nfor n in range(start, koniec + 1):\n    if n < 2:\n        continue\n    pierwsza = True\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            pierwsza = False\n            break\n    if pierwsza:\n        print(n)',input:'10\n20'},sieve:{code:"start = int(input(\"Od: \"))\nkoniec = int(input(\"Do: \"))\n\nif koniec >= 2 and start <= koniec:\n    # Początkowo wszystkie liczby od 2 uznajemy za pierwsze.\n    sito = [True] * (koniec + 1)\n    sito[0] = sito[1] = False\n\n    p = 2\n    while p * p <= koniec:\n        if sito[p]:\n            # Wykreślamy wielokrotności liczby pierwszej.\n            for wielokrotnosc in range(p * p, koniec + 1, p):\n                sito[wielokrotnosc] = False\n        p += 1\n\n    for n in range(max(2, start), koniec + 1):\n        if sito[n]:\n            print(n)",input:"10\n20"},files:{code:"with open(\"liczby.txt\", encoding=\"utf-8\") as f:\n    liczby = [int(w.strip()) for w in f if w.strip()]\nparzyste = [n for n in liczby if n % 2 == 0]\nwith open(\"wynik.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(str(sum(parzyste)) + \"\\n\")\nprint(\"Zapisano wynik.txt\")",input:''},custom:{code:'for i in range(3):\n    kwadrat = i * i\n    print(i, kwadrat)',input:''}};
+const config = JSON.parse(document.getElementById('playgroundConfig').textContent);
+const {embedded, code} = config;
+if (embedded) {
+  document.body.classList.add('embedded');
+  if (typeof code === 'string') {
+    examples.lesson = {code, input: ''};
+    $('example').add(new Option('Przykład z lekcji', 'lesson', false, true), 0);
+  }
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented) {
+      window.parent.postMessage('pykwarc:close-playground', '*');
+    }
+  });
+}
+let virtualFiles={'liczby.txt':'12\n7\n18\n3\n25\n4\n11\n8\n30\n5\n'},selectedFile='liczby.txt';
+function refreshFileTabs(){const t=$('filetab');t.textContent=selectedFile;t.classList.add('selected');$('filecontent').value=virtualFiles[selectedFile]??''}
+function saveFile(){if(selectedFile)virtualFiles[selectedFile]=$('filecontent').value}
+$('filecontent').addEventListener('input',saveFile);
+$('addfile').onclick=()=>{saveFile();const name=prompt('Nazwa nowego pliku, np. dane.txt');if(!name)return;if(!/^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(name)||name==='.'||name==='..'){alert('Podaj prostą nazwę pliku bez ścieżki.');return}if(Object.hasOwn(virtualFiles,name)){alert('Plik już istnieje.');return}virtualFiles[name]='';selectedFile=name;refreshFileTabs()};
+$('removefile').onclick=()=>{if(Object.keys(virtualFiles).length===1){alert('Zostaw przynajmniej jeden plik.');return}delete virtualFiles[selectedFile];selectedFile=Object.keys(virtualFiles)[0];refreshFileTabs()};
+$('filetab').onclick=()=>{saveFile();const names=Object.keys(virtualFiles);selectedFile=names[(names.indexOf(selectedFile)+1)%names.length];refreshFileTabs()};
+function showFiles(files){const box=$('fileoutputs');box.replaceChildren();const entries=Object.entries(files||{});if(!entries.length){box.textContent='Brak plików wynikowych.';return}for(const [name,content] of entries){const label=document.createElement('div');label.textContent=name;label.style.marginTop='10px';const pre=document.createElement('div');pre.className='resultfile';pre.textContent=content;box.append(label,pre)}}
+let editor,worker,events=[],index=0,decoration=[],timer,working=false,answers=[],activeCode='',activeFiles={},waiting=false;refreshFileTabs();let debugDismissed=false;let draftCode='',draftModel=null,historyModel=null;
+function view(v){const old=$('workgrid').dataset.view;if(v==='debug'&&(!events.length||working||waiting))v='code';
+if(editor&&old!==v){if(v==='debug'){if(editor.deltaDecorations)errorDecorations=editor.deltaDecorations(errorDecorations,[]);draftCode=editor.getValue();if(editor.getModel&&window.monaco){draftModel=editor.getModel();if(historyModel)historyModel.dispose();historyModel=monaco.editor.createModel(activeCode,'python');editor.setModel(historyModel);decoration=[]}else editor.setValue(activeCode);editor.updateOptions?.({readOnly:true,domReadOnly:true})}else if(old==='debug'){if(editor.getModel&&window.monaco){if(!draftModel||draftModel.isDisposed())draftModel=monaco.editor.createModel(draftCode,'python');editor.setModel(draftModel);if(editor.getValue()!==draftCode)editor.setValue(draftCode);historyModel?.dispose();historyModel=null;decoration=[]}else editor.setValue(draftCode);editor.updateOptions?.({readOnly:false,domReadOnly:false})}}
+$('workgrid').dataset.view=v;$('editorMode').textContent=v==='debug'?'TYLKO DO ODCZYTU':'PYTHON';$('editorMode').classList.toggle('history-lock',v==='debug');document.querySelectorAll('button[data-view]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===v)));requestAnimationFrame(()=>{editor?.layout?.();if($('workgrid').dataset.view==='debug'&&events.length)render();else paintError()})}
+function tab(v){$('dockbody').hidden=false;$('collapse').textContent='−';$('collapse').setAttribute('aria-expanded','true');for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===v));for(const id of ['terminal','files'])$(id).hidden=id!==v}function syncPanels(){const has=events.length>0&&!working&&!waiting;const visible=has&&!debugDismissed;$('debugpane').hidden=!visible;$('workgrid').classList.toggle('hasdebug',visible);$('mobiledebug').hidden=!visible;$('showdebug').hidden=!has||visible;if(!visible)view('code');$('timeline').max=Math.max(0,events.length-1);$('timeline').value=index;$('inputarea').hidden=!waiting;}
+let errorLine=null,errorCode=null,errorDecorations=[];
+function paintError(){if(!editor||$('workgrid').dataset.view==='debug')return;const model=editor.getModel?.();if(model&&window.monaco){errorDecorations=editor.deltaDecorations(errorDecorations,errorLine&&errorCode===editor.getValue()&&errorLine<=model.getLineCount()?[{range:new monaco.Range(errorLine,1,errorLine,1),options:{isWholeLine:true,className:'python-error-line',linesDecorationsClassName:'python-error-gutter'}}]:[]);if(errorLine&&errorCode===editor.getValue())editor.revealLineInCenter(errorLine)}else editor.markError?.(errorLine&&errorCode===editor.getValue()?errorLine:null)}
+function clearError(){errorLine=null;errorCode=null;paintError();if($('status').dataset.kind==='error')state('')}
+function codeChanged(){if($('workgrid').dataset.view!=='debug'&&(!editor.getModel||editor.getModel()===draftModel))clearError()}
+function state(t){const el=$('status');el.textContent=t;el.dataset.kind=/błąd|przekrocz|error/i.test(t)?'error':/oczekuje|niedostępne/i.test(t)?'waiting':'running'}function buttons(){$('answer').disabled=!waiting||working;let ok=events.length>0;$('prev').disabled=!ok||index===0;$('next').disabled=!ok||index>=events.length-1;$('reset').disabled=!ok||index===0;$('stop').disabled=!working;$('run').disabled=working;syncPanels()}function appendTree(parent,node,depth=0){
+ if(!node)return;
+ if(node.kind!=='group'||depth>=4){const span=document.createElement('span');span.textContent=node.value;parent.append(span);return}
+ const details=document.createElement('details');if(depth===0)details.open=true;
+ const summary=document.createElement('summary');summary.textContent=node.value.length>110?node.value.slice(0,110)+'…':node.value;details.append(summary);
+ for(const child of node.children||[]){const div=document.createElement('div');div.style.paddingLeft='13px';div.style.marginTop='4px';const key=document.createElement('span');key.textContent=child.label+': ';key.style.color='#93c5fd';div.append(key);appendTree(div,child.node,depth+1);details.append(div)}
+ parent.append(details)
+}
+function scalarHints(e){const scalar=o=>o&&['int','float','complex','bool','str','NoneType'].includes(o.type);const fmt=([k,o])=>k+' = '+String(o.value).slice(0,60);const before=Object.entries(e.reads||{}).filter(([k,o])=>scalar(o)).map(fmt).join(' · ');const after=Object.entries(e.after||{}).filter(([k,o])=>scalar(o)&&(!e.vars[k]||e.vars[k].type!==o.type||e.vars[k].value!==o.value)).map(fmt).join(' · ');return {before,after};}
+function historicalHints(events,index){const byLine=new Map();for(let i=0;i<=index&&i<events.length;i++){const e=events[i];byLine.set(e.line,scalarHints(e));}return byLine;}
+function render(){buttons();if(!events.length)return;let e=events[index],prev=index?events[index-1]:null;
+ $('counter').textContent=`${index+1} / ${events.length}`;
+ $('event').textContent=`Linia ${e.line} · ${e.scope||'<module>'} · stan przed wykonaniem`;
+ $('vars').replaceChildren();
+ for(let [name,obj] of Object.entries(e.vars||{})){
+  let changed=!prev||!(prev.vars||{})[name]||(prev.vars||{})[name].value!==obj.value||(prev.vars||{})[name].type!==obj.type;
+  let tr=document.createElement('tr');if(changed)tr.className='changed';
+  for(let val of [name,obj.type]){let td=document.createElement('td');td.textContent=val;tr.append(td)}
+  let td=document.createElement('td');td.className='value-cell';appendTree(td,obj.tree||{kind:'leaf',value:obj.value});tr.append(td);$('vars').append(tr)
+ }
+ $('stepconsole').textContent=index===events.length-1?$('console').textContent:(e.out||'');
+ if($('workgrid').dataset.view==='debug'&&editor){
+ const allHints=historicalHints(events,index);
+ if(window.monaco&&editor.getModel&&editor.deltaDecorations){const model=editor.getModel(),line=e.line;if(line>=1&&line<=model.getLineCount()){
+ const ds=[{range:new monaco.Range(line,1,line,1),options:{isWholeLine:true,className:'active-line',linesDecorationsClassName:'line-marker'}}];
+ for(const [hintLine,hints] of allHints){if(hintLine<1||hintLine>model.getLineCount())continue;const end=model.getLineMaxColumn(hintLine);for(const [text,cls] of [[hints.before,'inline-before'],[hints.after,'inline-after']]){if(text)ds.push({range:new monaco.Range(hintLine,end,hintLine,end),options:{showIfCollapsed:true,after:{content:(cls==='inline-before'||!hints.before?'   # ':'   ')+(cls==='inline-after'&&hints.before?'→ ':'')+text,inlineClassName:cls,inlineClassNameAffectsLetterSpacing:true}}});}}
+ decoration=editor.deltaDecorations(decoration,ds);editor.revealLineInCenter(line);
+ }}else editor.highlightLine?.(e.line,allHints);
+ }
+
+}
+function stop(msg){if(worker){worker.terminate();worker=null}clearTimeout(timer);working=false;if(msg){waiting=false;$('inputprompt').textContent=msg}buttons();if(msg)state(msg)}
+function makeWorker(){const source=`self.onmessage=async function(ev){try{if(!self.py){importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');self.py=await loadPyodide()}const p=self.py;const data=ev.data;p.globals.set('__user_code',data.code);p.globals.set('__user_input',data.input);p.globals.set('__input_files_json',JSON.stringify(data.files));const script=${JSON.stringify(`import sys, builtins, io, json, traceback, os, ast
+_code = __user_code
+# Oddzielny katalog roboczy w wirtualnym MEMFS
+os.makedirs('/workspace', exist_ok=True)
+os.chdir('/workspace')
+for _filename in os.listdir('.'):
+    if os.path.isfile(_filename):
+        os.unlink(_filename)
+for _name, _content in json.loads(__input_files_json).items():
+    if '/' not in _name and '\\\\' not in _name and _name not in ('.','..'):
+        with open(_name, 'w', encoding='utf-8') as _f:
+            _f.write(_content)
+
+_inputs = iter(__user_input)
+_events = []
+_output = io.StringIO()
+_oldout, _olderr, _oldinput = sys.stdout, sys.stderr, builtins.input
+sys.stdout = _output
+sys.stderr = _output
+class _WaitForInput(Exception):
+    def __init__(self, prompt): self.prompt = str(prompt)
+def _input(prompt=''):
+    print(prompt, end='')
+    try: answer = next(_inputs)
+    except StopIteration: raise _WaitForInput(prompt)
+    print(answer)
+    return answer
+builtins.input = _input
+
+def _safe(value):
+    try:
+        s = repr(value)
+        return s[:500] + ('…' if len(s)>500 else '')
+    except Exception: return '<nie można wyświetlić>'
+def _tree(value, depth=0, seen=None):
+    if seen is None: seen = set()
+    if depth >= 3: return {'kind':'leaf','value':_safe(value)}
+    if isinstance(value, (list, tuple, dict, set)):
+        if id(value) in seen: return {'kind':'leaf','value':'<referencja cykliczna>'}
+        seen = seen | {id(value)}
+        if isinstance(value, dict):
+            items = list(value.items())[:35]
+            children = [{'label':_safe(k), 'node':_tree(v,depth+1,seen)} for k,v in items]
+        else:
+            items = list(value)[:35]
+            children = [{'label':str(i) if not isinstance(value,set) else 'element '+str(i), 'node':_tree(v,depth+1,seen)} for i,v in enumerate(items)]
+        if len(value)>35: children.append({'label':'…','node':{'kind':'leaf','value':'Pozostałe elementy pominięte'}})
+        return {'kind':'group','value':_safe(value),'children':children}
+    return {'kind':'leaf','value':_safe(value)}
+_pending_frames = {}
+_reads = {}
+try:
+    for _node in ast.walk(ast.parse(_code)):
+        if isinstance(_node, ast.Name) and isinstance(_node.ctx, ast.Load):
+            _reads.setdefault(_node.lineno, set()).add(_node.id)
+        if isinstance(_node, ast.AugAssign) and isinstance(_node.target, ast.Name):
+            _reads.setdefault(_node.lineno, set()).add(_node.target.id)
+except SyntaxError:
+    pass
+def _snapshot(frame):
+    return {str(k): {'type':type(v).__name__, 'value':_safe(v), 'tree':_tree(v)} for k,v in frame.f_locals.items() if not k.startswith('__')}
+def _trace(frame, event, arg):
+    if frame.f_code.co_filename != '<uczen>': return None
+    if event in ('line','return','exception'):
+        vals = _snapshot(frame)
+        previous = _pending_frames.pop(id(frame), None)
+        if previous is not None and event != 'exception':
+            previous['after'] = vals
+        if event == 'line':
+            if len(_events) >= 3000: raise RuntimeError('Przekroczono limit 3000 kroków')
+            reads = sorted(_reads.get(frame.f_lineno, set()))
+            readvals = {k:vals[k] for k in reads if k in vals}
+            for k in reads:
+                if k not in readvals and k in frame.f_globals:
+                    v = frame.f_globals[k]
+                    readvals[k] = {'type':type(v).__name__, 'value':_safe(v)}
+            entry = {'line':frame.f_lineno,'kind':'line','scope':frame.f_code.co_name,'vars':vals,'reads':readvals,'out':_output.getvalue()[-12000:]}
+            _events.append(entry)
+            _pending_frames[id(frame)] = entry
+    return _trace
+_pending_prompt = None
+_error = None
+_line = None
+try:
+    sys.settrace(_trace)
+    exec(compile(_code,'<uczen>','exec'),{'__name__':'__main__'})
+except _WaitForInput as _wait:
+    sys.settrace(None)
+    _pending_prompt = _wait.prompt
+except BaseException as _exc:
+    sys.settrace(None)
+    _error = type(_exc).__name__ + ": " + str(_exc)
+    _line = getattr(_exc, 'lineno', None) if isinstance(_exc, SyntaxError) else None
+    if _line is None:
+        for _frame in traceback.extract_tb(_exc.__traceback__):
+            if _frame.filename == '<uczen>':
+                _line = _frame.lineno
+    _message = _exc.msg if isinstance(_exc, SyntaxError) else str(_exc)
+    _error = (f'Linia {_line}: ' if _line is not None else '') + type(_exc).__name__ + ': ' + _message
+    print(_error, file=sys.stderr)
+finally:
+    sys.settrace(None)
+    sys.stdout,sys.stderr,builtins.input = _oldout,_olderr,_oldinput
+_files = {}
+for _filename in os.listdir('.'):
+    if os.path.isfile(_filename):
+        try:
+            with open(_filename, encoding='utf-8') as _f:
+                _files[_filename] = _f.read(50000)
+        except UnicodeError:
+            _files[_filename] = '[plik binarny]'
+_result = {'events':_events,'output':_output.getvalue()[-12000:],'files':_files,'pending_prompt':_pending_prompt,'error':_error,'error_line':_line}
+`)};await p.runPythonAsync(script);const result=p.globals.get('_result').toJs({dict_converter:Object.fromEntries});self.postMessage({ok:true,result});}catch(e){self.postMessage({ok:false,error:String(e)})}}`;return new Worker(URL.createObjectURL(new Blob([source],{type:'application/javascript'})))}
+function execute(){if(!editor)return;stop();working=true;waiting=false;buttons();state('Wykonywanie kodu w Pyodide…');worker=makeWorker();worker.onmessage=ev=>{const d=ev.data;stop();if(!d.ok){state('Błąd silnika: '+d.error);return}showFiles(d.result.files);events=d.result.events||[];index=0;$('console').textContent=d.result.output||'';if(events.length)render();waiting=d.result.pending_prompt!==null && d.result.pending_prompt!==undefined;if(waiting){tab('terminal');view('code');$('console').textContent=d.result.output||'';$('inputprompt').textContent='Wpisz odpowiedź w konsoli i naciśnij Enter.';state('Program oczekuje na odpowiedź.');$('answer').value='';buttons();$('answer').style.width='12ch';$('answer').focus();$('terminalbox').scrollTop=$('terminalbox').scrollHeight}else{$('inputprompt').textContent='';$('terminalbox').scrollTop=$('terminalbox').scrollHeight;if(events.length)render();tab('terminal');if(editor.getValue()===activeCode){errorLine=d.result.error_line||null;errorCode=activeCode;state(d.result.error ? 'Błąd: '+d.result.error : '');paintError()}else state('');buttons()}};worker.onerror=e=>stop('Błąd Web Workera: '+e.message);worker.postMessage({code:activeCode,input:answers,files:activeFiles});timer=setTimeout(()=>stop('Przekroczono limit 30 sekund. Worker został zatrzymany.'),30000)}
+function run(){if(!editor)return;clearError();debugDismissed=false;view('code');tab('terminal');saveFile();activeCode=editor.getValue();activeFiles={...virtualFiles};answers=[];waiting=false;events=[];index=0;$('vars').replaceChildren();$('console').textContent='';$('stepconsole').textContent='';$('counter').textContent='—';$('inputprompt').textContent='Uruchamianie…';execute()}
+function answer(){if(!waiting||working)return;const value=$('answer').value;answers.push(value);$('console').textContent+=value+'\n';$('answer').value='';$('inputprompt').textContent='Wykonywanie…';execute()}
+$('terminalbox').addEventListener('click',()=>{if(waiting&&!working)$('answer').focus()});$('answer').addEventListener('input',()=>{$('answer').style.width=Math.max(12,$('answer').value.length+2)+'ch'});$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();answer()}});$('run').onclick=run;$('stop').onclick=()=>stop('Zatrzymano.');$('prev').onclick=()=>{index=Math.max(0,index-1);render()};$('next').onclick=()=>{index=Math.min(events.length-1,index+1);render()};$('reset').onclick=()=>{index=0;render()};$('example').onchange=()=>{stop();debugDismissed=false;view('code');tab($('example').value==='files'?'files':'terminal');let e=examples[$('example').value];if($('example').value==='files'){selectedFile='liczby.txt';refreshFileTabs()}if(editor)editor.setValue(e.code);$('stdin').value=e.input;events=[];index=0;waiting=false;answers=[];buttons();$('counter').textContent='—';$('vars').replaceChildren();$('console').textContent='';$('stepconsole').textContent='';state('')};document.querySelectorAll('button[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('collapse').onclick=()=>{const h=$('dockbody').hidden=!$('dockbody').hidden;$('collapse').textContent=h?'+':'−';$('collapse').setAttribute('aria-expanded',String(!h))};$('showdebug').onclick=()=>{debugDismissed=false;syncPanels();view('debug')};$('timeline').oninput=()=>{index=Number($('timeline').value);render()};view('code');buttons();function fallback(){if(editor)return;const t=document.createElement('textarea');t.style.cssText='width:100%;height:100%;min-height:300px;background:#101827;color:white;font:14px monospace;box-sizing:border-box';t.value=examples[$('example').value].code;const pre=document.createElement('pre');pre.className='fallback-history';pre.hidden=true;$('editor').replaceChildren(t,pre);t.addEventListener('input',codeChanged);editor={markError:n=>{t.classList.toggle('fallback-error',!!n);if(n){const lines=t.value.split('\n');const start=lines.slice(0,n-1).reduce((a,l)=>a+l.length+1,0);t.setSelectionRange(start,start+(lines[n-1]||'').length)}},updateOptions:o=>{t.readOnly=!!o.readOnly;t.hidden=!!o.readOnly;pre.hidden=!o.readOnly},getValue:()=>t.value,setValue:v=>{t.value=v;if($('workgrid').dataset.view!=='debug')clearError()},highlightLine:(n,allHints)=>{pre.replaceChildren();t.value.split('\n').forEach((line,i)=>{const row=document.createElement('div');row.textContent=String(i+1).padStart(3)+'  '+line;if(i+1===n)row.className='active-line';const hints=allHints.get(i+1);if(hints){for(const [text,cls] of [[hints.before,'inline-before'],[hints.after,'inline-after']]){if(text){const hint=document.createElement('span');hint.className=cls;hint.textContent=(cls==='inline-before'||!hints.before?'   # ':'   ')+(cls==='inline-after'&&hints.before?'→ ':'')+text;row.append(hint)}}}pre.append(row)});pre.children[n-1]?.scrollIntoView({block:'nearest'})}};state('Monaco niedostępne — aktywny edytor tekstowy.');}
+if(typeof require==='function'){try{require.config({paths:{vs:'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs'}});require(['vs/editor/editor.main'],()=>{if(editor)return;draftModel=monaco.editor.createModel(examples[$('example').value].code,'python');editor=monaco.editor.create($('editor'),{model:draftModel,theme:'vs-dark',automaticLayout:true,fontSize:14,minimap:{enabled:false},scrollBeyondLastLine:false,wordWrap:"on"});editor.onDidChangeModelContent(codeChanged);state('')},fallback);setTimeout(fallback,12000)}catch(e){fallback()}}else fallback();
+</script></template>
 <script>
 'use strict';
 /* Standalone PyKwarc: no network requests, no third-party JS */
@@ -473,7 +700,7 @@ function illustration(visual,steps){
   return `<div class="diagram"><div class="diagram-label">Prosty schemat · ${esc(visual)}</div><div class="diagram-flow">${nodes.map((n,i)=>`${i?'<span class="flow-arrow">→</span>':''}<div class="flow-node"><b>${esc(n[0])}</b><small>${esc(n[1])}</small></div>`).join('')}</div></div>`;
 }
 function updateIllustration(l){let frames=VIS[l.visual];if(!frames||!$('#visualBars'))return;visStep=Math.max(0,Math.min(visStep,frames.length-1));const f=frames[visStep];$('#visualBars').innerHTML=f.a.map((n,i)=>`<div class="sort-bar ${f.h.includes(i)?'emph':''}" style="height:${(typeof n==='number'? Math.max(25,Math.min(105,Math.abs(n)*8+24)):28)}px">${esc(n)}</div>`).join('');$('#visualCaption').textContent=f.t;$('#visualCount').textContent=`Krok ${visStep+1} z ${frames.length}`;$('[data-vprev]').disabled=visStep===0;$('[data-vnext]').disabled=visStep===frames.length-1;}
-function codeBlock(code,caption='Python') {return `<div class="codebox"><div class="codebar"><span>${esc(caption)}</span><button class="copy-btn" data-copy type="button">Kopiuj kod</button></div><pre class="python"><code>${esc(code)}</code></pre></div>`;}
+function codeBlock(code,caption='Python') {return `<div class="codebox"><div class="codebar"><span>${esc(caption)}</span><div class="codebar-actions"><button class="play-btn" data-run-code type="button" aria-haspopup="dialog" title="Uruchom" aria-label="Uruchom"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></button><button class="copy-btn" data-copy type="button" title="Kopiuj kod" aria-label="Kopiuj kod"><svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="copied-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5L20 7"/></svg></button></div></div><pre class="python"><code>${esc(code)}</code></pre></div>`;}
 function coach(title,message){return `<div class="coach-note">${avatarSvg}<div><b>${esc(title)}</b><p>${esc(message)}</p></div></div>`;}
 /* Lekcje nie mają już obowiązkowych pięciu identycznych sekcji.
    Kolejność wynika z charakteru tematu, nie z narzuconego szablonu. */
@@ -571,8 +798,55 @@ function render(){sidebar();document.querySelectorAll('[data-view]').forEach(el=
 function closeMenu(){$('#sidebar').classList.remove('open');$('#menuShade').classList.add('hidden');$('#menuBtn').setAttribute('aria-expanded','false');}
 function showLesson(i){idx=Math.max(0,Math.min(i,LESSONS.length-1));tab='theory';view='lessons';visStep=0;persist.set('pykwarc_v2_current',LESSONS[idx].id);closeMenu();render();$('#main').scrollTop=0;window.scrollTo(0,0);}
 function saveExport(){const data={app:'PyKwarc',version:2,exportedAt:new Date().toISOString(),completed:[...progress],notes};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pykwarc_postep.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function copyCode(button){const parent=button.closest('.codebox');const pre=parent?.querySelector('code');if(!pre)return;let code=pre.textContent;try{await navigator.clipboard.writeText(code);}catch(e){const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}button.textContent='Skopiowano ✓';setTimeout(()=>{if(button.isConnected)button.textContent='Kopiuj kod';},1300);}
+const copyFeedbackTimers=new WeakMap();
+async function copyCode(button){const parent=button.closest('.codebox');const pre=parent?.querySelector('code');if(!pre)return;let code=pre.textContent;try{await navigator.clipboard.writeText(code);}catch(e){const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}button.dataset.copied='';
+button.title='Skopiowano kod';
+button.setAttribute('aria-label', button.title);
+clearTimeout(copyFeedbackTimers.get(button));
+copyFeedbackTimers.set(button,setTimeout(()=>{
+  delete button.dataset.copied;
+  button.title='Kopiuj kod';
+  button.setAttribute('aria-label', button.title);
+},1300));}
+const playgroundDialog = $('#playgroundDialog');
+let playgroundFrame;
+
+function createPlaygroundFrame(embedded, code) {
+  const frame = document.createElement('iframe');
+  frame.title = 'Edytor i konsola Pythona';
+
+  const config = document.createElement('script');
+  config.id = 'playgroundConfig';
+  config.type = 'application/json';
+  config.textContent = JSON.stringify({embedded, code}).replace(/</g, '\\u003c');
+
+  frame.srcdoc = '<!doctype html><html lang="pl">' + config.outerHTML +
+    $('#playgroundSource').innerHTML + '</html>';
+  return frame;
+}
+
+function openPlayground(code) {
+  if (playgroundDialog.open) return;
+  playgroundFrame?.remove();
+  playgroundFrame = createPlaygroundFrame(true, code);
+  playgroundDialog.append(playgroundFrame);
+  playgroundDialog.showModal();
+}
+
+playgroundDialog.addEventListener('close', () => {
+  if (playgroundDialog.open) return;
+  playgroundFrame?.remove();
+  playgroundFrame = null;
+});
+
+window.addEventListener('message', event => {
+  if (playgroundDialog.open && event.source === playgroundFrame?.contentWindow &&
+      event.data === 'pykwarc:close-playground') playgroundDialog.close();
+});
+
 document.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;
+ if('playground' in b.dataset){openPlayground();return;}
+ if('runCode' in b.dataset){openPlayground(b.closest('.codebox').querySelector('code').textContent);return;}
  if('lesson' in b.dataset){showLesson(Number(b.dataset.lesson));return;}
  if('chapter' in b.dataset){const n=Number(b.dataset.chapter);if(collapsed.has(n))collapsed.delete(n);else collapsed.add(n);persist.set('pykwarc_v2_collapsed',[...collapsed]);sidebar();return;}
  if('view' in b.dataset){view=b.dataset.view;closeMenu();render();window.scrollTo(0,0);return;}
@@ -592,7 +866,15 @@ $('#lessonSearch').addEventListener('input',ev=>{query=ev.target.value;sidebar()
 document.addEventListener('input',ev=>{if(ev.target.id==='notesArea'){notes[LESSONS[idx].id]=ev.target.value;persist.set('pykwarc_v2_notes',notes);}});
 $('#menuBtn').addEventListener('click',()=>{const open=$('#sidebar').classList.toggle('open');$('#menuShade').classList.toggle('hidden',!open);$('#menuBtn').setAttribute('aria-expanded',String(open));});
 $('#menuShade').addEventListener('click',closeMenu);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
-render();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!playgroundDialog.open)closeMenu();});
+if (new URLSearchParams(location.search).get('editor') === '1') {
+  $('.app').hidden = true;
+  document.title = 'Edytor Python — PyKwarc';
+  const frame = createPlaygroundFrame(false);
+  frame.className = 'standalone-playground';
+  document.body.append(frame);
+} else {
+  render();
+}
 
 </script></body></html>
