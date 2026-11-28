@@ -190,6 +190,14 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
 .lab-code {margin:13px 0 0;padding:12px 14px;border-radius:9px;background:#1b2940;color:#e5edff;font:12px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;}
 .lab-caption {font-size:12px;line-height:1.65;color:#65738a;margin:12px 0 0;}
 .lab-note {padding:12px 14px;background:#eef2ff;border:1px solid #dce2ff;border-radius:9px;color:#425174;font-size:12px;line-height:1.65;margin-top:14px;}
+.flashcard-files {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start;}
+.flashcard-files > * {min-width:0;}
+.flashcard-files figure {margin:0;}
+.flashcard-files figure + figure {margin-top:14px;}
+.flashcard-files .lab-code {margin:0;}
+.flashcard-stage {margin:0 0 16px;}
+.flashcard-preview {display:block;box-sizing:border-box;width:100%;height:155px;border:1px solid #dce4f1;border-radius:9px;background:#fff;}
+.flashcard-inline .lab-caption {margin:0 0 12px;}
 .semantics-demo-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;}
 .semantics-demo-card {min-width:0;padding:12px;border:1px solid #dce4f1;border-radius:10px;background:#fff;}
 .semantics-demo-label {margin:0 0 8px;color:#34465e;font-size:12px;font-weight:750;}
@@ -323,7 +331,7 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
       <div class="theory-kicker">Najpierw zrozum, potem napisz kod</div>
       <h2 id="theory-heading"></h2>
       <p class="theory-lead" id="theory-lead"></p>
-      <div class="theory-grid">
+      <div class="theory-grid" id="theory-overview">
         <div><div class="theory-block-title">Przykład kodu</div><pre class="theory-code" id="theory-code"></pre></div>
         <div><div class="theory-block-title">Jak to działa?</div><ol class="theory-points" id="theory-points"></ol></div>
       </div>
@@ -952,13 +960,14 @@ THEORY.push({
   extra:'Inne informacje, np. ikona karty (`<link rel="icon" href="favicon.ico">`) albo podłączenie CSS, również umieszczamy zwykle w `<head>`. Tytuł karty zapisujemy osobnym znacznikiem `<title>`, a nie w `meta`.'
 });
 
-cssTask(5,'Osobne pliki na CSS i JavaScript','Dodaj style dla tytułu i akapitu w zakładce CSS. W prawdziwym projekcie ten kod zwykle zapiszesz w pliku `style.css`, podłączonym do HTML.','HTML opisuje treść i jej znaczenie, CSS — wygląd, a JavaScript — działanie. Trzymanie ich w osobnych plikach ułatwia odnajdywanie kodu, poprawianie go i używanie tych samych stylów na wielu stronach.','<h1>Moja strona</h1>\n<p>Uczę się tworzyć strony internetowe.</p>','/* Dopisz style dla h1 i p */','h1 {\n  color: #4149a4;\n}\np {\n  font-size: 18px;\n}',[C.style('h1','color','rgb(65, 73, 164)','Tytuł ma ustawiony kolor'),C.style('p','font-size','18px','Akapit ma ustawiony rozmiar tekstu')],['W prawdziwym projekcie połączysz pliki w `<head>` takim wierszem: `<link rel="stylesheet" href="style.css">`.','W zakładce CSS wpisz regułę `h1 { color: #4149a4; }`.','Dodaj regułę `p { font-size: 18px; }`.']);
+cssTask(5,'Jedna fiszka, trzy pliki','W zakładce CSS ustaw kolor `#4149a4` dla `h1` i rozmiar tekstu `18px` dla `p`.','Zakładka CSS odpowiada plikowi `style.css` z demonstracji. Zobacz w podglądzie, jak każda reguła zmienia wygląd tekstu.','<h1>Jaka jest stolica Polski?</h1>\n<p>Warszawa</p>','/* Dopisz style dla h1 i p */','h1 {\n  color: #4149a4;\n}\np {\n  font-size: 18px;\n}',[C.style('h1','color','rgb(65, 73, 164)','Nagłówek ma ustawiony kolor'),C.style('p','font-size','18px','Akapit ma ustawiony rozmiar tekstu')],['W zakładce CSS wpisz regułę `h1 { color: #4149a4; }`.','Dodaj regułę `p { font-size: 18px; }`.']);
+const flashcardLessonId=lessons.at(-1).id;
 THEORY.push({
-  what:'Pomyśl o stronie jak o książce: HTML to jej treść i układ rozdziałów, CSS to projekt okładki i wygląd tekstu, a JavaScript to instrukcje, dzięki którym coś się dzieje po kliknięciu. Każdy język może mieszkać w osobnym pliku. Dzięki temu łatwiej znaleźć właściwy fragment i zmienić wygląd kilku podstron naraz. Przeglądarka łączy te pliki podczas otwierania strony.',
-  example:'<!-- index.html -->\n<head>\n  <link rel="stylesheet" href="style.css">\n  <script src="script.js" defer><\/script>\n</head>\n\n/* style.css */\nbody {\n  font-family: Arial, sans-serif;\n}\n\n// script.js\nconsole.log("Strona jest gotowa");',
-  steps:['Plik `index.html` zawiera znaczniki HTML, czyli treść strony.','`<link rel="stylesheet" href="style.css">` informuje przeglądarkę, że ma wczytać wygląd z pliku `style.css`. Ten znacznik umieszczamy w `<head>`.','`<script src="script.js" defer><\/script>` podłącza plik JavaScript. `defer` każe poczekać z jego uruchomieniem, aż przeglądarka odczyta HTML.','Nazwy w `href` i `src` muszą odpowiadać nazwom plików. Jeśli pliki są w innym folderze, podajemy też ścieżkę do tego folderu.'],
-  tip:'Na początku możesz zobaczyć CSS zapisany bezpośrednio w HTML w `<style>` albo JavaScript w `<script>`. To działa w małych przykładach, ale w większym projekcie osobne pliki są czytelniejsze.',
-  extra:'Przykładowy układ folderu: `index.html`, `style.css` i `script.js` leżą obok siebie. Wtedy wystarczą ścieżki `href="style.css"` oraz `src="script.js"`. Jeśli JavaScript nie ma działać, nie trzeba jeszcze dodawać znacznika `<script>`.'
+  what:'Gdy strona rośnie, osobne pliki ułatwiają znalezienie kodu, który chcesz zmienić. W tej fiszce pytanie, przycisk i ukryta odpowiedź są w `index.html`. Wygląd zmieniasz w `style.css`, a reakcję na kliknięcie w `script.js`. Kilka podstron może korzystać z tych samych stylów i skryptów, więc wspólną zmianę wprowadzasz w jednym miejscu. Kliknij „Pokaż odpowiedź”, żeby zobaczyć, jak działa skrypt.',
+  example:'',
+  steps:[],
+  tip:'Gdy pliki leżą obok siebie, w `href` i `src` wystarczą ich nazwy. `defer` sprawia, że zewnętrzny skrypt uruchomi się po odczytaniu HTML. W wersji inline `<script>` jest na końcu `<body>`, już za przyciskiem i odpowiedzią.',
+  extra:''
 });
 
 const courseOrder=lessons.map(task=>task.id).sort((a,b)=>lessons[a-1].chapter-lessons[b-1].chapter);
@@ -977,6 +986,93 @@ const COLOR_SWATCHES = [
 function makeLab(title, intro, contents) {
   return `<div class="lab"><div class="lab-header"><div class="lab-brow">Zobacz i poeksperymentuj</div><h3>${title}</h3><p>${intro}</p></div><div class="lab-body">${contents}</div></div>`;
 }
+
+const flashcardCSS=`main {
+  max-width: 28rem;
+  margin: 12px auto;
+  padding: 14px;
+  border: 2px solid #4149a4;
+  border-radius: 12px;
+  background: #eff0ff;
+}
+
+h1 { margin: 0 0 8px; font-size: 1.125rem; }
+
+button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #4149a4;
+  color: white;
+}`;
+const flashcardJS=`const button = document.querySelector("button");
+const answer = document.querySelector("#answer");
+
+button.addEventListener("click", () => {
+  answer.hidden = !answer.hidden;
+  button.setAttribute("aria-expanded", String(!answer.hidden));
+  button.textContent = answer.hidden ? "Pokaż odpowiedź" : "Ukryj odpowiedź";
+});`;
+
+function flashcardDocument(head, bodyEnd=''){
+  return `<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Fiszka</title>
+${head}</head>
+<body>
+  <main>
+    <h1>Jaka jest stolica Polski?</h1>
+    <button type="button" aria-controls="answer" aria-expanded="false">
+      Pokaż odpowiedź
+    </button>
+    <p id="answer" hidden>Warszawa</p>
+  </main>
+${bodyEnd}</body>
+</html>`;
+}
+
+function setFlashcardPreview(frame,html,policy){
+  const csp=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; ${policy}; form-action 'none'; base-uri 'none'">`;
+  frame.srcdoc=html.replace('<head>','<head>'+csp);
+}
+
+function initFlashcardLab(){
+  const cssFile=$('flashcard-css-file');
+  const jsFile=$('flashcard-js-file');
+  const inlineCSS=$('flashcard-inline-css');
+  const inlineJS=$('flashcard-inline-js');
+  const filesFrame=$('flashcard-files-preview');
+  const inlineFrame=$('flashcard-inline-preview');
+  const cssURL='data:text/css;charset=utf-8,'+encodeURIComponent(flashcardCSS);
+  const jsURL='data:text/javascript;charset=utf-8,'+encodeURIComponent(flashcardJS);
+
+  const updateFiles=()=>{
+    const cssLink=cssFile.checked?'  <link rel="stylesheet" href="style.css">\n':'';
+    const jsLink=jsFile.checked?'  <script src="script.js" defer><\/script>\n':'';
+    const html=flashcardDocument(cssLink+jsLink);
+    setHighlightedExample($('flashcard-html-code'),html,'html');
+    // Pliki demonstracyjne są dostępne w ramce również przy otwarciu kursu z dysku.
+    const preview=html.replace('href="style.css"',()=>`href="${cssURL}"`)
+      .replace('src="script.js"',()=>`src="${jsURL}"`);
+    setFlashcardPreview(filesFrame,preview,'style-src data:; script-src data:');
+  };
+
+  const updateInline=()=>{
+    const style=inlineCSS.checked?`  <style>\n${flashcardCSS.replace(/^/gm,'    ')}\n  </style>\n`:'';
+    const script=inlineJS.checked?`  <script>\n${flashcardJS.replace(/^/gm,'    ')}\n  <\/script>\n`:'';
+    const html=flashcardDocument(style,script);
+    setHighlightedExample($('flashcard-inline-code'),html,'html');
+    setFlashcardPreview(inlineFrame,html,"style-src 'unsafe-inline'; script-src 'unsafe-inline'");
+  };
+
+  [cssFile,jsFile].forEach(toggle=>toggle.addEventListener('change',updateFiles));
+  [inlineCSS,inlineJS].forEach(toggle=>toggle.addEventListener('change',updateInline));
+  updateFiles();
+  updateInline();
+}
+
 function labRange(id,label,min,max,value,step=1){
   return `<div class="lab-control"><label for="${id}">${label}: <output id="${id}-out">${value}px</output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></div>`;
 }
@@ -1003,6 +1099,42 @@ function emmetLesson(language){
 function renderTheoryVisual(task){
   const host=$('theory-visual');let html='',initializer=null;
   switch(task.id){
+    case flashcardLessonId: {
+      html=makeLab('Osobne pliki',
+        'Przewidź, co się zmieni, gdy odłączysz CSS lub JavaScript. Sprawdź podgląd i zobacz, jak zmienia się kod <code>index.html</code>.',
+        `<div class="lab-controls" role="group" aria-label="Pliki podłączone do HTML">
+           <label class="lab-toggle"><input type="checkbox" id="flashcard-css-file" checked> style.css</label>
+           <label class="lab-toggle"><input type="checkbox" id="flashcard-js-file" checked> script.js</label>
+         </div>
+         <div class="flashcard-stage">
+           <p class="lab-subhead">Podgląd fiszki z osobnych plików</p>
+           <iframe class="flashcard-preview" id="flashcard-files-preview" title="Fiszka z osobnych plików" sandbox="allow-scripts"></iframe>
+         </div>
+         <div class="flashcard-files">
+           <figure><figcaption class="lab-subhead">index.html</figcaption><pre class="lab-code" data-language="html" id="flashcard-html-code"></pre></figure>
+           <div>
+             <figure><figcaption class="lab-subhead">style.css</figcaption><pre class="lab-code" data-language="css">${escapeHTML(flashcardCSS)}</pre></figure>
+             <figure><figcaption class="lab-subhead">script.js</figcaption><pre class="lab-code" data-language="javascript">${escapeHTML(flashcardJS)}</pre></figure>
+           </div>
+         </div>
+         <section class="flashcard-inline semantics-demo-divider" aria-labelledby="flashcard-inline-heading">
+           <h4 class="lab-subhead" id="flashcard-inline-heading">Ta sama fiszka w jednym pliku (inline)</h4>
+           <p class="lab-caption">CSS jest w <code>&lt;style&gt;</code> w sekcji <code>&lt;head&gt;</code>, a JavaScript w <code>&lt;script&gt;</code> na końcu <code>&lt;body&gt;</code>.</p>
+           <div class="lab-controls" role="group" aria-label="Kod w pliku HTML">
+             <label class="lab-toggle"><input type="checkbox" id="flashcard-inline-css" checked> Wbudowany CSS</label>
+             <label class="lab-toggle"><input type="checkbox" id="flashcard-inline-js" checked> Wbudowany JavaScript</label>
+           </div>
+           <div class="flashcard-stage">
+             <p class="lab-subhead">Podgląd fiszki inline</p>
+             <iframe class="flashcard-preview" id="flashcard-inline-preview" title="Fiszka w jednym pliku HTML" sandbox="allow-scripts"></iframe>
+           </div>
+           <div class="flashcard-files">
+             <figure><figcaption class="lab-subhead">index.html</figcaption><pre class="lab-code" data-language="html" id="flashcard-inline-code"></pre></figure>
+           </div>
+         </section>`);
+      initializer=initFlashcardLab;
+      break;
+    }
     case 1: {
       html=makeLab('Z czego składa się element HTML?',
         'Element to cały fragment: znacznik otwierający, treść i znacznik zamykający. Zobacz to na przykładzie linku.',
@@ -1624,6 +1756,7 @@ function renderTheory(task){
   const item=THEORY[task.id-1];
   $('theory-heading').textContent=task.title;
   $('theory-lead').innerHTML=inline(item.what);
+  $('theory-overview').hidden=!item.example&&!item.steps.length;
   renderTheoryExample(task);
   $('theory-points').replaceChildren();
   item.steps.forEach(point=>{const li=document.createElement('li');li.innerHTML=inline(point);$('theory-points').append(li);});
