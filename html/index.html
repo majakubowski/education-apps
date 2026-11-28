@@ -6,14 +6,14 @@
 <meta name="color-scheme" content="light">
 <title>HTML Academy 3 — teoria, ćwiczenia i interaktywne przykłady CSS</title>
 <style>
-:root { --ink:#182332; --muted:#667589; --line:#e0e6ed; --bg:#f5f7fa; --card:#ffffff; --indigo:#4e52c4; --indigo2:#eef0ff; --ok:#16845d; --bad:#bc4250; --amber:#ab6b16; --sidebar:272px; }
+:root { --ink:#182332; --muted:#667589; --line:#e0e6ed; --bg:#f5f7fa; --card:#ffffff; --indigo:#4e52c4; --indigo2:#eef0ff; --ok:#16845d; --bad:#bc4250; --amber:#ab6b16; --sidebar:272px; --top-height:70px; }
 * { box-sizing:border-box; }
 html, body { margin:0; min-height:100%; }
 body { font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--ink); }
 button,textarea { font:inherit; }
 button { cursor:pointer; }
 button:focus-visible, a:focus-visible, textarea:focus-visible { outline:3px solid #8290ff;outline-offset:2px; }
-.top {height:70px; background:#18243a; color:#f7fbff; display:flex; align-items:center; justify-content:space-between; padding:0 25px; gap:14px; }
+.top {height:var(--top-height); background:#18243a; color:#f7fbff; display:flex; align-items:center; justify-content:space-between; padding:0 25px; gap:14px; }
 .brand {display:flex;align-items:center;gap:12px;min-width:0; }
 .brand-icon {width:36px;height:36px;background:#7776ec;color:white;border-radius:11px;display:grid;place-items:center;font-weight:900;font-size:19px;}
 .brand-name {font-weight:800;letter-spacing:-.45px;font-size:18px;}
@@ -22,7 +22,9 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline:3px soli
 .top-progress {width:130px;height:7px;background:#3c4b64;border-radius:8px;overflow:hidden;}
 .top-progress > div {height:100%;background:#a3a2ff;transition:width .25s;}
 .top-count {font-size:12px;color:#d3dceb;font-variant-numeric:tabular-nums;}
-.app {display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:calc(100vh - 70px);}
+.menu-toggle,.menu-shade {display:none;}
+.menu-toggle {background:#263650;color:inherit;border:1px solid #53617b;border-radius:9px;padding:8px 10px;}
+.app {display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:calc(100vh - var(--top-height));}
 .sidebar {background:#fff;border-right:1px solid var(--line);padding:20px 14px 25px;}
 .sidebar-heading {padding:0 9px 12px;display:flex;justify-content:space-between;align-items:center;color:#8490a1;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;}
 .chapter {margin-bottom:8px;}
@@ -128,8 +130,22 @@ h1 {font-size:clamp(23px,2.5vw,31px);letter-spacing:-1px;margin:0;font-weight:83
 .toast {position:fixed;bottom:22px;right:22px;background:#1d3045;color:white;padding:12px 16px;border-radius:10px;box-shadow:0 10px 35px #12223940;font-size:12px;z-index:5;max-width:300px;display:none;}
 .toast.show {display:block;}
 @media (max-width:1100px) { :root {--sidebar:230px;} .main {padding:24px 17px;} .intro {grid-template-columns:1fr;} .code-area {min-height:365px;} }
-@media (max-width:840px) { .app {display:block;} .sidebar {border-right:0;border-bottom:1px solid var(--line);padding:12px;max-height:205px;overflow-y:auto;} .sidebar-heading {padding:0 8px 7px;} .chapter {display:inline-block;vertical-align:top;width:220px;margin-right:3px;} .lesson-list {max-height:180px;overflow-y:auto;} .main {padding:20px 15px;} }
-@media (max-width:630px) { .top {height:64px;padding:0 15px;} .brand-sub {display:none;} .top-progress {width:64px;} .app {min-height:calc(100vh - 64px);} .workspace {grid-template-columns:1fr;} .work-panel {min-height:370px;} .code-area {min-height:340px;} .intro {grid-template-columns:1fr;} .heading-row {align-items:center;} .checks {grid-template-columns:1fr;} .lesson-counter {font-size:11px;} .preview-surface {min-height:325px;} .preview-frame-shell, #preview-frame, #javascript-preview-frame {min-height:320px;} .action-bar {align-items:stretch;} .action-left,.action-right {width:100%;justify-content:space-between;} }
+@media (max-width:840px) {
+  .top {position:sticky;top:0;z-index:30;}
+  .app {display:block;}
+  .menu-toggle {display:block;}
+  .menu-shade:not([hidden]) {display:block;position:fixed;inset:var(--top-height) 0 0;z-index:28;background:#18243a80;}
+  .sidebar {
+    position:fixed;inset:var(--top-height) auto 0 0;z-index:29;width:min(295px, calc(100% - 32px));
+    overflow-y:auto;overscroll-behavior:contain;visibility:hidden;transform:translateX(-100%);
+    transition:transform .25s ease, visibility 0s .25s;
+  }
+  .sidebar.open {visibility:visible;transform:translateX(0);transition-delay:0s;}
+  .main {padding:20px 15px;}
+}
+@media (max-width:630px) { :root {--top-height:64px;} .top {padding:0 15px;} .brand-sub {display:none;} .top-progress {width:64px;} .workspace {grid-template-columns:1fr;} .work-panel {min-height:370px;} .code-area {min-height:340px;} .intro {grid-template-columns:1fr;} .heading-row {align-items:center;} .checks {grid-template-columns:1fr;} .lesson-counter {font-size:11px;} .preview-surface {min-height:325px;} .preview-frame-shell, #preview-frame, #javascript-preview-frame {min-height:320px;} .action-bar {align-items:stretch;} .action-left,.action-right {width:100%;justify-content:space-between;} }
+@media (max-width:460px) { .top-progress {display:none;} }
+@media (max-width:380px) { .top {padding:0 10px;gap:8px;} .brand,.top-right {gap:8px;} .brand-icon {flex:none;} .brand-name {font-size:16px;} }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after {scroll-behavior:auto!important;transition:none!important;} }
 
 /* Wersja edukacyjna 2: teoria przed ćwiczeniem, kontrola składni. */
@@ -318,10 +334,11 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
 <body>
 <header class="top">
   <div class="brand"><div class="brand-icon" aria-hidden="true">&lt;/&gt;</div><div><div class="brand-name">HTML Academy</div><div class="brand-sub">Ćwicz, eksperymentuj, zobacz efekt</div></div></div>
-  <div class="top-right"><div class="top-progress" aria-label="Postęp kursu"><div id="top-bar"></div></div><span class="top-count" id="top-count"></span></div>
+  <div class="top-right"><div class="top-progress" aria-label="Postęp kursu"><div id="top-bar"></div></div><span class="top-count" id="top-count"></span><button class="menu-toggle" id="lesson-menu-toggle" type="button" aria-controls="lesson-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span> Menu</button></div>
 </header>
 <div class="app">
-  <aside class="sidebar" aria-label="Lista lekcji">
+  <div class="menu-shade" id="lesson-menu-shade" aria-hidden="true" hidden></div>
+  <aside class="sidebar" id="lesson-sidebar" aria-label="Lista lekcji">
     <div class="sidebar-heading"><span>Program nauki</span><span id="chapter-progress"></span></div>
     <nav id="chapters-nav" aria-label="Moduły i zadania"></nav>
     <div class="sidebar-foot"><div class="mini-note">Postępy i kod są zapisywane lokalnie w tej przeglądarce. Aplikacja nie wysyła ich na serwer.</div><div class="progress-actions"><button class="text-button" id="export-progress" type="button">Eksportuj postępy</button><button class="text-button" id="import-progress" type="button">Importuj postępy</button></div><input id="import-progress-file" type="file" accept="application/json,.json" hidden><button class="text-button" id="reset-progress">Wyczyść wszystkie postępy</button></div>
@@ -1874,6 +1891,32 @@ function setLessonView(view){
 $('open-theory').addEventListener('click',()=>setLessonView('theory'));
 $('open-exercise').addEventListener('click',()=>setLessonView('exercise'));
 $('theory-next').addEventListener('click',()=>setLessonView('exercise'));
+const mobileLessonMenu = window.matchMedia('(max-width:840px)');
+const lessonMenuToggle = $('lesson-menu-toggle');
+const lessonSidebar = $('lesson-sidebar');
+const lessonMenuShade = $('lesson-menu-shade');
+
+function setLessonMenu(open) {
+  lessonSidebar.classList.toggle('open', open);
+  lessonSidebar.inert = mobileLessonMenu.matches && !open;
+  lessonMenuShade.hidden = !open;
+  lessonMenuToggle.setAttribute('aria-expanded', String(open));
+}
+
+function closeLessonMenu() {
+  if (!lessonSidebar.classList.contains('open')) return;
+  lessonMenuToggle.focus();
+  setLessonMenu(false);
+}
+
+setLessonMenu(false);
+mobileLessonMenu.addEventListener('change', () => setLessonMenu(false));
+lessonMenuToggle.addEventListener('click', () => setLessonMenu(!lessonSidebar.classList.contains('open')));
+lessonMenuShade.addEventListener('click', closeLessonMenu);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.defaultPrevented) closeLessonMenu();
+});
+
 function renderSidebar(){
   const host=$('chapters-nav');host.innerHTML='';
   chapters.forEach((chapter,index)=>{
@@ -1887,7 +1930,14 @@ function renderSidebar(){
       chapterTasks.forEach(t=>{
         const item=document.createElement('button');item.type='button';item.className='lesson-button'+(t.id===lessons[current].id?' selected':'')+(state.completed.includes(t.id)?' done':'');
         item.innerHTML=`<span class="lesson-marker">${state.completed.includes(t.id)?'✓':lessonPosition(t.id)}</span><span>${escapeHTML(t.title)}</span>`;
-        item.addEventListener('click',()=>selectLesson(t.id));list.append(item);
+        item.addEventListener('click', () => {
+          if (lessonSidebar.classList.contains('open')) {
+            closeLessonMenu();
+            window.scrollTo(0, 0);
+          }
+          selectLesson(t.id);
+        });
+        list.append(item);
       }); group.append(list);
     } host.append(group);
   });
