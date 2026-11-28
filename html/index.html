@@ -230,6 +230,7 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
 .color-chip-sample {display:block;height:35px;border-radius:6px;border:1px solid #00000012;margin-bottom:7px;}
 .color-chip-label {font:11px ui-monospace,Consolas,monospace;display:block;overflow-wrap:anywhere;}
 .color-result {display:flex;align-items:stretch;gap:13px;flex-wrap:wrap;margin-top:15px;}
+.color-text-preview p {margin:0 0 6px;font-weight:750;}
 .color-result-square {flex:0 0 95px;min-height:85px;border:1px solid #00000016;border-radius:9px;}
 .color-result-details {min-width:0;flex:1;font-size:13px;color:#4b5a70;line-height:1.65;}
 .color-result-details strong {color:#2d3a51;font-size:15px;}
@@ -258,15 +259,16 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
 .font-scale-row .font-size-label {font:12px ui-monospace,Consolas,monospace;color:#5c6393;}
 .font-scale-text {white-space:nowrap;overflow:hidden;line-height:1.25;color:#2d3e58;}
 .font-live-preview {background:#eff2fc;border-radius:10px;padding:15px;overflow:hidden;min-height:74px;display:flex;align-items:center;}
-.font-live-preview span {line-height:1.3;overflow-wrap:anywhere;}
+.font-live-preview h1 {line-height:1.3;overflow-wrap:anywhere;font-weight:inherit;letter-spacing:normal;}
 .font-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
 .font-option {border:1px solid #d7deeb;background:white;border-radius:11px;padding:14px 11px;text-align:left;color:#344458;min-width:0;}
 .font-option[aria-pressed="true"] {outline:2px solid #656ad3;outline-offset:1px;}
 .font-option strong {display:block;font-size:12px;margin-bottom:8px;font-family:system-ui,sans-serif;}
 .font-option .font-line {display:block;font-size:17px;overflow-wrap:anywhere;}
 .font-selected {background:#eef2fb;padding:13px;border-radius:9px;margin-top:13px;font-size:16px;}
+.font-selected p {margin:0;}
 .demo-box-shell {border:2px dashed #cf9254;background:#fff0df;padding:0;min-width:0;overflow:auto;border-radius:11px;}
-.demo-box-border {border:4px solid #4d6fbb;background:#cfe0ff;padding:24px;margin:16px;width:max-content;max-width:100%;box-sizing:content-box;border-radius:5px;}
+.demo-box-shell > .card {border:4px solid #4d6fbb;background:#cfe0ff;padding:24px;margin:16px;width:max-content;max-width:100%;box-sizing:content-box;border-radius:5px;}
 .demo-box-content {background:#fff;min-width:104px;min-height:55px;display:grid;place-items:center;padding:8px;color:#253c68;font-weight:810;border-radius:4px;text-align:center;font-size:13px;}
 .box-legend {display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:#485b74;}
 .box-legend span:before {content:"";display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;border-radius:2px;}
@@ -274,27 +276,27 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
 .box-legend .leg-border:before {background:#4d6fbb;}
 .box-legend .leg-padding:before {background:#cfe0ff;}
 .box-legend .leg-content:before {background:#fff;outline:1px solid #c4ccdb;}
-.demo-card {max-width:340px;background:#eef1ff;border:2px solid #7c83ff;border-radius:12px;padding:20px;box-shadow:0 6px 20px #233f6820;}
-.demo-card h4 {margin:0 0 7px;font-size:18px;}.demo-card p {margin:0;font-size:13px;color:#4e5a73;line-height:1.6;}
+.radius-stage > .card {max-width:340px;background:#eef1ff;border:2px solid #7c83ff;border-radius:12px;padding:20px;box-shadow:0 6px 20px #233f6820;}
+.radius-stage h4 {margin:0 0 7px;font-size:18px;}.radius-stage p {margin:0;font-size:13px;color:#4e5a73;line-height:1.6;}
 .flex-stage {height:252px;max-width:520px;border:2px dashed #94a5bb;background:repeating-linear-gradient(45deg,#f6f8fd 0px,#f6f8fd 11px,#edf1f8 11px,#edf1f8 12px);border-radius:11px;display:flex;gap:14px;flex-direction:row;justify-content:flex-start;align-items:center;flex-wrap:nowrap;overflow:auto;transition:max-width .15s ease;}
-.flex-child {flex:0 0 62px;min-width:57px;min-height:46px;background:#6970d7;color:white;border:1px solid #454ca9;border-radius:9px;display:grid;place-items:center;font-weight:830;font-size:16px;box-shadow:0 3px 8px #343e7020;}
-.flex-child:nth-child(2){background:#198b87;border-color:#087069;}.flex-child:nth-child(3){background:#bf7545;border-color:#995625;}.flex-child:nth-child(4){background:#9052b9;border-color:#6c388e;}.flex-child:nth-child(5){background:#4377bc;border-color:#2c5890;}
+.flex-stage > div {flex:0 0 62px;min-width:57px;min-height:46px;background:#6970d7;color:white;border:1px solid #454ca9;border-radius:9px;display:grid;place-items:center;font-weight:830;font-size:16px;box-shadow:0 3px 8px #343e7020;}
+.flex-stage > div:nth-child(2){background:#198b87;border-color:#087069;}.flex-stage > div:nth-child(3){background:#bf7545;border-color:#995625;}.flex-stage > div:nth-child(4){background:#9052b9;border-color:#6c388e;}.flex-stage > div:nth-child(5){background:#4377bc;border-color:#2c5890;}
 .flex-axis {display:flex;gap:15px;align-items:center;flex-wrap:wrap;font-size:11px;color:#53687f;margin:9px 0 0;}
 .flex-axis strong {color:#333e99;}
 .grid-stage {border:2px dashed #a7b2ca;border-radius:11px;padding:12px;display:grid;grid-template-columns:2fr 1fr;gap:12px;max-width:640px;background:#f0f4fa;}
-.grid-child {background:#d9e4ff;border:2px solid #899bde;color:#35466e;border-radius:7px;min-height:72px;display:grid;place-items:center;text-align:center;padding:9px;font-weight:760;font-size:13px;}
+.grid-stage > article {background:#d9e4ff;border:2px solid #899bde;color:#35466e;border-radius:7px;min-height:72px;display:grid;place-items:center;text-align:center;padding:9px;font-weight:760;font-size:13px;}
 .wrap-stage {display:flex;max-width:360px;overflow:auto;}
-.wrap-stage > .grid-child {flex:0 0 120px;}
-.grid-child:nth-child(even){background:#dcf5ed;border-color:#83bea7;color:#225b4b;}
+.wrap-stage > article {flex:0 0 120px;}
+.grid-stage > article:nth-child(even){background:#dcf5ed;border-color:#83bea7;color:#225b4b;}
 .max-stage {padding:12px;border:2px dashed #b7c4d8;background:#f0f3fa;border-radius:10px;}
-.max-box {width:100%;max-width:260px;margin:0 auto;min-height:86px;display:grid;place-items:center;text-align:center;padding:10px;background:#dbe2ff;border:2px solid #7884d2;border-radius:8px;color:#2d4280;font-size:13px;}
+.max-stage > .container {width:100%;max-width:260px;margin:0 auto;min-height:86px;display:grid;place-items:center;text-align:center;padding:10px;background:#dbe2ff;border:2px solid #7884d2;border-radius:8px;color:#2d4280;font-size:13px;}
 .image-stage {max-width:340px;border:2px dashed #a4b6d0;border-radius:10px;overflow:auto;padding:8px;background:#e9eff9;}
-.image-stage svg {display:block;width:560px;height:auto;max-width:100%;}
+.image-stage img {display:block;height:auto;max-width:100%;}
 .hover-stage {padding:24px;background:#eaf1fb;border:1px dashed #b1bfd5;border-radius:11px;}
-.hover-example {display:inline-block;padding:12px 17px;background:#fff;border:2px solid #7789da;border-radius:9px;text-decoration:none;color:#3452b0;font-weight:790;transition:color .15s,background .15s;}
-.hover-example:hover,.hover-example:focus-visible {color:tomato;background:#fff0e6;}
+.hover-stage > a {display:inline-block;padding:12px 17px;background:#fff;border:2px solid #7789da;border-radius:9px;text-decoration:none;color:#3452b0;font-weight:790;transition:color .15s,background .15s;}
+.hover-stage > a:hover,.hover-stage > a:focus-visible {color:tomato;background:#fff0e6;}
 .sizing-stage {overflow:auto;background:#f0f4fa;border:2px dashed #bac6dc;border-radius:9px;padding:13px;}
-.sizing-box {width:200px;padding:20px;border:4px solid #6278ca;box-sizing:content-box;background:#d9e5ff;color:#25427a;font-size:12px;line-height:1.5;}
+.sizing-stage > .card {width:200px;padding:20px;border:4px solid #6278ca;box-sizing:content-box;background:#d9e5ff;color:#25427a;font-size:12px;line-height:1.5;}
 .media-stage {overflow-x:auto;background:#edf1f8;border:2px dashed #abb8cb;border-radius:10px;padding:8px;}
 .media-frame {display:block;width:650px;max-width:none;height:200px;border:1px solid #c5d0e2;border-radius:6px;background:white;}
 .project-demo {max-width:720px;border:1px solid #bcc8da;border-radius:10px;overflow:hidden;background:white;box-shadow:0 4px 12px #2b44651c;}
@@ -754,7 +756,7 @@ addJavaScriptLesson({
 });
 
 // Identyfikatory nowych lekcji są dopisywane, aby zachować klucze zapisanych ćwiczeń.
-const GALLERY = `<section class="galeria" aria-label="Galeria">
+const GALLERY_HTML = `<section class="galeria" aria-label="Galeria">
   <article class="wyrozniona">Góry</article>
   <article>Las</article>
   <article>Jezioro</article>
@@ -762,7 +764,8 @@ const GALLERY = `<section class="galeria" aria-label="Galeria">
   <article>Morze</article>
   <article>Rzeka</article>
   <article>Wyspa</article>
-</section>
+</section>`;
+const GALLERY = `${GALLERY_HTML}
 <style>
   .galeria > article {
     box-sizing: border-box;
@@ -940,7 +943,11 @@ const autoFitLessonId=lessons.at(-1).id;
 
 add(9,'Emmet — skróty HTML','W pustej linii w body wpisz `nav>ul>li*3` i naciśnij Tab. Następnie dodaj `p{Witaj}` w osobnej linii i ponownie naciśnij Tab.','Emmet rozwija skróty do kodu HTML.',DOCSTART,DOCSTART.replace('  <!-- Tutaj dodaj elementy -->','  <nav><ul><li></li><li></li><li></li></ul></nav>\n  <p>Witaj</p>'),[C.many('nav ul li',3,'Trzy elementy listy'),C.text('p','Witaj','Akapit Witaj')]);
 const emmetHTMLLessonId=lessons.at(-1).id;
-cssTask(9,'Emmet — skróty CSS','W regule `.menu` wpisz kolejno `df`, `gap12`, `jcc` i `p20`. Każdy skrót wpisz w osobnej linii i rozwiń klawiszem Tab.','Skróty CSS generują deklaracje właściwości.', '<nav class="menu"><a href="#">Start</a><a href="#">Kontakt</a></nav>', '.menu {\n  \n}', '.menu {\n  display: flex;\n  gap: 12px;\n  justify-content: center;\n  padding: 20px;\n}',[C.style('.menu','display','flex','Flexbox'),C.style('.menu','gap','12px','Odstęp 12px'),C.style('.menu','justify-content','center','Wyśrodkowanie'),C.style('.menu','padding-top','20px','Padding 20px')]);
+const EMMET_MENU_HTML=`<nav class="menu">
+  <a href="#">Start</a>
+  <a href="#">Kontakt</a>
+</nav>`;
+cssTask(9,'Emmet — skróty CSS','W regule `.menu` wpisz kolejno `df`, `gap12`, `jcc` i `p20`. Każdy skrót wpisz w osobnej linii i rozwiń klawiszem Tab.','Skróty CSS generują deklaracje właściwości.', EMMET_MENU_HTML, '.menu {\n  \n}', '.menu {\n  display: flex;\n  gap: 12px;\n  justify-content: center;\n  padding: 20px;\n}',[C.style('.menu','display','flex','Flexbox'),C.style('.menu','gap','12px','Odstęp 12px'),C.style('.menu','justify-content','center','Wyśrodkowanie'),C.style('.menu','padding-top','20px','Padding 20px')]);
 const emmetCSSLessonId=lessons.at(-1).id;
 THEORY.push({"what": "Emmet pozwala wpisywać krótkie wyrażenia zamiast całych znaczników. Poniższe tabele opisują możliwości pełnego silnika Emmet.", "example": "<nav>\n  <ul>\n    <li></li>\n    <li></li>\n    <li></li>\n  </ul>\n</nav>", "steps": ["Wybierz zakładkę HTML.", "Wpisz skrót w osobnej linii, np. `nav>ul>li*3`.", "Naciśnij Tab."], "tip": "Skróty można łączyć, aby szybko budować nawet rozbudowane struktury HTML.", "extra": ""});
 THEORY.push({"what": "W CSS Emmet rozwija skróty do deklaracji. Wartości liczbowe można łączyć z jednostkami.", "example": ".menu {\n  display: flex;\n  gap: 12px;\n}", "steps": ["Wybierz zakładkę CSS.", "Wewnątrz reguły wpisz skrót w osobnej linii.", "Naciśnij Tab, a następnie przejdź do kolejnej linii."], "tip": "Skróty CSS pomagają szybko wpisywać właściwości i wartości wraz z jednostkami.", "extra": ""});
@@ -983,6 +990,7 @@ const COLOR_SWATCHES = [
  ['royalblue','#4169e1'],['slateblue','#6a5acd'],['rebeccapurple','#663399'],['lightpink','#ffb6c1'],
  ['black','#000000'],['gray','#808080'],['lightgray','#d3d3d3'],['white','#ffffff']
 ];
+const LAB_GALLERY_ITEMS=['Góry','Las','Jezioro','Łąka','Morze','Rzeka'].map(name=>`  <article>${name}</article>`).join('\n');
 function makeLab(title, intro, contents) {
   return `<div class="lab"><div class="lab-header"><div class="lab-brow">Zobacz i poeksperymentuj</div><h3>${title}</h3><p>${intro}</p></div><div class="lab-body">${contents}</div></div>`;
 }
@@ -1097,7 +1105,7 @@ function emmetLesson(language){
  '<p class="lab-note">Emmet obsługuje również wiele innych skrótów i wartości CSS. Wynik może różnić się detalami formatowania zależnie od konfiguracji silnika. <a href="https://docs.emmet.io/css-abbreviations/" target="_blank" rel="noopener noreferrer">Dokumentacja skrótów CSS</a>.</p>');
 }
 function renderTheoryVisual(task){
-  const host=$('theory-visual');let html='',initializer=null;
+  const host=$('theory-visual');let html='',source='',initializer=null;
   switch(task.id){
     case flashcardLessonId: {
       html=makeLab('Osobne pliki',
@@ -1262,16 +1270,19 @@ function renderTheoryVisual(task){
       break;
     }
     case 31: {
+      source='<p>To jest przykładowy akapit.</p>';
       html=makeLab('Z czego składa się reguła CSS?', 'Spójrz na cztery części jednej deklaracji. Każdy symbol ma swoje zadanie.',
       `<div class="demo-rule"><span class="rule-part rule-selector">p</span><span class="rule-part rule-punct">{</span><span class="rule-part rule-property">color</span><span class="rule-part rule-punct">:</span><span class="rule-part rule-value">royalblue</span><span class="rule-part rule-punct">;</span><span class="rule-part rule-punct">}</span></div>
+      <div class="lab-caption" style="color:royalblue">${source}</div>
       <div class="rule-legend"><span>p — selektor: co zmieniasz</span><span>color — właściwość: co ustawiasz</span><span>royalblue — wartość: jak ma wyglądać</span><span>dwukropek i średnik — składnia</span></div>
       <div class="lab-note"><strong>Porównaj:</strong> <code>color: red;</code> jest poprawne, ale <code>color; red</code> nie jest — bo brakuje dwukropka.</div>`);
       break;
     }
     case 32: {
+      source='<p>Przykładowy kolor tekstu</p>';
       html=makeLab('Paleta nazwanych kolorów CSS','Kliknij wybrany kolor. To prawdziwe nazwy rozpoznawane przez przeglądarkę — możesz je wpisać w CSS bez znajomości kodów HEX.',
         `<div class="color-grid">${COLOR_SWATCHES.map(([name,hex])=>`<button type="button" class="color-chip" data-color="${name}" aria-pressed="${name==='royalblue'}"><span class="color-chip-sample" style="background:${hex}"></span><span class="color-chip-label">${name}</span></button>`).join('')}</div>
-         <div class="color-result"><div class="color-result-square" id="color-demo"></div><div class="color-result-details"><strong id="color-name">royalblue</strong><div>Ta sama barwa zapisana jako HEX: <code id="color-hex">#4169e1</code></div><div>Zobacz wartość, którą możesz przepisać do CSS:</div><pre class="lab-code" id="lab-code">p { color: royalblue; }</pre></div></div>
+         <div class="color-result"><div class="color-result-square" id="color-demo"></div><div class="color-result-details"><div class="color-text-preview" id="color-text-preview">${source}</div><strong id="color-name">royalblue</strong><div>Ta sama barwa zapisana jako HEX: <code id="color-hex">#4169e1</code></div><div>Zobacz wartość, którą możesz przepisać do CSS:</div><pre class="lab-code" id="lab-code">p { color: royalblue; }</pre></div></div>
          <details class="lab-advanced"><summary>Dowiedz się więcej: jak powstaje #RGB / #RRGGBB i jakie są inne zapisy?</summary>
          <p>Kolor ekranowy można złożyć z trzech składowych: <strong>R</strong> — red (czerwony), <strong>G</strong> — green (zielony), <strong>B</strong> — blue (niebieski). Każda składowa może mieć wartość od <strong>0</strong> do <strong>255</strong>. Zero oznacza brak danego światła, a 255 — maksymalną ilość.</p>
          <p>HEX zapisuje te wartości w systemie szesnastkowym. Zamiast cyfr 0–9 mamy też litery A–F: <code>00</code> = 0, <code>FF</code> = 255. Zapis <code>#RRGGBB</code> składa się z sześciu znaków po <code>#</code>: dwie cyfry na czerwony, dwie na zielony, dwie na niebieski.</p>
@@ -1285,6 +1296,11 @@ function renderTheoryVisual(task){
       initializer=()=>{
         const setNamed=(name,hex)=>{
           $('color-demo').style.background=hex;$('color-name').textContent=name;$('color-hex').textContent=hex;
+          const sample=$('color-text-preview').firstElementChild;
+          const [red,green,blue]=hex.match(/[\da-f]{2}/gi).map(pair=>Number.parseInt(pair,16));
+          const brightness=red*0.2126+green*0.7152+blue*0.0722;
+          sample.style.color=name;
+          sample.style.backgroundColor=brightness>160?'#18263c':'';
           setLabCode(`p { color: ${name}; }`);
           host.querySelectorAll('[data-color]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.color===name)));
         };
@@ -1305,38 +1321,50 @@ function renderTheoryVisual(task){
     }
     case 33: {
       const sizes=[12,16,24,32,48,64];
+      source='<h1>Moja strona internetowa</h1>';
       html=makeLab('Ile to jest 16px, 32px i 64px?','Ten sam napis w różnych wielkościach. Litery są rzeczywiście renderowane w zadanej liczbie pikseli CSS.',
         `<div class="font-scale">${sizes.map(n=>`<div class="font-scale-row"><span class="font-size-label">${n}px</span><span class="font-scale-text" style="font-size:${n}px">Witaj!</span></div>`).join('')}</div><div class="lab-note"><strong>Wskazówka:</strong> <code>16px</code> to częsty rozmiar tekstu akapitu, a <code>32px</code> może być dobry dla głównego nagłówka.</div>
-         <div class="lab-controls" style="margin-top:18px">${labRange('font-size-demo','Zmieniaj rozmiar tekstu',12,64,32,2)}</div><div class="font-live-preview"><span id="font-size-example">Moja strona internetowa</span></div><pre class="lab-code" id="lab-code"></pre>`);
-      initializer=()=>{const update=()=>{const n=+$('font-size-demo').value;$('font-size-demo-out').textContent=n+'px';$('font-size-example').style.fontSize=n+'px';setLabCode(`h1 { font-size: ${n}px; }`);};$('font-size-demo').addEventListener('input',update);update();};
+         <div class="lab-controls" style="margin-top:18px">${labRange('font-size-demo','Zmieniaj rozmiar tekstu',12,64,32,2)}</div><div class="font-live-preview" id="font-size-preview">${source}</div><pre class="lab-code" id="lab-code"></pre>`);
+      initializer=()=>{const update=()=>{const n=+$('font-size-demo').value;$('font-size-demo-out').textContent=n+'px';$('font-size-preview').firstElementChild.style.fontSize=n+'px';setLabCode(`h1 { font-size: ${n}px; }`);};$('font-size-demo').addEventListener('input',update);update();};
       break;
     }
     case 34: {
-      const fonts=[['Szeryfowa','Georgia, "Times New Roman", serif','Georgia, "Times New Roman", serif'],['Bezszeryfowa','Arial, Verdana, sans-serif','Arial, Verdana, sans-serif'],['Stała szerokość','Consolas, "Courier New", monospace','Consolas, "Courier New", monospace']];
+      const fonts=[['Szeryfowa','Georgia, "Times New Roman", serif'],['Bezszeryfowa','Arial, Verdana, sans-serif'],['Stała szerokość','Consolas, "Courier New", monospace']];
+      source='<p>Ala ma kota — teraz uczę się HTML i CSS.</p>';
       html=makeLab('Trzy podstawowe rodziny czcionek','Wybierz przykład i porównaj kształt liter. Wszędzie jest ten sam tekst i ten sam rozmiar.',
-        `<div class="font-options">${fonts.map((row,i)=>`<button type="button" class="font-option" data-font-idx="${i}" aria-pressed="${i===1}"><strong>${row[0]}</strong><span class="font-line" style="font-family:${row[1]}">Ala ma kota 123</span></button>`).join('')}</div>
-         <div class="font-selected" id="font-selected">Ala ma kota — teraz uczę się HTML i CSS.</div><pre class="lab-code" id="lab-code"></pre>
+        `<div class="font-options">${fonts.map(([label,family],i)=>`<button type="button" class="font-option" data-font-idx="${i}" aria-pressed="${i===1}"><strong>${label}</strong><span class="font-line" style="font-family:${escapeHTML(family)}">Ala ma kota 123</span></button>`).join('')}</div>
+         <div class="font-selected" id="font-selected">${source}</div><pre class="lab-code" id="lab-code"></pre>
          <div class="lab-note"><strong>Szeryfy</strong> to małe zakończenia kresek liter, widoczne np. w Georgia. <strong>Bezszeryfowe</strong> mają prostsze kształty, a <strong>monospace</strong> często służą do wyświetlania kodu.</div>`);
-      initializer=()=>{const choose=i=>{const f=fonts[i];$('font-selected').style.fontFamily=f[1];setLabCode(`body { font-family: ${f[2]}; }`);host.querySelectorAll('[data-font-idx]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fontIdx===i)));};host.querySelectorAll('[data-font-idx]').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.fontIdx)));choose(1);};
+      initializer=()=>{const choose=i=>{const family=fonts[i][1];$('font-selected').style.fontFamily=family;setLabCode(`body { font-family: ${family}; }`);host.querySelectorAll('[data-font-idx]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fontIdx===i)));};host.querySelectorAll('[data-font-idx]').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.fontIdx)));choose(1);};
       break;
     }
     case 35: {
+      source=`<div class="card">
+  <div class="demo-box-content">Treść pudełka</div>
+</div>`;
       html=makeLab('Pudełko: margin, border, padding, content','Pomarańczowy obszar jest poza ramką, niebieski leży wewnątrz niej. Przesuwaj suwaki i obserwuj zmianę.',
         `<div class="lab-controls">${labRange('margin-demo','margin — na zewnątrz',0,48,16,4)}${labRange('padding-demo','padding — wewnątrz',0,48,24,4)}</div>
-         <div class="demo-box-shell" id="box-margin"><div class="demo-box-border" id="box-padding"><div class="demo-box-content">Treść pudełka</div></div></div>
+         <div class="demo-box-shell" id="box-margin">${source}</div>
          <div class="box-legend"><span class="leg-margin">margin</span><span class="leg-border">border (ramka)</span><span class="leg-padding">padding</span><span class="leg-content">content (treść)</span></div><pre class="lab-code" id="lab-code"></pre>`);
-      initializer=()=>{const update=()=>{const m=+$('margin-demo').value,p=+$('padding-demo').value;$('box-padding').style.margin=m+'px';$('box-padding').style.padding=p+'px';$('margin-demo-out').textContent=m+'px';$('padding-demo-out').textContent=p+'px';setLabCode(`.card {\n  margin: ${m}px;\n  border: 4px solid royalblue;\n  padding: ${p}px;\n}`);};['margin-demo','padding-demo'].forEach(id=>$(id).addEventListener('input',update));update();};
+      initializer=()=>{const card=$('box-margin').firstElementChild;const update=()=>{const m=+$('margin-demo').value,p=+$('padding-demo').value;card.style.margin=m+'px';card.style.padding=p+'px';$('margin-demo-out').textContent=m+'px';$('padding-demo-out').textContent=p+'px';setLabCode(`.card {\n  margin: ${m}px;\n  border: 4px solid #4d6fbb;\n  padding: ${p}px;\n}`);};['margin-demo','padding-demo'].forEach(id=>$(id).addEventListener('input',update));update();};
       break;
     }
     case 36: {
+      source=`<div class="card">
+  <h4>Moja karta</h4>
+  <p>Tu możesz umieścić tekst, link lub zdjęcie. Zmieniaj zaokrąglenie rogów.</p>
+</div>`;
       html=makeLab('Klasa CSS, ramka i zaokrąglenie','Pudełko ma klasę <code>card</code>. W CSS selektor <code>.card</code> zmienia jego wygląd.',
-        `<div class="lab-controls">${labRange('radius-demo','border-radius',0,48,12,2)}</div><div class="demo-card" id="radius-card"><h4>Moja karta</h4><p>Tu możesz umieścić tekst, link lub zdjęcie. Zmieniaj zaokrąglenie rogów.</p></div><pre class="lab-code" id="lab-code"></pre>`);
-      initializer=()=>{const update=()=>{const n=+$('radius-demo').value;$('radius-demo-out').textContent=n+'px';$('radius-card').style.borderRadius=n+'px';setLabCode(`/* HTML: <div class="card">...</div> */\n.card {\n  border: 2px solid #7c83ff;\n  border-radius: ${n}px;\n}`);};$('radius-demo').addEventListener('input',update);update();};
+        `<div class="lab-controls">${labRange('radius-demo','border-radius',0,48,12,2)}</div><div class="radius-stage" id="radius-stage">${source}</div><pre class="lab-code" id="lab-code"></pre>`);
+      initializer=()=>{const update=()=>{const n=+$('radius-demo').value;$('radius-demo-out').textContent=n+'px';$('radius-stage').firstElementChild.style.borderRadius=n+'px';setLabCode(`.card {\n  border: 2px solid #7c83ff;\n  border-radius: ${n}px;\n}`);};$('radius-demo').addEventListener('input',update);update();};
       break;
     }
     case 37:case 38:case 39:case 47: {
       const presets={37:{direction:'row',justify:'flex-start',align:'center',gap:0,wrap:'nowrap',width:'520px'},38:{direction:'row',justify:'flex-start',align:'center',gap:18,wrap:'nowrap',width:'520px'},39:{direction:'row',justify:'space-between',align:'center',gap:8,wrap:'nowrap',width:'520px'},47:{direction:'column',justify:'flex-start',align:'center',gap:10,wrap:'nowrap',width:'520px'}};
       const pre=presets[task.id];
+      source=`<div class="kontener">
+${[1,2,3,4,5].map(i=>`  <div>${i}</div>`).join('\n')}
+</div>`;
       html=makeLab('Flexbox na pudełkach — zmień parametry','Kontener to duży obrys. Małe numerowane pudełka są jego dziećmi. Zmiany w kontrolkach natychmiast wpływają na układ.',
         `<div class="lab-controls">${labSelect('flex-direction-demo','flex-direction — kierunek',['row','column','row-reverse','column-reverse'],pre.direction)}
          ${labSelect('flex-justify-demo','justify-content — główna oś',['flex-start','center','flex-end','space-between','space-around','space-evenly'],pre.justify)}
@@ -1344,7 +1372,7 @@ function renderTheoryVisual(task){
          ${labSelect('flex-wrap-demo','flex-wrap — zawijanie',['nowrap','wrap'],pre.wrap)}
          ${labSelect('flex-width-demo','Szerokość kontenera',['520px','320px'],pre.width)}
          ${labRange('flex-gap-demo','gap — przerwa',0,40,pre.gap,2)}</div>
-         <div class="flex-stage" id="flex-stage">${[1,2,3,4,5].map(i=>`<div class="flex-child">${i}</div>`).join('')}</div>
+         ${source.replace('class="kontener"','class="kontener flex-stage" id="flex-stage"')}
          <div class="flex-axis"><span><strong id="flex-main-axis">→ Główna oś: poziomo</strong> (justify-content)</span><span id="flex-cross-axis">↕ Oś poprzeczna: pionowo (align-items)</span></div>
          <pre class="lab-code" id="lab-code"></pre>
          <div class="lab-note"><strong>Eksperyment:</strong> wybierz <code>row</code> i zmieniaj <code>justify-content</code>; następnie wybierz <code>column</code> i zrób to samo. Zostaw <code>row</code>, ustaw „320px” i <code>gap: 18px</code>. Przełączaj <code>nowrap</code> i <code>wrap</code> i policz pudełka w pierwszym rzędzie. ${task.id===47?'W prawdziwej stronie można przełączyć kierunek przez <code>@media</code>.':''}</div>${flexboxLink()}`);
@@ -1360,27 +1388,31 @@ function renderTheoryVisual(task){
     }
     case 40:case 41:case splitGapLessonId: {
       const separate=task.id!==40;
-      const columns=task.id===splitGapLessonId?'repeat(3, 1fr)':'2fr 1fr';
-      const initialRow=task.id===splitGapLessonId?24:task.id===41?20:12;
-      const initialColumn=task.id===splitGapLessonId?8:initialRow;
+      const gallery=task.id===splitGapLessonId;
+      const className=gallery?'galeria':'layout';
+      const columns=gallery?'repeat(3, 1fr)':'2fr 1fr';
+      const initialRow=gallery?24:task.id===41?20:12;
+      const initialColumn=gallery?8:initialRow;
+      source=`<div class="${className}">
+${LAB_GALLERY_ITEMS}
+</div>`;
       const gaps=separate
         ?labRange('grid-row-gap','row-gap — między rzędami',0,36,initialRow,2)+labRange('grid-col-gap','column-gap — między kolumnami',0,36,initialColumn,2)
         :labRange('grid-gap','gap',0,36,initialRow,2);
       html=makeLab('Grid — kolumny i odstępy','Kontener ustawia kolumny oraz przerwy między kartami.',
         `<div class="lab-controls">${labSelect('grid-cols','grid-template-columns',['2fr 1fr','1fr 1fr','1fr 2fr','repeat(3, 1fr)'],columns)}${gaps}</div>
-         <div class="grid-stage" id="grid-stage">${['Góry','Las','Jezioro','Łąka','Morze','Rzeka'].map(x=>`<div class="grid-child">${x}</div>`).join('')}</div><pre class="lab-code" id="lab-code"></pre>
+         ${source.replace(`class="${className}"`,`class="${className} grid-stage" id="grid-stage"`)}<pre class="lab-code" id="lab-code"></pre>
          <p class="lab-caption">${separate?'W skrócie pierwsza wartość dotyczy rzędów, druga kolumn. Równoważny zapis to <code id="grid-gap-shorthand"></code>.':'Przy <code>2fr 1fr</code> pierwsza kolumna jest szersza. <code>gap</code> zostawia miejsce między komórkami.'}</p>`);
       initializer=()=>{
         const row=$(separate?'grid-row-gap':'grid-gap'),column=separate?$('grid-col-gap'):row;
         const update=()=>{
           const cols=$('grid-cols').value,r=row.value+'px',c=column.value+'px';
-          const selector=task.id===splitGapLessonId?'.galeria':'.layout';
           Object.assign($('grid-stage').style,{gridTemplateColumns:cols,rowGap:r,columnGap:c});
           $(row.id+'-out').textContent=r;
           $(column.id+'-out').textContent=c;
           const gap=separate?`row-gap: ${r};\n  column-gap: ${c};`:`gap: ${r};`;
           if(separate)$('grid-gap-shorthand').textContent=`gap: ${r} ${c};`;
-          setLabCode(`${selector} {\n  display: grid;\n  grid-template-columns: ${cols};\n  ${gap}\n}`);
+          setLabCode(`.${className} {\n  display: grid;\n  grid-template-columns: ${cols};\n  ${gap}\n}`);
         };
         for(const control of new Set([row,column,$('grid-cols')]))control.addEventListener('input',update);
         update();
@@ -1390,14 +1422,18 @@ function renderTheoryVisual(task){
     case emmetHTMLLessonId:
     case emmetCSSLessonId: {
       html=emmetLesson(task.mode);
+      if(task.id===emmetCSSLessonId)source=EMMET_MENU_HTML;
       break;
     }
     case wrapLessonId: {
+      source=`<div class="galeria">
+${LAB_GALLERY_ITEMS}
+</div>`;
       html=makeLab('Kiedy karta przejdzie niżej?','Przełącz zawijanie, potem zmień każdy odstęp osobno.',
         `<div class="lab-controls">${labSelect('wrap-mode','flex-wrap',['nowrap','wrap'],'wrap')}
            ${labRange('wrap-row-gap','row-gap — między rzędami',0,36,24,2)}
            ${labRange('wrap-col-gap','column-gap — między kartami',0,36,8,2)}</div>
-         <div class="grid-stage wrap-stage" id="wrap-stage">${['Góry','Las','Jezioro','Łąka','Morze','Rzeka'].map(x=>`<div class="grid-child">${x}</div>`).join('')}</div>
+         ${source.replace('class="galeria"','class="galeria grid-stage wrap-stage" id="wrap-stage"')}
          <pre class="lab-code" id="lab-code"></pre>`);
       initializer=()=>{
         const controls=['wrap-mode','wrap-row-gap','wrap-col-gap'].map($);
@@ -1414,6 +1450,7 @@ function renderTheoryVisual(task){
       break;
     }
     case autoFitLessonId: {
+      source=GALLERY_HTML;
       html=makeLab('Ile kolumn się zmieści?','Zmień szerokość podglądu i policz kolumny.',
         `<div class="lab-controls">${labSelect('gallery-width','Szerokość podglądu',['460px','330px','240px'],'460px')}</div>
          <div class="media-stage"><iframe id="gallery-frame" class="media-frame" sandbox="" title="Responsywna galeria"></iframe></div>`);
@@ -1427,49 +1464,79 @@ function renderTheoryVisual(task){
       break;
     }
     case 42: {
+      source='<div class="container">Mój czytelny kontener</div>';
       html=makeLab('max-width i centrowanie bloku','Blok może mieć 100% dostępnej szerokości, ale nie przekroczy ustalonego limitu. Włącz i wyłącz automatyczne marginesy.',
         `<div class="lab-controls">${labRange('max-demo','max-width',160,520,260,20)}<label class="lab-toggle"><input type="checkbox" id="max-center" checked> Wyśrodkuj przez margin: auto</label></div>
-         <div class="max-stage"><div class="max-box" id="max-box">Mój czytelny kontener</div></div><pre class="lab-code" id="lab-code"></pre>`);
-      initializer=()=>{const update=()=>{const v=+$('max-demo').value,center=$('max-center').checked;const box=$('max-box');box.style.maxWidth=v+'px';box.style.marginLeft=center?'auto':'0';box.style.marginRight=center?'auto':'0';$('max-demo-out').textContent=v+'px';setLabCode(`.container {\n  width: 100%;\n  max-width: ${v}px;\n  margin-left: ${center?'auto':'0'};\n  margin-right: ${center?'auto':'0'};\n}`);};['max-demo','max-center'].forEach(id=>$(id).addEventListener('input',update));update();};
+         <div class="max-stage" id="max-stage">${source}</div><pre class="lab-code" id="lab-code"></pre>`);
+      initializer=()=>{const box=$('max-stage').firstElementChild;const update=()=>{const v=+$('max-demo').value,center=$('max-center').checked;box.style.maxWidth=v+'px';box.style.marginLeft=center?'auto':'0';box.style.marginRight=center?'auto':'0';$('max-demo-out').textContent=v+'px';setLabCode(`.container {\n  width: 100%;\n  max-width: ${v}px;\n  margin-left: ${center?'auto':'0'};\n  margin-right: ${center?'auto':'0'};\n}`);};['max-demo','max-center'].forEach(id=>$(id).addEventListener('input',update));update();};
       break;
     }
     case 43: {
-      html=makeLab('Za duży obraz a szerokość kontenera','Grafika ma naturalną szerokość 560px, ale kontener tylko 340px. Porównaj zachowanie z regułą responsywności i bez niej.',
+      source=`<img src="${IMG}" alt="Górski krajobraz" width="560">`;
+      html=makeLab('Za duży obraz a szerokość kontenera','Obraz ma ustawioną szerokość 560px, ale kontener ma najwyżej 340px. Porównaj zachowanie z regułą responsywności i bez niej.',
         `<div class="lab-controls"><label class="lab-toggle"><input id="img-fit" type="checkbox" checked> Włącz max-width: 100%</label></div>
-         <div class="image-stage"><svg id="img-art" role="img" aria-label="Uproszczony rysunek górskiego krajobrazu" width="560" height="180" viewBox="0 0 560 180"><rect width="560" height="180" fill="#b8dff7"/><circle cx="450" cy="40" r="25" fill="#ffe198"/><path d="M0 155 L120 45 L210 140 L300 35 L460 160 L560 70 L560 180 L0 180Z" fill="#6589b2"/><path d="M0 170 L180 95 L280 170 L440 94 L560 158 L560 180 L0 180Z" fill="#527c85"/><text x="14" y="24" font-family="Arial" font-size="15" fill="#203f63">Obraz o szerokości 560px</text></svg></div><pre class="lab-code" id="lab-code"></pre>
+         <div class="image-stage" id="image-stage">${source.replace(IMG,assetURL)}</div><pre class="lab-code" id="lab-code"></pre>
          <p class="lab-caption">Jeśli grafika wystaje, przesuń przewijanie w obrysie, aby zobaczyć pozostałą część. Po włączeniu <code>max-width: 100%</code> mieści się w kontenerze.</p>`);
-      initializer=()=>{const update=()=>{const fit=$('img-fit').checked;$('img-art').style.maxWidth=fit?'100%':'none';$('img-art').style.height='auto';setLabCode(fit?'img {\n  max-width: 100%;\n  height: auto;\n}':'img {\n  /* bez ograniczenia szerokości */\n  height: auto;\n}');};$('img-fit').addEventListener('input',update);update();};
+      initializer=()=>{const image=$('image-stage').firstElementChild;const update=()=>{const fit=$('img-fit').checked;image.style.maxWidth=fit?'100%':'none';setLabCode(fit?'img {\n  max-width: 100%;\n  height: auto;\n}':'img {\n  /* bez ograniczenia szerokości */\n  height: auto;\n}');};$('img-fit').addEventListener('input',update);update();};
       break;
     }
     case 44: {
+      source='<a href="#">Najedź na mnie</a>';
       html=makeLab('Jak działa :hover?','Najedź myszą na poniższy link. Możesz też przejść do niego klawiszem Tab, żeby zobaczyć fokus.',
-        `<div class="hover-stage"><a href="#" class="hover-example" id="hover-example">Najedź na mnie</a></div><pre class="lab-code">a { color: #3452b0; }\na:hover { color: tomato; }</pre><p class="lab-caption">Sam najechany link nie prowadzi do zewnętrznej strony — jest tylko przykładem wyglądu.</p>`);
-      initializer=()=>{$('hover-example').addEventListener('click',e=>e.preventDefault());};
+        `<div class="hover-stage" id="hover-stage">${source}</div><pre class="lab-code">a { color: #3452b0; }\na:hover { color: tomato; }</pre><p class="lab-caption">Sam najechany link nie prowadzi do zewnętrznej strony — jest tylko przykładem wyglądu.</p>`);
+      initializer=()=>{$('hover-stage').firstElementChild.addEventListener('click',e=>e.preventDefault());};
       break;
     }
     case 45: {
+      source=`<div class="card">
+  Treść wewnątrz pudełka<br>
+  width: 200px
+</div>`;
       html=makeLab('content-box czy border-box?','Dla obu wariantów ustawiamy width: 200px, padding: 20px i border: 4px. Zobacz, dlaczego rzeczywista szerokość jest różna.',
         `<div class="lab-controls">${labSelect('sizing-mode','box-sizing',['content-box','border-box'],'content-box')}</div>
-         <div class="sizing-stage"><div id="sizing-box" class="sizing-box">Treść wewnątrz pudełka<br>width: 200px</div></div><p class="lab-note">Całkowita szerokość obramowanego pudełka: <strong id="sizing-total">248px</strong> (bez margin). Zmienia się nawet wtedy, gdy wartość <code>width</code> zostaje taka sama.</p><pre class="lab-code" id="lab-code"></pre>`);
-      initializer=()=>{const update=()=>{const x=$('sizing-mode').value;$('sizing-box').style.boxSizing=x;$('sizing-total').textContent=x==='content-box'?'248px':'200px';setLabCode(`.card {\n  box-sizing: ${x};\n  width: 200px;\n  padding: 20px;\n  border: 4px solid royalblue;\n}`);};$('sizing-mode').addEventListener('input',update);update();};
+         <div class="sizing-stage" id="sizing-stage">${source}</div><p class="lab-note">Całkowita szerokość obramowanego pudełka: <strong id="sizing-total">248px</strong> (bez margin). Zmienia się nawet wtedy, gdy wartość <code>width</code> zostaje taka sama.</p><pre class="lab-code" id="lab-code"></pre>`);
+      initializer=()=>{const card=$('sizing-stage').firstElementChild;const update=()=>{const x=$('sizing-mode').value;card.style.boxSizing=x;$('sizing-total').textContent=x==='content-box'?'248px':'200px';setLabCode(`.card {\n  box-sizing: ${x};\n  width: 200px;\n  padding: 20px;\n  border: 4px solid #6278ca;\n}`);};$('sizing-mode').addEventListener('input',update);update();};
       break;
     }
     case 46: {
+      source=`<div class="layout">
+  <main>Artykuł<br>główna treść</main>
+  <aside>Panel boczny</aside>
+</div>`;
       html=makeLab('Media query: dwa układy tej samej strony','Suwak naprawdę zmienia szerokość oddzielnego dokumentu podglądu, w którym działa CSS <code>@media (max-width: 600px)</code>.',
         `<div class="lab-controls">${labRange('media-width','Szerokość podglądu',320,760,680,20)}</div>
          <div class="media-stage"><iframe id="media-frame" class="media-frame" sandbox="" title="Demonstracja media query, bez skryptów"></iframe></div>
          <div class="lab-note" id="media-result">Szerzej niż 600px → dwie kolumny.</div><pre class="lab-code">.layout { display: grid; grid-template-columns: 2fr 1fr; }\n@media (max-width: 600px) {\n  .layout { grid-template-columns: 1fr; }\n}</pre>`);
       initializer=()=>{
         const frame=$('media-frame');
-        frame.srcdoc='<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;padding:14px;background:white;color:#243d66}.layout{display:grid;grid-template-columns:2fr 1fr;gap:10px}.layout>*{border-radius:8px;padding:18px;background:#deebff;border:1px solid #88a2d9;min-height:120px}.layout aside{background:#ddf6ea;border-color:#9ccfb5}@media(max-width:600px){.layout{grid-template-columns:1fr}.layout>*{min-height:55px}}</style></head><body><div class="layout"><main>Artykuł<br>główna treść</main><aside>Panel boczny</aside></div></body></html>';
+        frame.srcdoc='<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;padding:14px;background:white;color:#243d66}.layout{display:grid;grid-template-columns:2fr 1fr;gap:10px}.layout>*{border-radius:8px;padding:18px;background:#deebff;border:1px solid #88a2d9;min-height:120px}.layout aside{background:#ddf6ea;border-color:#9ccfb5}@media(max-width:600px){.layout{grid-template-columns:1fr}.layout>*{min-height:55px}}</style></head><body>'+source+'</body></html>';
         const update=()=>{const w=+$('media-width').value;frame.style.width=w+'px';$('media-width-out').textContent=w+'px';$('media-result').textContent=w<=600?'600px lub mniej → jedna kolumna: elementy jeden pod drugim.':'Powyżej 600px → dwie kolumny obok siebie.';};$('media-width').addEventListener('input',update);update();
       };
       break;
     }
     case 48: {
+      source=`<header>
+  Szkolny magazyn
+  <nav>
+    <span>Start</span>
+    <span>Artykuły</span>
+    <span>Kontakt</span>
+  </nav>
+</header>
+<div class="project-cols">
+  <main>
+    <article>
+      main → article<br>
+      <strong>Nowa wycieczka</strong>
+      <p>Opis i zdjęcie...</p>
+    </article>
+  </main>
+  <aside>aside<br>Ciekawostki</aside>
+</div>
+<footer>footer → Stopka</footer>`;
       html=makeLab('Projekt końcowy — wygląd szeroki i wąski','Ten sam zestaw semantycznych elementów może przyjąć różny układ na różnych ekranach.',
         `<div class="lab-control" style="max-width:245px;margin-bottom:12px">${labSelect('project-view','Przełącz makietę',['Komputer','Telefon'],'Komputer')}</div>
-         <div class="project-demo" id="project-demo"><header>Szkolny magazyn<nav><span>Start</span><span>Artykuły</span><span>Kontakt</span></nav></header><div class="project-cols"><main>main → article<br><strong>Nowa wycieczka</strong><p>Opis i zdjęcie...</p></main><aside>aside<br>Ciekawostki</aside></div><footer>footer → Stopka</footer></div>
+         <div class="project-demo" id="project-demo">${source}</div>
          <p class="lab-caption">To makieta poglądowa, nie obowiązkowy wzór rozwiązania. Kod HTML pozostaje semantyczny, a CSS zmienia układ.</p>`);
       initializer=()=>{const update=()=>{$('project-demo').classList.toggle('compact',$('project-view').value==='Telefon');};$('project-view').addEventListener('input',update);update();};
       break;
@@ -1477,6 +1544,11 @@ function renderTheoryVisual(task){
   }
   host.hidden=!html;
   host.innerHTML=html;
+  if(source)host.querySelector('.lab-body').insertAdjacentHTML('beforeend',`
+    <details class="lab-advanced">
+      <summary>Pokaż kod HTML</summary>
+      <pre class="lab-code" data-language="html">${escapeHTML(source)}</pre>
+    </details>`);
   host.querySelectorAll('.lab-code').forEach(block=>setHighlightedExample(block,block.textContent,block.dataset.language||'css'));
   if(initializer)initializer();
 }
