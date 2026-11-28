@@ -567,7 +567,74 @@ function execute(){if(!editor)return;stop();working=true;waiting=false;buttons()
 function run(){if(!editor)return;clearError();debugDismissed=false;view('code');tab('terminal');saveFile();activeCode=editor.getValue();activeFiles={...virtualFiles};answers=[];waiting=false;events=[];index=0;$('vars').replaceChildren();$('console').textContent='';$('stepconsole').textContent='';$('counter').textContent='—';$('inputprompt').textContent='Uruchamianie…';execute()}
 function answer(){if(!waiting||working)return;const value=$('answer').value;answers.push(value);$('console').textContent+=value+'\n';$('answer').value='';$('inputprompt').textContent='Wykonywanie…';execute()}
 $('terminalbox').addEventListener('click',()=>{if(waiting&&!working)$('answer').focus()});$('answer').addEventListener('input',()=>{$('answer').style.width=Math.max(12,$('answer').value.length+2)+'ch'});$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();answer()}});$('run').onclick=run;$('stop').onclick=()=>stop('Zatrzymano.');$('prev').onclick=()=>{index=Math.max(0,index-1);render()};$('next').onclick=()=>{index=Math.min(events.length-1,index+1);render()};$('reset').onclick=()=>{index=0;render()};$('example').onchange=()=>{stop();debugDismissed=false;view('code');tab($('example').value==='files'?'files':'terminal');let e=examples[$('example').value];if($('example').value==='files'){selectedFile='liczby.txt';refreshFileTabs()}if(editor)editor.setValue(e.code);$('stdin').value=e.input;events=[];index=0;waiting=false;answers=[];buttons();$('counter').textContent='—';$('vars').replaceChildren();$('console').textContent='';$('stepconsole').textContent='';state('')};document.querySelectorAll('button[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('collapse').onclick=()=>{const h=$('dockbody').hidden=!$('dockbody').hidden;$('collapse').textContent=h?'+':'−';$('collapse').setAttribute('aria-expanded',String(!h))};$('showdebug').onclick=()=>{debugDismissed=false;syncPanels();view('debug')};$('timeline').oninput=()=>{index=Number($('timeline').value);render()};view('code');buttons();function fallback(){if(editor)return;const t=document.createElement('textarea');t.style.cssText='width:100%;height:100%;min-height:300px;background:#110e19;color:white;font:14px monospace;box-sizing:border-box';t.value=examples[$('example').value].code;const pre=document.createElement('pre');pre.className='fallback-history';pre.hidden=true;$('editor').replaceChildren(t,pre);t.addEventListener('input',codeChanged);editor={markError:n=>{t.classList.toggle('fallback-error',!!n);if(n){const lines=t.value.split('\n');const start=lines.slice(0,n-1).reduce((a,l)=>a+l.length+1,0);t.setSelectionRange(start,start+(lines[n-1]||'').length)}},updateOptions:o=>{t.readOnly=!!o.readOnly;t.hidden=!!o.readOnly;pre.hidden=!o.readOnly},getValue:()=>t.value,setValue:v=>{t.value=v;if($('workgrid').dataset.view!=='debug')clearError()},highlightLine:(n,allHints)=>{pre.replaceChildren();t.value.split('\n').forEach((line,i)=>{const row=document.createElement('div');row.textContent=String(i+1).padStart(3)+'  '+line;if(i+1===n)row.className='active-line';const hints=allHints.get(i+1);if(hints){for(const [text,cls] of [[hints.before,'inline-before'],[hints.after,'inline-after']]){if(text){const hint=document.createElement('span');hint.className=cls;hint.textContent=(cls==='inline-before'||!hints.before?'   # ':'   ')+(cls==='inline-after'&&hints.before?'→ ':'')+text;row.append(hint)}}}pre.append(row)});pre.children[n-1]?.scrollIntoView({block:'nearest'})}};state('Monaco niedostępne — aktywny edytor tekstowy.');}
-if(typeof require==='function'){try{require.config({paths:{vs:'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs'}});require(['vs/editor/editor.main'],()=>{if(editor)return;draftModel=monaco.editor.createModel(examples[$('example').value].code,'python');editor=monaco.editor.defineTheme('pykwarc', {base:'vs-dark', inherit:true, rules:[{token:'keyword',foreground:'CC9CF3'},{token:'string',foreground:'F7AB86'},{token:'number',foreground:'EDDA8A'},{token:'comment',foreground:'9384A6'},{token:'identifier',foreground:'F4EDFA'},{token:'type',foreground:'B999DF'},{token:'delimiter',foreground:'D9C8E9'}], colors:{'editor.background':'#15121E','editor.foreground':'#F4EDFA','editorLineNumber.foreground':'#9384A6','editorLineNumber.activeForeground':'#FBD18B','editorCursor.foreground':'#FBD18B','editor.selectionBackground':'#68477988','editor.inactiveSelectionBackground':'#68477955','editor.lineHighlightBackground':'#251D34','editorGutter.background':'#15121E','editorWidget.background':'#1D1729','editorWidget.border':'#42314F','input.background':'#1D1729','input.foreground':'#F4EDFA','focusBorder':'#B999DF'}});monaco.editor.create($('editor'),{model:draftModel,theme:'pykwarc',automaticLayout:true,fontSize:14,minimap:{enabled:false},scrollBeyondLastLine:false,wordWrap:"on"});editor.onDidChangeModelContent(codeChanged);state('')},fallback);setTimeout(fallback,12000)}catch(e){fallback()}}else fallback();
+function initializeMonaco() {
+  if (editor) return;
+  monaco.editor.defineTheme('pykwarc', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+      {token: 'keyword', foreground: 'CC9CF3'},
+      {token: 'string', foreground: 'F7AB86'},
+      {token: 'number', foreground: 'EDDA8A'},
+      {token: 'comment', foreground: '9384A6'},
+      {token: 'identifier', foreground: 'F4EDFA'},
+      {token: 'type', foreground: 'B999DF'},
+      {token: 'delimiter', foreground: 'D9C8E9'}
+    ],
+    colors: {
+      'editor.background': '#15121E',
+      'editor.foreground': '#F4EDFA',
+      'editorLineNumber.foreground': '#9384A6',
+      'editorLineNumber.activeForeground': '#FBD18B',
+      'editorCursor.foreground': '#FBD18B',
+      'editor.selectionBackground': '#68477988',
+      'editor.inactiveSelectionBackground': '#68477955',
+      'editor.lineHighlightBackground': '#251D34',
+      'editorGutter.background': '#15121E',
+      'editorWidget.background': '#1D1729',
+      'editorWidget.border': '#42314F',
+      'input.background': '#1D1729',
+      'input.foreground': '#F4EDFA',
+      'focusBorder': '#B999DF'
+    }
+  });
+  draftModel = monaco.editor.createModel(examples[$('example').value].code, 'python');
+  editor = monaco.editor.create($('editor'), {
+    model: draftModel,
+    theme: 'pykwarc',
+    automaticLayout: true,
+    fontSize: 14,
+    minimap: {enabled: false},
+    scrollBeyondLastLine: false,
+    wordWrap: 'on'
+  });
+  editor.onDidChangeModelContent(codeChanged);
+  state('');
+}
+
+if (typeof require === 'function') {
+  const loadTimeout = setTimeout(fallback, 12000);
+  const onLoadError = () => {
+    clearTimeout(loadTimeout);
+    fallback();
+  };
+  try {
+    require.config({paths: {vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs'}});
+    require(['vs/editor/editor.main'], () => {
+      clearTimeout(loadTimeout);
+      try {
+        initializeMonaco();
+      } catch (error) {
+        console.error('Nie udało się uruchomić Monaco.', error);
+        onLoadError();
+      }
+    }, onLoadError);
+  } catch (error) {
+    onLoadError();
+  }
+} else {
+  fallback();
+}
 </script></template>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-python.min.js"></script>
