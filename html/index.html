@@ -126,7 +126,8 @@ h1 {font-size:clamp(23px,2.5vw,31px);letter-spacing:-1px;margin:0;font-weight:83
 .checks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;margin-top:10px;}
 .check {font-size:12px;display:flex;gap:8px;align-items:flex-start;line-height:1.5;color:#536276;}
 .check .pass {color:var(--ok);font-weight:900;} .check .fail {color:var(--bad);font-weight:900;}
-.footer-note {text-align:center;color:#97a2b0;font-size:11px;margin-top:18px;line-height:1.6;}
+.emmet-links {display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:12px 16px;margin-bottom:12px;font-size:13px;}
+.emmet-links a {color:#4149a4;}
 .toast {position:fixed;bottom:22px;right:22px;background:#1d3045;color:white;padding:12px 16px;border-radius:10px;box-shadow:0 10px 35px #12223940;font-size:12px;z-index:5;max-width:300px;display:none;}
 .toast.show {display:block;}
 @media (max-width:1100px) { :root {--sidebar:230px;} .main {padding:24px 17px;} .intro {grid-template-columns:1fr;} .code-area {min-height:365px;} }
@@ -356,7 +357,7 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
     <div class="lesson-mode-tabs" role="group" aria-label="Etap lekcji"><button class="mode-tab active" id="open-theory" type="button" aria-pressed="true">📖 1. Teoria</button><button class="mode-tab" id="open-exercise" type="button" aria-pressed="false">⌨ 2. Ćwiczenie</button></div>
     <section class="panel theory-panel" id="theory-view" aria-label="Lekcja teoretyczna">
       <div class="theory-kicker">Najpierw zrozum, potem napisz kod</div>
-      <h2 id="theory-heading"></h2>
+      <h2 id="theory-heading" tabindex="-1"></h2>
       <p class="theory-lead" id="theory-lead"></p>
       <div class="theory-grid" id="theory-overview">
         <div><div class="theory-block-title">Przykład kodu</div><pre class="theory-code" id="theory-code"></pre></div>
@@ -376,10 +377,11 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
       <section class="panel task-panel" aria-labelledby="task-label"><div class="eyebrow"><span class="eyebrow-icon" aria-hidden="true">◎</span><span id="task-label">Twoje zadanie</span></div><div class="task-goal" id="task-goal"></div></section>
       <section class="panel info-panel" aria-labelledby="info-heading"><div class="info-title" id="info-heading">💡 Warto wiedzieć</div><div class="info-text" id="info-text"></div><div class="info-actions"><button class="btn-ghost" id="hint-btn">Podpowiedź</button><button class="btn-ghost" id="solution-btn">Pokaż rozwiązanie</button></div><div class="hint-box" id="hint-box" hidden></div></section>
     </div>
-    <details class="panel" style="padding:12px 16px;margin-bottom:12px">
-      <summary style="cursor:pointer;font-weight:750">Skróty Emmet — szybsze pisanie kodu</summary>
-      <p><strong id="emmet-mode" role="status">Ładowanie Emmet…</strong>. W edytorze HTML lub CSS wpisz skrót w osobnej linii i naciśnij Tab. Silnik Emmet jest ładowany z CDN i wymaga internetu. Przykłady: <code>nav&gt;ul&gt;li*3</code> lub <code>a[href="#kontakt"]{Kontakt}</code>. Pełna ściągawka znajduje się w etapie „Skróty Emmet”.</p>
-    </details>
+    <nav class="panel emmet-links" id="emmet-links" aria-label="Lekcje Emmet">
+      <strong>Skróty Emmet — szybsze pisanie kodu</strong>
+      <a href="?lekcja=emmet-html">Emmet — skróty HTML</a>
+      <a href="?lekcja=emmet-css">Emmet — skróty CSS</a>
+    </nav>
     <div class="workspace">
       <section class="panel work-panel" aria-label="Edytor kodu">
         <div class="work-top"><div class="work-heading">⌨ Edytor kodu</div><div class="tabs" id="tabs"><button class="tab active" id="tab-html" aria-pressed="true">HTML</button><button class="tab" id="tab-css" aria-pressed="false">CSS</button><button class="tab" id="tab-javascript" aria-pressed="false" hidden>JavaScript</button></div></div>
@@ -409,7 +411,6 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
     <div class="action-bar"><div class="action-left"><button class="btn btn-primary" id="check-btn">✓ Sprawdź odpowiedź</button><button class="btn btn-secondary" id="preview-btn">▷ Tylko podgląd</button></div><div class="action-right"><button class="btn btn-secondary" id="reset-code">↺ Przywróć kod</button><button class="btn btn-next" id="next-btn">Następne zadanie →</button></div></div>
     <section class="panel feedback" id="feedback" aria-live="polite"><div class="feedback-top" id="feedback-title"></div><div id="feedback-body"></div></section>
     </div><!-- exercise-view -->
-    <div class="footer-note">Jeden plik HTML · Edytor Monaco wymaga internetu · Bez internetu dostępny jest edytor podstawowy</div>
   </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -975,7 +976,19 @@ const EMMET_MENU_HTML=`<nav class="menu">
 cssTask(9,'Emmet — skróty CSS','W regule `.menu` wpisz kolejno `df`, `gap12`, `jcc` i `p20`. Każdy skrót wpisz w osobnej linii i rozwiń klawiszem Tab.','Skróty CSS generują deklaracje właściwości.', EMMET_MENU_HTML, '.menu {\n  \n}', '.menu {\n  display: flex;\n  gap: 12px;\n  justify-content: center;\n  padding: 20px;\n}',[C.style('.menu','display','flex','Flexbox'),C.style('.menu','gap','12px','Odstęp 12px'),C.style('.menu','justify-content','center','Wyśrodkowanie'),C.style('.menu','padding-top','20px','Padding 20px')]);
 const emmetCSSLessonId=lessons.at(-1).id;
 THEORY.push({"what": "Emmet pozwala wpisywać krótkie wyrażenia zamiast całych znaczników. Poniższe tabele opisują możliwości pełnego silnika Emmet.", "example": "<nav>\n  <ul>\n    <li></li>\n    <li></li>\n    <li></li>\n  </ul>\n</nav>", "steps": ["Wybierz zakładkę HTML.", "Wpisz skrót w osobnej linii, np. `nav>ul>li*3`.", "Naciśnij Tab."], "tip": "Skróty można łączyć, aby szybko budować nawet rozbudowane struktury HTML.", "extra": ""});
-THEORY.push({"what": "W CSS Emmet rozwija skróty do deklaracji. Wartości liczbowe można łączyć z jednostkami.", "example": ".menu {\n  display: flex;\n  gap: 12px;\n}", "steps": ["Wybierz zakładkę CSS.", "Wewnątrz reguły wpisz skrót w osobnej linii.", "Naciśnij Tab, a następnie przejdź do kolejnej linii."], "tip": "Skróty CSS pomagają szybko wpisywać właściwości i wartości wraz z jednostkami.", "extra": ""});
+THEORY.push({
+  what:'Emmet zamienia krótki zapis na deklarację CSS, czyli właściwość i jej wartość. Poniżej zbudujesz regułę, która ustawia wygląd i układ menu.',
+  example:lessons.at(-1).answerCSS,
+  steps:[
+    'Przejdź do ćwiczenia i wybierz zakładkę CSS. W regule `.menu { ... }` ustaw kursor w pustej linii między klamrami. Jeżeli zaczynasz w pustym pliku, wpisz samodzielnie selektor `.menu` i klamry.',
+    'Wpisz `df` i naciśnij Tab. Otrzymasz `display: flex;`, które włącza Flexbox.',
+    'Naciśnij Enter. Wpisz `gap12` i naciśnij Tab, aby uzyskać `gap: 12px;`, czyli odstęp między linkami.',
+    'W kolejnej linii wpisz `jcc` i naciśnij Tab. Deklaracja `justify-content: center;` wyśrodkuje linki w menu.',
+    'W ostatniej linii wpisz `p20` i naciśnij Tab. Deklaracja `padding: 20px;` doda odstęp wewnętrzny po każdej stronie menu.'
+  ],
+  tip:'Wpisuj po jednym skrócie w linii. Przed naciśnięciem Tab ustaw kursor bezpośrednio za ostatnim znakiem skrótu.',
+  extra:''
+});
 
 // Nowe lekcje są dopisywane na końcu, aby zachować zgodność identyfikatorów
 // z zapisanymi postępami oraz indeksów tablicy THEORY z lekcjami.
@@ -1457,7 +1470,7 @@ const COLOR_SWATCHES = [
 ];
 const LAB_GALLERY_ITEMS=['Góry','Las','Jezioro','Łąka','Morze','Rzeka'].map(name=>`  <article>${name}</article>`).join('\n');
 function makeLab(title, intro, contents) {
-  return `<div class="lab"><div class="lab-header"><div class="lab-brow">Zobacz i poeksperymentuj</div><h3>${title}</h3><p>${intro}</p></div><div class="lab-body">${contents}</div></div>`;
+  return `<div class="lab"><div class="lab-header"><div class="lab-brow">Zobacz i poeksperymentuj</div><h3>${title}</h3>${intro?`<p>${intro}</p>`:''}</div><div class="lab-body">${contents}</div></div>`;
 }
 
 const flashcardCSS=`main {
@@ -1556,13 +1569,13 @@ function setLabCode(value){const target=$('lab-code');if(target)setHighlightedEx
 function flexboxLink(){return '<a class="lab-link" href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/" target="_blank" rel="noopener noreferrer">Więcej przykładów: A Complete Guide to Flexbox (CSS-Tricks) ↗</a>';}
 function emmetTable(rows){return '<div class="emmet-scroll"><table class="emmet-table"><thead><tr><th>Skrót</th><th>Znaczenie</th><th>Przykładowy wynik</th></tr></thead><tbody>'+rows.map(([a,b,c])=>'<tr><td><code>'+escapeHTML(a)+'</code></td><td>'+escapeHTML(b)+'</td><td><pre>'+escapeHTML(c)+'</pre></td></tr>').join('')+'</tbody></table></div>';}
 function emmetLesson(language){
- if(language==='html')return makeLab('Emmet HTML — pełna składnia','Przykłady pełnego Emmet, dostępnego po załadowaniu biblioteki z CDN. Bez dostępu do CDN rozwijanie skrótów nie działa.',
+ if(language==='html')return makeLab('Emmet HTML — pełna składnia','',
  '<h4>Podstawy i operatory</h4>'+emmetTable([
  ['p','Znacznik','<p></p>'],['.card','Klasa na domyślnym div','<div class="card"></div>'],['#app','Identyfikator','<div id="app"></div>'],['nav>ul>li*3','Zagnieżdżanie i mnożenie','<nav>\n  <ul>\n    <li></li>\n    <li></li>\n    <li></li>\n  </ul>\n</nav>'],['h1+p','Elementy sąsiadujące','<h1></h1>\n<p></p>'],['div>p^footer','Wyjście poziom wyżej','<div><p></p></div>\n<footer></footer>'],['(header>nav)+main+footer','Grupowanie','<header><nav></nav></header>\n<main></main>\n<footer></footer>'],['ul>li.item$*3','Numerowanie','<ul><li class="item1"></li><li class="item2"></li><li class="item3"></li></ul>']])+
  '<h4>Atrybuty, tekst i generatory</h4>'+emmetTable([
  ['a[href="#kontakt"]{Kontakt}','Atrybut i tekst','<a href="#kontakt">Kontakt</a>'],['input[type=email name=email]','Dowolne atrybuty','<input type="email" name="email">'],['p{Witaj świecie}','Treść elementu','<p>Witaj świecie</p>'],['ul>li{Punkt $}*3','Numerowanie w tekście','<ul><li>Punkt 1</li><li>Punkt 2</li><li>Punkt 3</li></ul>'],['ul>li.item$$*3','Numerowanie z zerami','<ul><li class="item01"></li><li class="item02"></li><li class="item03"></li></ul>'],['lorem10','Tekst przykładowy','10 słów tekstu zastępczego'],['!','Szkielet dokumentu','<!DOCTYPE html>\n<html lang="en">…</html>']])+
- '<p class="lab-note"><strong>Ważne:</strong> to przykłady możliwości pełnego Emmet dostępnego z CDN. Szkielet <code>!</code> może wymagać ustawienia języka dokumentu na <code>pl</code>. Skróty rozwijaj klawiszem Tab w osobnej linii. <a href="https://docs.emmet.io/abbreviations/syntax/" target="_blank" rel="noopener noreferrer">Pełna dokumentacja składni Emmet</a>.</p>');
- return makeLab('Emmet CSS — pełna składnia','Przykłady pełnego Emmet w CSS. Bez dostępu do CDN rozwijanie skrótów nie działa.',
+ '<p class="lab-note">Szkielet <code>!</code> może wymagać ustawienia języka dokumentu na <code>pl</code>. Skróty rozwijaj klawiszem Tab w osobnej linii. <a href="https://docs.emmet.io/abbreviations/syntax/" target="_blank" rel="noopener noreferrer">Pełna dokumentacja składni Emmet</a>.</p>');
+ return makeLab('Emmet CSS — pełna składnia','',
  '<h4>Wyświetlanie i układ</h4>'+emmetTable([
  ['d:f','display flex','display: flex;'],['d:g','display grid','display: grid;'],['df','Flexbox','display: flex;'],['pos:a','Pozycjonowanie','position: absolute;'],['jc:c','Wyśrodkowanie w osi głównej','justify-content: center;'],['ai:c','Wyrównanie w osi poprzecznej','align-items: center;'],['fd:c','Kierunek kolumnowy','flex-direction: column;']])+
  '<h4>Wymiary, odstępy i typografia</h4>'+emmetTable([
@@ -1988,7 +2001,6 @@ ${LAB_GALLERY_ITEMS}
     case emmetHTMLLessonId:
     case emmetCSSLessonId: {
       html=emmetLesson(task.mode);
-      if(task.id===emmetCSSLessonId)source=EMMET_MENU_HTML;
       break;
     }
     case wrapLessonId: {
@@ -2202,14 +2214,11 @@ const EMMET_CDN='https://esm.sh/emmet@2.4.11/es2022/emmet.bundle.mjs';
 let fullEmmet=null;
 
 async function loadFullEmmet(){
-  const status=$('emmet-mode');
   try{
     const {default:expand}=await import(EMMET_CDN);
-    if(typeof expand!=='function')throw new Error('Brak funkcji rozwijania skrótów Emmet.');
-    fullEmmet=expand;
-    status.textContent='Emmet · gotowy';
+    if(typeof expand==='function')fullEmmet=expand;
   }catch{
-    status.textContent='Emmet · niedostępny (wymaga internetu)';
+    // Bez Emmet klawisz Tab nadal służy do wcięć.
   }
 }
 
@@ -2530,7 +2539,7 @@ function selectLesson(id){
 }
 function updateEditorStatus(){
   const label=activeTab==='javascript'?'JavaScript':activeTab.toUpperCase();
-  $('editor-status').textContent=label+' · '+(monacoEditor?'Monaco':'Twój kod');
+  $('editor-status').textContent=monacoEditor?label:label+' · Twój kod';
 }
 function switchTab(tab,resetHistory=false){
   activeTab=tab;
@@ -3253,7 +3262,18 @@ C.attr=function(selector,name,value,label){
 lessons.forEach(task=>task.checks.forEach(check=>{
   if(check.label==='Źródło krajobraz.svg'||check.label==='Obraz krajobrazu')check.run=C.attr('img','src','krajobraz.svg',check.label).run;
 }));
-selectLesson(current+1);
+const emmetLessonLinks=new Map([['emmet-html',emmetHTMLLessonId],['emmet-css',emmetCSSLessonId]]);
+for(const link of $('emmet-links').querySelectorAll('a')){
+  link.addEventListener('click',event=>{
+    if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    const slug=new URL(link.href).searchParams.get('lekcja');
+    selectLesson(emmetLessonLinks.get(slug));
+    $('theory-heading').focus();
+  });
+}
+const linkedLesson=emmetLessonLinks.get(new URLSearchParams(location.search).get('lekcja'));
+selectLesson(linkedLesson??current+1);
 loadMonaco();
 loadPrism();
 loadFullEmmet();
