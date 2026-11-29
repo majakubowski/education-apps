@@ -20,26 +20,48 @@ export const logOut = () => signOut(auth);
 export const signInWithGoogleToken = token => signInWithCredential(auth, GoogleAuthProvider.credential(token));
 export const cancelOneTap = () => window.google?.accounts?.id?.cancel();
 
-export function promptOneTap(canPrompt, onCredential) {
-  if (location.origin !== 'https://majakubowski.github.io') return;
+let oneTapClient;
 
-  const script = document.createElement('script');
-  script.src = 'https://accounts.google.com/gsi/client';
-  script.async = true;
-  script.addEventListener('load', () => {
-    const oneTap = window.google?.accounts?.id;
-    if (!oneTap || !canPrompt()) return;
-    oneTap.initialize({
-      client_id: '875964787782-976dqgskn96jveb94hmv8itt47tck8mb.apps.googleusercontent.com',
-      auto_select: false,
-      use_fedcm_for_prompt: true,
-      callback: ({credential}) => {
-        if (credential && canPrompt()) onCredential(credential);
+function loadOneTap(onCredential) {
+  oneTapClient ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.addEventListener('error', () => reject(new Error('Could not load Google Identity Services.')), {once: true});
+    script.addEventListener('load', () => {
+      try {
+        const client = window.google.accounts.id;
+        client.initialize({
+          client_id: '875964787782-976dqgskn96jveb94hmv8itt47tck8mb.apps.googleusercontent.com',
+          auto_select: false,
+          use_fedcm_for_prompt: true,
+          callback: ({credential}) => {
+            if (credential) onCredential(credential);
+          }
+        });
+        resolve(client);
+      } catch (error) {
+        reject(error);
       }
-    });
-    oneTap.prompt();
-  }, {once: true});
-  document.head.append(script);
+    }, {once: true});
+    document.head.append(script);
+  }).catch(error => {
+    oneTapClient = undefined;
+    throw error;
+  });
+  return oneTapClient;
+}
+
+export async function promptOneTap(canPrompt, onCredential) {
+  if (location.origin !== 'https://majakubowski.github.io') return false;
+  try {
+    const client = await loadOneTap(onCredential);
+    if (!canPrompt()) return false;
+    client.prompt();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function readProgress(uid) {

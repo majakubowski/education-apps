@@ -383,6 +383,7 @@
     <div class="sidebar-progress"><b>Postęp kursu</b><small id="progressTxt">0 / 162</small><div class="progress-track"><div class="progress-value" id="progressBar"></div></div></div>
     <section class="progress-account" aria-label="Konto i synchronizacja postępu">
       <button id="progressAccount" type="button" disabled>Zaloguj przez Google</button>
+      <button id="progressPopup" type="button" hidden>Zaloguj w osobnym oknie</button>
       <details class="account-profile" id="accountProfile" hidden>
         <summary>
           <span class="account-avatar" aria-hidden="true"><span id="accountInitials"></span><img id="accountPhoto" alt="" width="34" height="34" referrerpolicy="no-referrer" hidden></span>
@@ -1013,6 +1014,9 @@ function paintProgressAccount() {
   const button = $('#progressAccount');
   button.hidden = !!account;
   button.disabled = !cloudProgress || accountBusy;
+  const popup = $('#progressPopup');
+  popup.hidden = !!account || !cloudProgress;
+  popup.disabled = accountBusy;
   $('#progressSignOut').disabled = accountBusy || !!account?.busy;
   const importButton = $('#progressImport');
   importButton.hidden = !account?.ready || !localCompleted().some(id => !progress.has(id));
@@ -1092,7 +1096,11 @@ async function changeProgress(change) {
 async function startProgressAccount() {
   let firstAuthState = true;
   let manualAccountAction = false;
-  const canPrompt = () => !manualAccountAction && !progressAccount && !accountBusy;
+  let requestingOneTap = false;
+  const canPrompt = () => !progressAccount && !accountBusy;
+  const acceptGoogleToken = token => {
+    if (canPrompt()) runAccountAction(() => cloudProgress.signInWithGoogleToken(token));
+  };
   const photo = $('#accountPhoto');
   photo.addEventListener('load', () => { photo.hidden = !photo.naturalWidth; });
   photo.addEventListener('error', () => { photo.hidden = true; });
@@ -1110,10 +1118,8 @@ async function startProgressAccount() {
       } else {
         paintProgressAccount();
       }
-      if (firstAuthState && canPrompt()) {
-        cloudProgress.promptOneTap(canPrompt, token => {
-          runAccountAction(() => cloudProgress.signInWithGoogleToken(token));
-        });
+      if (firstAuthState && !manualAccountAction && canPrompt()) {
+        cloudProgress.promptOneTap(() => !manualAccountAction && canPrompt(), acceptGoogleToken);
       }
       firstAuthState = false;
     });
@@ -1149,7 +1155,21 @@ async function startProgressAccount() {
     }
   }
 
-  $('#progressAccount').addEventListener('click', () => {
+  $('#progressAccount').addEventListener('click', async () => {
+    if (requestingOneTap) return;
+    requestingOneTap = true;
+    manualAccountAction = true;
+    progressError = '';
+    paintProgressAccount();
+    cloudProgress.cancelOneTap();
+    const prompted = await cloudProgress.promptOneTap(canPrompt, acceptGoogleToken);
+    requestingOneTap = false;
+    if (!prompted && canPrompt()) {
+      progressError = 'One Tap jest niedostępny. Wybierz „Zaloguj w osobnym oknie”.';
+      paintProgressAccount();
+    }
+  });
+  $('#progressPopup').addEventListener('click', () => {
     manualAccountAction = true;
     cloudProgress.cancelOneTap();
     runAccountAction(cloudProgress.signIn);
