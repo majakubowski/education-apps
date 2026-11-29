@@ -1053,6 +1053,9 @@ async function changeProgress(change) {
 }
 
 async function startProgressAccount() {
+  let firstAuthState = true;
+  let manualAccountAction = false;
+  const canPrompt = () => !manualAccountAction && !progressAccount && !accountBusy;
   try {
     cloudProgress = await import('./firebase-progress.js');
     cloudProgress.watchAccount(user => {
@@ -1060,8 +1063,18 @@ async function startProgressAccount() {
       progressError = '';
       progressAccount = user ? {uid: user.uid, label: user.email || user.displayName || 'Konto Google'} : null;
       showProgress(user ? [] : localCompleted());
-      if (progressAccount) loadAccountProgress(progressAccount);
-      else paintProgressAccount();
+      if (progressAccount) {
+        cloudProgress.cancelOneTap();
+        loadAccountProgress(progressAccount);
+      } else {
+        paintProgressAccount();
+      }
+      if (firstAuthState && canPrompt()) {
+        cloudProgress.promptOneTap(canPrompt, token => {
+          runAccountAction(() => cloudProgress.signInWithGoogleToken(token));
+        });
+      }
+      firstAuthState = false;
     });
   } catch (error) {
     cloudProgress = null;
@@ -1070,14 +1083,13 @@ async function startProgressAccount() {
     return;
   }
 
-  $('#progressAccount').addEventListener('click', async () => {
+  async function runAccountAction(action, signingOut = false) {
+    if (accountBusy) return;
     accountBusy = true;
     progressError = '';
-    const signingOut = !!progressAccount;
     paintProgressAccount();
     try {
-      if (signingOut) await cloudProgress.logOut();
-      else await cloudProgress.signIn();
+      await action();
     } catch (error) {
       const messages = {
         'auth/unauthorized-domain': 'Domena tej strony nie jest na liście Authorized domains w Firebase.',
@@ -1094,6 +1106,13 @@ async function startProgressAccount() {
       accountBusy = false;
       paintProgressAccount();
     }
+  }
+
+  $('#progressAccount').addEventListener('click', () => {
+    manualAccountAction = true;
+    cloudProgress.cancelOneTap();
+    const signingOut = !!progressAccount;
+    runAccountAction(signingOut ? cloudProgress.logOut : cloudProgress.signIn, signingOut);
   });
   $('#progressImport').addEventListener('click', () => {
     const ids = localCompleted();

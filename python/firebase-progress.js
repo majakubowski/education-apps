@@ -1,5 +1,5 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js';
-import {getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut} from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js';
+import {getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut} from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js';
 import {doc, getDocFromServer, getFirestore, runTransaction} from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js';
 
 const app = initializeApp({
@@ -17,6 +17,30 @@ const completed = snapshot => snapshot.data()?.completed ?? [];
 export const watchAccount = callback => onAuthStateChanged(auth, callback);
 export const signIn = () => signInWithPopup(auth, new GoogleAuthProvider());
 export const logOut = () => signOut(auth);
+export const signInWithGoogleToken = token => signInWithCredential(auth, GoogleAuthProvider.credential(token));
+export const cancelOneTap = () => window.google?.accounts?.id?.cancel();
+
+export function promptOneTap(canPrompt, onCredential) {
+  if (location.origin !== 'https://majakubowski.github.io') return;
+
+  const script = document.createElement('script');
+  script.src = 'https://accounts.google.com/gsi/client';
+  script.async = true;
+  script.addEventListener('load', () => {
+    const oneTap = window.google?.accounts?.id;
+    if (!oneTap || !canPrompt()) return;
+    oneTap.initialize({
+      client_id: '875964787782-976dqgskn96jveb94hmv8itt47tck8mb.apps.googleusercontent.com',
+      auto_select: false,
+      use_fedcm_for_prompt: true,
+      callback: ({credential}) => {
+        if (credential && canPrompt()) onCredential(credential);
+      }
+    });
+    oneTap.prompt();
+  }, {once: true});
+  document.head.append(script);
+}
 
 export async function readProgress(uid) {
   return completed(await getDocFromServer(progressDoc(uid)));
