@@ -382,8 +382,8 @@
     <div id="lessonLinks" aria-label="Lista lekcji"></div>
     <div class="sidebar-progress"><b>Postęp kursu</b><small id="progressTxt">0 / 162</small><div class="progress-track"><div class="progress-value" id="progressBar"></div></div></div>
     <section class="progress-account" aria-label="Konto i synchronizacja postępu">
+      <div id="googleSignIn" hidden></div>
       <button id="progressAccount" type="button" disabled>Zaloguj przez Google</button>
-      <button id="progressPopup" type="button" hidden>Zaloguj w osobnym oknie</button>
       <details class="account-profile" id="accountProfile" hidden>
         <summary>
           <span class="account-avatar" aria-hidden="true"><span id="accountInitials"></span><img id="accountPhoto" alt="" width="34" height="34" referrerpolicy="no-referrer" hidden></span>
@@ -973,6 +973,7 @@ window.addEventListener('message', event => {
 const completedKey = 'pykwarc_v2_done';
 const lessonIds = new Set(LESSONS.map(lesson => lesson.id));
 let cloudProgress, progressAccount, accountBusy = false, progressError = '';
+let googleButtonReady = false;
 let accountNotice = '';
 
 function validCompleted(ids) {
@@ -1014,9 +1015,10 @@ function paintProgressAccount() {
   const button = $('#progressAccount');
   button.hidden = !!account;
   button.disabled = !cloudProgress || accountBusy;
-  const popup = $('#progressPopup');
-  popup.hidden = !!account || !cloudProgress;
-  popup.disabled = accountBusy;
+  button.textContent = googleButtonReady ? 'Zaloguj w osobnym oknie' : 'Zaloguj przez Google';
+  const googleButton = $('#googleSignIn');
+  googleButton.hidden = !!account || !googleButtonReady;
+  googleButton.inert = accountBusy;
   $('#progressSignOut').disabled = accountBusy || !!account?.busy;
   const importButton = $('#progressImport');
   importButton.hidden = !account?.ready || !localCompleted().some(id => !progress.has(id));
@@ -1096,7 +1098,7 @@ async function changeProgress(change) {
 async function startProgressAccount() {
   let firstAuthState = true;
   let manualAccountAction = false;
-  let requestingOneTap = false;
+  let googleButtonRequested = false;
   const canPrompt = () => !progressAccount && !accountBusy;
   const acceptGoogleToken = token => {
     if (canPrompt()) runAccountAction(() => cloudProgress.signInWithGoogleToken(token));
@@ -1118,8 +1120,15 @@ async function startProgressAccount() {
       } else {
         paintProgressAccount();
       }
-      if (firstAuthState && !manualAccountAction && canPrompt()) {
-        cloudProgress.promptOneTap(() => !manualAccountAction && canPrompt(), acceptGoogleToken);
+      if (!user && !googleButtonRequested) {
+        googleButtonRequested = true;
+        const offerOneTap = firstAuthState;
+        cloudProgress.setupGoogleSignIn($('#googleSignIn'), acceptGoogleToken,
+          () => offerOneTap && !manualAccountAction && canPrompt()
+        ).then(ready => {
+          googleButtonReady = ready;
+          paintProgressAccount();
+        });
       }
       firstAuthState = false;
     });
@@ -1155,21 +1164,7 @@ async function startProgressAccount() {
     }
   }
 
-  $('#progressAccount').addEventListener('click', async () => {
-    if (requestingOneTap) return;
-    requestingOneTap = true;
-    manualAccountAction = true;
-    progressError = '';
-    paintProgressAccount();
-    cloudProgress.cancelOneTap();
-    const prompted = await cloudProgress.promptOneTap(canPrompt, acceptGoogleToken);
-    requestingOneTap = false;
-    if (!prompted && canPrompt()) {
-      progressError = 'One Tap jest niedostępny. Wybierz „Zaloguj w osobnym oknie”.';
-      paintProgressAccount();
-    }
-  });
-  $('#progressPopup').addEventListener('click', () => {
+  $('#progressAccount').addEventListener('click', () => {
     manualAccountAction = true;
     cloudProgress.cancelOneTap();
     runAccountAction(cloudProgress.signIn);

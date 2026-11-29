@@ -35,6 +35,7 @@ function loadOneTap(onCredential) {
           client_id: '875964787782-976dqgskn96jveb94hmv8itt47tck8mb.apps.googleusercontent.com',
           auto_select: false,
           use_fedcm_for_prompt: true,
+          use_fedcm_for_button: true,
           callback: ({credential}) => {
             if (credential) onCredential(credential);
           }
@@ -52,16 +53,31 @@ function loadOneTap(onCredential) {
   return oneTapClient;
 }
 
-export async function promptOneTap(canPrompt, onCredential) {
+export async function setupGoogleSignIn(container, onCredential, shouldPrompt) {
   if (location.origin !== 'https://majakubowski.github.io') return false;
+  let client;
   try {
-    const client = await loadOneTap(onCredential);
-    if (!canPrompt()) return false;
-    client.prompt();
-    return true;
+    client = await loadOneTap(onCredential);
+    client.renderButton(container, {
+      type: 'standard',
+      theme: 'filled_black',
+      size: 'large',
+      shape: 'pill',
+      text: 'signin_with',
+      width: 200,
+      locale: 'pl'
+    });
   } catch {
     return false;
   }
+  if (shouldPrompt()) {
+    try {
+      client.prompt();
+    } catch {
+      // The sign-in button is available even when One Tap cannot be shown.
+    }
+  }
+  return true;
 }
 
 export async function readProgress(uid) {
