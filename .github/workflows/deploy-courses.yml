@@ -1,0 +1,71 @@
+name: Verify and deploy courses
+
+on:
+  push:
+    branches: [main, refaktor]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') && 'refactor' || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            html/package-lock.json
+            python/package-lock.json
+      - name: Install course dependencies
+        run: |
+          npm ci --prefix html
+          npm ci --prefix python
+      - name: Check types and run unit tests
+        run: |
+          npm --prefix html run typecheck
+          npm --prefix python run typecheck
+          npm --prefix html test
+          npm --prefix python test
+      - name: Install Chromium
+        working-directory: python
+        run: npx playwright install --with-deps chromium
+      - name: Test and build HTML Academy
+        working-directory: html
+        run: |
+          npm run test:e2e
+          npm run build
+      - name: Build and test Python Playground
+        working-directory: python
+        run: npm run test:e2e
+      - name: Stage the three Pages files
+        run: |
+          install -Dm644 index.html _site/index.html
+          install -Dm644 html/dist/index.html _site/html/index.html
+          install -Dm644 python/dist/index.html _site/python/index.html
+          diff -u <(printf '%s\n' html/index.html index.html python/index.html) <(cd _site && find . -type f -printf '%P\n' | sort)
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

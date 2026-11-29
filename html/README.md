@@ -17,10 +17,9 @@ Open the generated file in a browser or copy it to the directory served by
 GitHub Pages. To preserve the link from the Education Apps home page, publish
 the generated file as `html/index.html` within the site.
 
-The **Build HTML Academy** workflow runs when relevant files change on the
-`refactor` branch. You can also run it manually once the workflow is available
-on the repository's default branch. Download the `html-academy` artifact from
-the workflow run to get the generated `index.html`.
+The **Verify and deploy courses** workflow builds the pushed revision on `refaktor`. Pushes
+to `main` and manual dispatch build the courses from `refactor`. It publishes the home page and both courses together
+as one GitHub Pages artifact after all checks pass.
 
 ## Tests and TypeScript
 

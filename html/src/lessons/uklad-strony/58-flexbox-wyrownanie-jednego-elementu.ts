@@ -30,7 +30,7 @@ const lesson: Lesson = {
     C.style('.pudelka', 'display', 'flex', 'Kontener używa Flexboxa'),
     C.style('.pudelka', 'flex-direction', 'row', 'Pudełka są ustawione w rzędzie'),
     C.style('.pudelka', 'align-items', 'center', 'Pudełka są domyślnie wyśrodkowane'),
-    C.style('.wyjatek', 'align-self', 'flex-end', 'Pudełko B jest na końcu osi poprzecznej'),
+    C.style('.wyjatek', 'align-self', ['flex-end', 'flow-end'], 'Pudełko B jest na końcu osi poprzecznej'),
   ],
   hints: ['Właściwość `align-self` wpisz w regule dziecka, czyli `.wyjatek`.'],
   mode: 'css',
