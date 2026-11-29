@@ -34,14 +34,14 @@ const lesson: Lesson = {
   starterCSS: '',
   answerCSS: '',
   checks: [
-    C.attr('meta[charset]', 'charset', 'UTF-8', 'Kodowanie ustawione na UTF-8'),
+    C.attr('head meta[charset]:not([data-course-preview])', 'charset', 'UTF-8', 'Kodowanie ustawione na UTF-8'),
     C.attr(
-      'meta[name="viewport"]',
+      'head meta:not([data-course-preview])[name="viewport"]',
       'content',
       'width=device-width, initial-scale=1.0',
       'Strona dopasowuje się do szerokości ekranu',
     ),
-    C.attr('meta[name="description"]', 'content', undefined, 'Strona ma krótki opis'),
+    C.attr('head meta:not([data-course-preview])[name="description"]', 'content', undefined, 'Strona ma krótki opis'),
   ],
   hints: [
     'Wewnątrz `<head>` dodaj `<meta charset="UTF-8">`.',

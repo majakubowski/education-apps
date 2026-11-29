@@ -3,8 +3,8 @@ import { normalizeImportedState } from '../src/progress';
 
 const lessonIds = [1, 3, 49];
 
-describe('import postępów', () => {
-  it('odtwarza wersjonowany eksport wraz ze szkicem JavaScript', () => {
+describe('progress import', () => {
+  it('restores a versioned export with a JavaScript draft', () => {
     const progress = {
       completed: [1, 49],
       drafts: { '49': { javascript: 'console.log("Cześć")' } },
@@ -14,7 +14,7 @@ describe('import postępów', () => {
       .toEqual(progress);
   });
 
-  it('przenosi szkice z zapisu używającego starszego klucza js', () => {
+  it('migrates drafts saved under the older js key', () => {
     const imported = normalizeImportedState({
       completed: [49, 49, 999, '1'],
       drafts: { '49': { js: 'kod', css: false }, '999': { html: '<p>Test</p>' } },
@@ -23,7 +23,7 @@ describe('import postępów', () => {
     expect(imported).toEqual({ completed: [49], drafts: { '49': { javascript: 'kod' } }, lastId: 1 });
   });
 
-  it('odrzuca pliki bez prawidłowej struktury postępów', () => {
+  it('rejects files without a valid progress structure', () => {
     for (const invalid of [null, [], {}, { completed: [], drafts: [] }]) {
       expect(() => normalizeImportedState(invalid, lessonIds)).toThrow();
     }

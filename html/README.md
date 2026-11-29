@@ -1,39 +1,48 @@
 # HTML Academy
 
-W katalogu `html` użyj Node.js 24 i uruchom:
+Use Node.js 24 and run the following commands from the `html` directory:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-`npm run build` tworzy samodzielny plik `dist/index.html` z osadzonym kodem aplikacji i stylami. React, React DOM, Monaco, Emmet i Prism są pobierane
-z jsDelivr podczas uruchamiania, więc wymagają połączenia z internetem. Możesz otworzyć go w przeglądarce lub skopiować do katalogu
-publikowanego przez GitHub Pages. Aby zachować odnośnik z głównej strony
-Education Apps, umieść wygenerowany plik pod ścieżką `html/index.html`
-w publikowanej witrynie.
+## Build and publish
 
-Workflow **Build HTML Academy** buduje kurs po zmianach na branchu `refactor`.
-Możesz również uruchomić go ręcznie po udostępnieniu workflow na domyślnym
-branchu repozytorium. W wynikach uruchomienia pobierz artefakt `html-academy`,
-który zawiera plik `index.html` gotowy do publikacji.
+`npm run build` generates a single `dist/index.html` file with the application
+code and styles embedded. React, React DOM, Monaco, Emmet, and Prism load from
+jsDelivr at runtime and require an internet connection.
 
-## Testy i TypeScript
+Open the generated file in a browser or copy it to the directory served by
+GitHub Pages. To preserve the link from the Education Apps home page, publish
+the generated file as `html/index.html` within the site.
 
-`npm test` uruchamia testy Vitest dla programu kursu, zaliczania ćwiczeń
-i importu postępów. `npm run typecheck` sprawdza typy bez generowania plików.
-Workflow GitHub Actions wykonuje obie kontrole przed buildem.
+The **Build HTML Academy** workflow runs when relevant files change on the
+`refactor` branch. You can also run it manually once the workflow is available
+on the repository's default branch. Download the `html-academy` artifact from
+the workflow run to get the generated `index.html`.
 
-## Edycja lekcji
+## Tests and TypeScript
 
-Każda lekcja ma własny plik w `src/lessons/<dział>/`. Przykładowo w
-`src/lessons/szkielet-strony/01-pierwszy-dokument-html.ts` znajdziesz teorię
-(`theory`), polecenie (`goal`), kod startowy, rozwiązanie, podpowiedzi i reguły
-zaliczania (`checks`). Wspólne reguły i przykłady są w `src/lessons/checks.ts`
-i `src/lessons/examples.ts`.
+- `npm run typecheck` checks TypeScript without generating files.
+- `npm test` runs Vitest tests for the course registry, grading rules, and
+  progress import.
+- `npx playwright install chromium` installs the browser for `npm run test:e2e`.
+  Playwright submits the provided solution for every exercise and checks
+  that the app marks it as completed. These tests use the local Vite server
+  and the built-in editor so grading can be tested without the CDN.
 
-Przy dodawaniu lekcji nadaj jej kolejny wolny identyfikator `id`, ustaw
-`chapter` na indeks działu z tablicy `chapters` i dopisz import oraz wpis
-na końcu tablicy `lessons` w `src/course.ts`. Menu grupuje lekcje według działów.
-Zachowaj identyfikatory istniejących lekcji, ponieważ są używane w zapisanych
-postępach i szkicach.
+GitHub Actions checks types and runs both test suites before building the HTML.
+
+## Editing lessons
+
+Each lesson has its own file in `src/lessons/<chapter>/`. For example,
+`src/lessons/szkielet-strony/01-pierwszy-dokument-html.ts` contains the theory
+(`theory`), instructions (`goal`), starter code, solution, hints, and grading
+rules (`checks`). Shared rules and examples live in `src/lessons/checks.ts`
+and `src/lessons/examples.ts`.
+
+To add a lesson, give it the next available `id`, set `chapter` to the
+section's index in `chapters`, and add its import and entry at the end of
+`lessons` in `src/course.ts`. The menu groups lessons by chapter. Keep the IDs
+of existing lessons stable because saved progress and drafts refer to them.

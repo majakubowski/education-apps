@@ -1415,7 +1415,8 @@ ${LAB_GALLERY_ITEMS}
   }
   function docSource(task=lessons[current]){
     const h=htmlCode;
-    const meta=`<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'">`;
+    // Mark defaults so metadata exercises can grade only the student's tags.
+    const meta=`<meta charset="utf-8" data-course-preview><meta data-course-preview name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'">`;
     const studentSheet=`<style id="student-css">${escapeStyle(cssCode)}</style>`;
     if(task.id===cssResetLessonId){
       const doc=new DOMParser().parseFromString(h,'text/html');

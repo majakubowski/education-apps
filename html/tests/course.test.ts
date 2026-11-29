@@ -4,15 +4,15 @@ import { chapters, courseOrder, lessonPosition, lessons } from '../src/course';
 import { C, signupChecks } from '../src/lessons/checks';
 import type { JavaScriptPreview } from '../src/types';
 
-describe('program kursu', () => {
-  it('ma trwałe, unikalne identyfikatory odpowiadające indeksom w rejestrze', () => {
+describe('course registry', () => {
+  it('keeps stable, unique IDs aligned with the registry indexes', () => {
     expect(lessons.map(({ id }) => id)).toEqual(Array.from(lessons, (_, i) => i + 1));
     expect([...courseOrder].sort((a, b) => a - b)).toEqual(lessons.map(({ id }) => id));
     expect(lessons[0].title).toBe('Pierwszy dokument HTML');
     expect(lessons[75].title).toBe('Selektory CSS — znacznik, klasa i id');
   });
 
-  it('wyświetla lekcje działami z zachowaniem kolejności w obrębie działu', () => {
+  it('groups lessons by chapter and preserves their order within each chapter', () => {
     const grouped = chapters.flatMap((_, chapter) =>
       lessons.filter((lesson) => lesson.chapter === chapter).map(({ id }) => id),
     );
@@ -26,10 +26,10 @@ describe('program kursu', () => {
   });
 });
 
-describe('reguły zaliczania', () => {
-  it('odróżnia rozwiązanie pierwszej lekcji od kodu startowego', () => {
+describe('grading rules', () => {
+  it('distinguishes the first solution from its starter code', () => {
     const lesson = lessons[0];
-    if (lesson.mode === 'javascript') throw new Error('Oczekiwano lekcji HTML');
+    if (lesson.mode === 'javascript') throw new Error('Expected an HTML lesson');
     const parser = new DOMParser();
     const answer = parser.parseFromString(lesson.answerHTML, 'text/html');
     const starter = parser.parseFromString(lesson.starterHTML, 'text/html');
@@ -37,17 +37,17 @@ describe('reguły zaliczania', () => {
     expect(lesson.checks.every((check) => check.run(starter, {}))).toBe(false);
   });
 
-  it('sprawdza osadzony obraz po podmianie adresu', () => {
+  it('recognizes the embedded image after its URL is replaced', () => {
     const doc = new DOMParser().parseFromString(
       '<img src="data:image/svg+xml,test" data-course-original-src="krajobraz.svg">',
       'text/html',
     );
-    expect(C.courseImage('Grafika').run(doc, {})).toBe(true);
+    expect(C.courseImage('Image').run(doc, {})).toBe(true);
     doc.querySelector('img')?.removeAttribute('data-course-original-src');
-    expect(C.courseImage('Grafika').run(doc, {})).toBe(false);
+    expect(C.courseImage('Image').run(doc, {})).toBe(false);
   });
 
-  it('rozpoznaje regułę CSS umieszczoną wewnątrz media query', () => {
+  it('recognizes a CSS rule nested in a media query', () => {
     const doc = document.implementation.createHTMLDocument();
     const style = document.createElement('style');
     style.id = 'student-css';
@@ -62,7 +62,7 @@ describe('reguły zaliczania', () => {
     }
   });
 
-  it('sprawdza, czy skrypt formularza zatrzymuje domyślne wysłanie', () => {
+  it('checks that the form script prevents default submission', () => {
     const preview: JavaScriptPreview = {
       start: { output: '', logs: [] },
       runs: ['Ala', 'Ola', 'Iga'].map((name) => ({
