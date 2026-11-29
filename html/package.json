@@ -1,0 +1,22 @@
+{
+  "name": "html-academy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/check-build.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "emmet": "2.4.11",
+    "monaco-editor": "0.52.2",
+    "prismjs": "1.30.0",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5",
+    "vite": "^7",
+    "vite-plugin-singlefile": "^2"
+  }
+}
