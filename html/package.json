@@ -4,16 +4,26 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/check-build.mjs",
-    "preview": "vite preview"
+    "build": "vite build && node scripts/check-build.ts",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "react": "^19",
     "react-dom": "^19"
   },
   "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/prismjs": "^1.26.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5",
+    "jsdom": "^27.4.0",
+    "monaco-editor": "0.52.2",
+    "typescript": "^5.9.3",
     "vite": "^7",
-    "vite-plugin-singlefile": "^2"
+    "vite-plugin-singlefile": "^2",
+    "vitest": "^3.2.7"
   }
 }

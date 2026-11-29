@@ -25,6 +25,8 @@ jobs:
           cache: npm
           cache-dependency-path: html/package-lock.json
       - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:

@@ -18,16 +18,22 @@ Możesz również uruchomić go ręcznie po udostępnieniu workflow na domyślny
 branchu repozytorium. W wynikach uruchomienia pobierz artefakt `html-academy`,
 który zawiera plik `index.html` gotowy do publikacji.
 
+## Testy i TypeScript
+
+`npm test` uruchamia testy Vitest dla programu kursu, zaliczania ćwiczeń
+i importu postępów. `npm run typecheck` sprawdza typy bez generowania plików.
+Workflow GitHub Actions wykonuje obie kontrole przed buildem.
+
 ## Edycja lekcji
 
 Każda lekcja ma własny plik w `src/lessons/<dział>/`. Przykładowo w
-`src/lessons/szkielet-strony/01-pierwszy-dokument-html.js` znajdziesz teorię
+`src/lessons/szkielet-strony/01-pierwszy-dokument-html.ts` znajdziesz teorię
 (`theory`), polecenie (`goal`), kod startowy, rozwiązanie, podpowiedzi i reguły
-zaliczania (`checks`). Wspólne reguły i przykłady są w `src/lessons/checks.js`
-i `src/lessons/examples.js`.
+zaliczania (`checks`). Wspólne reguły i przykłady są w `src/lessons/checks.ts`
+i `src/lessons/examples.ts`.
 
 Przy dodawaniu lekcji nadaj jej kolejny wolny identyfikator `id`, ustaw
 `chapter` na indeks działu z tablicy `chapters` i dopisz import oraz wpis
-na końcu tablicy `lessons` w `src/course.js`. Menu grupuje lekcje według działów.
+na końcu tablicy `lessons` w `src/course.ts`. Menu grupuje lekcje według działów.
 Zachowaj identyfikatory istniejących lekcji, ponieważ są używane w zapisanych
 postępach i szkicach.
