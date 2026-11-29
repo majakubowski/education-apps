@@ -1079,13 +1079,17 @@ async function startProgressAccount() {
       if (signingOut) await cloudProgress.logOut();
       else await cloudProgress.signIn();
     } catch (error) {
-      if (error.code !== 'auth/popup-closed-by-user') {
-        progressError = error.code === 'auth/unauthorized-domain'
-          ? 'Ta domena nie jest na liście Authorized domains w Firebase.'
-          : error.code === 'auth/popup-blocked'
-            ? 'Przeglądarka zablokowała okno logowania. Zezwól na wyskakujące okna i spróbuj ponownie.'
-            : signingOut ? 'Nie udało się wylogować.' : 'Nie udało się zalogować przez Google.';
-      }
+      const messages = {
+        'auth/unauthorized-domain': 'Domena tej strony nie jest na liście Authorized domains w Firebase.',
+        'auth/operation-not-allowed': 'Logowanie przez Google jest wyłączone w Firebase.',
+        'auth/popup-blocked': 'Przeglądarka zablokowała okno logowania. Zezwól na wyskakujące okna i spróbuj ponownie.',
+        'auth/popup-closed-by-user': 'Okno logowania zamknęło się przed zalogowaniem. Spróbuj ponownie.',
+        'auth/network-request-failed': 'Nie udało się połączyć z Firebase. Sprawdź połączenie i spróbuj ponownie.'
+      };
+      const message = messages[error.code] || (signingOut
+        ? 'Nie udało się wylogować.'
+        : 'Nie udało się zalogować przez Google.');
+      progressError = error.code ? `${message} (${error.code})` : message;
     } finally {
       accountBusy = false;
       paintProgressAccount();
