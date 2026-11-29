@@ -2,7 +2,6 @@ import {
   chapters,
   lessons,
   escapeHTML,
-  THEORY,
   courseOrder,
   lessonPosition,
   IMG,
@@ -1166,7 +1165,7 @@ ${LAB_GALLERY_ITEMS}
 
   function renderTheoryExample(task){
     const language=defaultTab(task);
-    setHighlightedExample($('theory-code'),THEORY[task.id-1].example,language);
+    setHighlightedExample($('theory-code'),task.theory.example,language);
   }
   function renderExerciseHTML(task){
     setHighlightedExample($('exercise-html-code'),task.jsMarkup,'html');
@@ -1216,7 +1215,7 @@ ${LAB_GALLERY_ITEMS}
   function inline(s){return escapeHTML(s).replace(/`([^`]+)`/g,(_m,t)=>'<code>'+t+'</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');}
   let lessonView='theory';
   function renderTheory(task){
-    const item=THEORY[task.id-1];
+    const item=task.theory;
     $('theory-heading').textContent=task.title;
     $('theory-lead').innerHTML=inline(item.what);
     $('theory-overview').hidden=!item.example&&!item.steps.length;
