@@ -308,6 +308,7 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
 .area-demo-title {grid-area:tytul;background:#e0e7ff;}
 .area-demo-nav {grid-area:menu;background:#d9f3e5;}
 .area-demo-content {grid-area:tresc;background:#f0f4fa;}
+.grid-placement-preview {display:block;width:100%;height:160px;margin-top:12px;border:1px solid #c5d0e2;border-radius:6px;background:white;}
 .submit-demo {padding-left:24px;}
 .submit-demo li {margin:6px 0;}
 .grid-stage {border:2px dashed #a7b2ca;border-radius:11px;padding:12px;display:grid;grid-template-columns:2fr 1fr;gap:12px;max-width:640px;background:#f0f4fa;}
@@ -1641,7 +1642,79 @@ function renderTheoryVisual(task){
   "tytul tytul"
   "menu  tresc";</pre>
         <p class="lab-note">Dwie sąsiadujące komórki z nazwą <code>tytul</code> tworzą jeden obszar. Jeden element z <code>grid-area: tytul</code> wypełnia obie komórki. Nowy element z treścią dostaje <code>grid-area: tresc</code>.</p>
-        <p class="lab-caption">Każdy wiersz mapy ma tyle samo komórek. Gdy nazwa się powtarza, wszystkie jej komórki muszą tworzyć prostokąt.</p>`);
+        <p class="lab-caption">Każdy wiersz mapy ma tyle samo komórek. Gdy nazwa się powtarza, wszystkie jej komórki muszą tworzyć prostokąt.</p>`)+
+        makeLab('Kiedy nazwać obszary, a kiedy rozmieścić elementy automatycznie?',
+          'Nazwij obszary, gdy opisujesz konkretne miejsca na stronie, np. nagłówek i treść. W galerii kart ustal liczbę kolumn i pozwól Gridowi rozmieścić kolejne elementy. Porównaj te podejścia na tych samych pięciu kartach.',
+          `<label class="lab-field">Sposób rozmieszczenia
+            <select id="grid-placement-mode">
+              <option value="auto">Automatyczne rozmieszczenie kart</option>
+              <option value="overlap">Wszystkie karty w jednym obszarze</option>
+              <option value="nested">Nazwany obszar z galerią w środku</option>
+            </select>
+          </label>
+          <iframe class="grid-placement-preview" id="grid-placement-preview" title="Podgląd rozmieszczenia kart" sandbox=""></iframe>
+          <p class="lab-note" id="grid-placement-note" aria-live="polite"></p>
+          <h4>HTML</h4>
+          <pre class="lab-code" id="grid-placement-html" data-language="html"></pre>
+          <h4>CSS</h4>
+          <pre class="lab-code" id="grid-placement-css" data-language="css"></pre>`);
+      initializer=()=>{
+        const mode=$('grid-placement-mode');
+        const cards=Array.from({length:5},(_,index)=>`  <div class="karta">Karta ${index+1}</div>`).join('\n');
+        const gallery=`<div class="galeria">\n${cards}\n</div>`;
+        const examples={
+          auto:{
+            note:'Każda karta ma klasę .karta, więc wszystkie dostają takie samo tło i odstępy wewnętrzne. repeat(3, 1fr) tworzy trzy równe kolumny. Grid domyślnie wypełnia je w kolejności HTML. Gdy zabraknie miejsca, tworzy kolejny wiersz. Dlatego trzy karty są u góry, a dwie niżej.'
+          },
+          overlap:{
+            areaMap:'  grid-template-areas: "tresc tresc tresc";\n',
+            areaForCards:'  grid-area: tresc;\n',
+            note:'Reguła .karta pasuje do wszystkich pięciu kart. Każda dostaje grid-area: tresc, więc wszystkie lądują w tym samym miejscu. W podglądzie widać Kartę 5, bo ostatnia karta przykrywa pozostałe. Potraktuj ten układ jako przykład, co się stanie po przypisaniu tej samej pozycji wielu elementom.'
+          },
+          nested:{
+            areaForGallery:'  grid-area: tresc;\n',
+            pageCSS:`.strona {
+  display: grid;
+  grid-template-areas:
+    "naglowek"
+    "tresc";
+  gap: 8px;
+}
+
+.naglowek {
+  grid-area: naglowek;
+}
+
+`,
+            markup:`<div class="strona">
+  <header class="naglowek">Galeria</header>
+${gallery.split('\n').map(line=>'  '+line).join('\n')}
+</div>`,
+            note:'Zewnętrzny Grid ma dwa nazwane obszary: nagłówek i treść. Jedna .galeria zajmuje obszar tresc. Ta sama .galeria jest też osobnym Gridem dla swoich dzieci, więc pięć kart znowu układa się automatycznie. Wybierz to podejście, gdy chcesz określić miejsce galerii na stronie, a liczba kart może się zmieniać.'
+          }
+        };
+        const update=()=>{
+          const {markup=gallery, pageCSS='', areaMap='', areaForGallery='', areaForCards='', note}=examples[mode.value];
+          const css=`${pageCSS}.galeria {
+  display: grid;
+${areaForGallery}  grid-template-columns: repeat(3, 1fr);
+${areaMap}  gap: 8px;
+}
+
+.karta {
+${areaForCards}  padding: 8px;
+  background: #e0e7ff;
+}`;
+          $('grid-placement-preview').srcdoc=`<!doctype html><html lang="pl"><meta charset="utf-8">
+            <style>body {font:14px/1.4 system-ui,sans-serif;color:#283950} .naglowek {background:#d9f3e5;padding:8px} ${css}</style>
+            <body>${markup}</body></html>`;
+          $('grid-placement-note').textContent=note;
+          setHighlightedExample($('grid-placement-html'),markup,'html');
+          setHighlightedExample($('grid-placement-css'),css,'css');
+        };
+        mode.addEventListener('change',update);
+        update();
+      };
       break;
     }
     case firstFunctionLessonId: {
