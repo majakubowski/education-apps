@@ -308,6 +308,19 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
 .area-demo-title {grid-area:tytul;background:#e0e7ff;}
 .area-demo-nav {grid-area:menu;background:#d9f3e5;}
 .area-demo-content {grid-area:tresc;background:#f0f4fa;}
+.shelf-comparison {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:12px;}
+.shelf-comparison figure {margin:0;}
+.shelf-comparison figcaption {margin-bottom:6px;font-size:13px;font-weight:700;}
+.grid-shelf {position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,54px);gap:6px;padding:6px;border-radius:7px;background:#80593e;}
+.grid-shelf-named {grid-template-areas:"tytul tytul" "menu tresc";}
+.grid-shelf-named > .shelf-title {grid-area:tytul;}
+.grid-shelf-named > .shelf-menu {grid-area:menu;}
+.grid-shelf-named > .shelf-content {grid-area:tresc;}
+.shelf-slot,.shelf-drawer {display:grid;place-content:center;text-align:center;border-radius:3px;}
+.shelf-slot {background:#f8eadb;color:#624731;font-size:12px;}
+.shelf-vacancy {position:absolute;grid-area:2 / 2 / 3 / 3;inset:0;}
+.shelf-drawer {gap:4px;background:#ffdc9b;color:#473019;font-size:13px;font-weight:700;}
+.shelf-drawer::after {content:"";width:22px;height:4px;justify-self:center;border-radius:4px;background:#80593e;}
 .grid-placement-preview {display:block;width:100%;height:160px;margin-top:12px;border:1px solid #c5d0e2;border-radius:6px;background:white;}
 .submit-demo {padding-left:24px;}
 .submit-demo li {margin:6px 0;}
@@ -1629,7 +1642,27 @@ function renderTheoryVisual(task){
       break;
     }
     case namedGridLessonId: {
-      html=makeLab('Jeden wiersz','Tytuł i menu zajmują po jednej komórce.',
+      html=makeLab('Grid jak regał z szufladkami',
+        'Półki to wiersze, a kolumny wyznaczają przegródki na każdej półce. Szufladki to elementy HTML. Najpierw przygotowujesz siatkę, a potem ustalasz, jak szufladki do niej trafią.',
+        `<label class="lab-field">Rozmieść szufladki
+          <select id="grid-shelf-mode">
+            <option value="auto">Po kolei</option>
+            <option value="named">Według etykiet</option>
+          </select>
+        </label>
+        <p class="lab-caption">W HTML najpierw jest Menu, potem Tytuł, a na końcu Treść.</p>
+        <div class="shelf-comparison">
+          <figure>
+            <figcaption>Przed włożeniem szufladek</figcaption>
+            <div class="grid-shelf" id="grid-shelf-before" aria-hidden="true"></div>
+          </figure>
+          <figure>
+            <figcaption>Po włożeniu szufladek</figcaption>
+            <div class="grid-shelf" id="grid-shelf-after" aria-hidden="true"></div>
+          </figure>
+        </div>
+        <p class="lab-note" id="grid-shelf-note" aria-live="polite"></p>`)+
+        makeLab('Jeden wiersz','Tytuł i menu zajmują po jednej komórce.',
         `<div class="area-demo">
           <div class="area-demo-title">Tytuł</div><div class="area-demo-nav">Menu</div>
         </div>
@@ -1659,6 +1692,27 @@ function renderTheoryVisual(task){
           <h4>CSS</h4>
           <pre class="lab-code" id="grid-placement-css" data-language="css"></pre>`);
       initializer=()=>{
+        const shelfMode=$('grid-shelf-mode');
+        const before=$('grid-shelf-before');
+        const after=$('grid-shelf-after');
+        const drawers=`<span class="shelf-drawer shelf-menu">Menu</span>
+          <span class="shelf-drawer shelf-title">Tytuł</span>
+          <span class="shelf-drawer shelf-content">Treść</span>`;
+        const updateShelf=()=>{
+          const named=shelfMode.value==='named';
+          before.classList.toggle('grid-shelf-named',named);
+          after.classList.toggle('grid-shelf-named',named);
+          before.innerHTML=named
+            ? '<span class="shelf-slot shelf-title">tytul</span><span class="shelf-slot shelf-menu">menu</span><span class="shelf-slot shelf-content">tresc</span>'
+            : '<span class="shelf-slot"></span>'.repeat(4);
+          after.innerHTML=named?drawers:drawers+'<span class="shelf-slot shelf-vacancy">Wolne</span>';
+          $('grid-shelf-note').innerHTML=named
+            ? 'Etykiety nadajesz miejscom przez <code>grid-template-areas</code>, a szufladkom przez <code>grid-area</code>. Tytuł pasuje do etykiety <code>tytul</code> i zajmuje całą górną półkę, choć w HTML jest drugi. Menu i Treść trafiają na dolną półkę.'
+            : 'Grid domyślnie układa elementy w kolejności HTML. Menu i Tytuł zajmują górną półkę. Treść przechodzi na dolną, gdzie zostaje jeszcze jedna wolna przegródka.';
+        };
+        shelfMode.addEventListener('change',updateShelf);
+        updateShelf();
+
         const mode=$('grid-placement-mode');
         const cards=Array.from({length:5},(_,index)=>`  <div class="karta">Karta ${index+1}</div>`).join('\n');
         const gallery=`<div class="galeria">\n${cards}\n</div>`;
