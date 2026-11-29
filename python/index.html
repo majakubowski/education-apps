@@ -232,6 +232,18 @@
     .progress-account button {border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:8px 10px;text-align:left;font-size:12px;}
     .progress-account button:hover:not(:disabled) {border-color:var(--violet);}
     .progress-account button:disabled,.done-btn:disabled {opacity:.55;cursor:wait;}
+    .account-profile {min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel2);}
+    .account-profile summary {display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;list-style:none;border-radius:12px;}
+    .account-profile summary::-webkit-details-marker {display:none;}
+    .account-profile summary:hover {background:var(--panel3);}
+    .account-profile summary:focus-visible {outline:2px solid var(--gold);outline-offset:2px;}
+    .account-avatar {position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--line);color:var(--text);font-weight:750;}
+    .account-avatar img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+    .account-name {min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:650;}
+    .account-chevron {color:var(--muted);font-size:11px;}
+    .account-profile[open] .account-chevron {transform:rotate(180deg);}
+    .account-actions {padding:0 8px 8px;}
+    .account-actions button {width:100%;}
     .progress-status {margin:0;color:var(--muted);font-size:11px;overflow-wrap:anywhere;}
     .progress-error {color:var(--red);font-size:12px;}
     .sidebar-foot button{color:#e6cba5;background:transparent;border:0;text-decoration:underline;padding:0 4px;font-size:11px;}
@@ -371,6 +383,14 @@
     <div class="sidebar-progress"><b>Postęp kursu</b><small id="progressTxt">0 / 162</small><div class="progress-track"><div class="progress-value" id="progressBar"></div></div></div>
     <section class="progress-account" aria-label="Konto i synchronizacja postępu">
       <button id="progressAccount" type="button" disabled>Zaloguj przez Google</button>
+      <details class="account-profile" id="accountProfile" hidden>
+        <summary>
+          <span class="account-avatar" aria-hidden="true"><span id="accountInitials"></span><img id="accountPhoto" alt="" width="34" height="34" referrerpolicy="no-referrer" hidden></span>
+          <span class="account-name" id="accountName"></span>
+          <span class="account-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="account-actions"><button id="progressSignOut" type="button">Wyloguj się</button></div>
+      </details>
       <button id="progressImport" type="button" hidden>Przenieś postęp z tej przeglądarki</button>
       <button id="progressRetry" type="button" hidden>Ponów odczyt postępu</button>
       <p class="progress-status" id="accountStatus" role="status">Postęp jest zapisywany w tej przeglądarce.</p>
@@ -972,11 +992,28 @@ function accountProgressLocked() {
   return !!progressAccount && (!progressAccount.ready || progressAccount.busy || accountBusy);
 }
 
+function showAccountProfile(user) {
+  const profile = $('#accountProfile');
+  const name = user?.displayName?.trim() || user?.email || 'Konto Google';
+  const label = $('#accountName');
+  label.textContent = name;
+  label.title = name;
+  $('#accountInitials').textContent = name.split(/\s+/).slice(0, 2)
+    .map(part => Array.from(part)[0]).join('').toLocaleUpperCase('pl');
+  const photo = $('#accountPhoto');
+  photo.hidden = true;
+  photo.removeAttribute('src');
+  if (user?.photoURL?.startsWith('https://')) photo.src = user.photoURL;
+  profile.open = false;
+  profile.hidden = !user;
+}
+
 function paintProgressAccount() {
   const account = progressAccount;
   const button = $('#progressAccount');
-  button.textContent = account ? 'Wyloguj się' : 'Zaloguj przez Google';
-  button.disabled = !cloudProgress || accountBusy || !!account?.busy;
+  button.hidden = !!account;
+  button.disabled = !cloudProgress || accountBusy;
+  $('#progressSignOut').disabled = accountBusy || !!account?.busy;
   const importButton = $('#progressImport');
   importButton.hidden = !account?.ready || !localCompleted().some(id => !progress.has(id));
   importButton.disabled = accountProgressLocked();
@@ -990,10 +1027,10 @@ function paintProgressAccount() {
     error.hidden = !progressError;
     error.textContent = progressError;
   }
-  const status = account
-    ? [account.label, accountNotice || (account.ready ? 'Postęp jest zapisywany na koncie.' : '')]
-    : [accountNotice || 'Postęp jest zapisywany w tej przeglądarce.'];
-  $('#accountStatus').textContent = [...status, progressError].filter(Boolean).join(' · ');
+  const status = accountNotice || (account
+    ? (account.ready ? 'Postęp jest zapisywany na koncie.' : '')
+    : 'Postęp jest zapisywany w tej przeglądarce.');
+  $('#accountStatus').textContent = [status, progressError].filter(Boolean).join(' · ');
 }
 
 async function loadAccountProgress(account) {
@@ -1056,12 +1093,16 @@ async function startProgressAccount() {
   let firstAuthState = true;
   let manualAccountAction = false;
   const canPrompt = () => !manualAccountAction && !progressAccount && !accountBusy;
+  const photo = $('#accountPhoto');
+  photo.addEventListener('load', () => { photo.hidden = !photo.naturalWidth; });
+  photo.addEventListener('error', () => { photo.hidden = true; });
   try {
     cloudProgress = await import('./firebase-progress.js');
     cloudProgress.watchAccount(user => {
       accountNotice = '';
       progressError = '';
-      progressAccount = user ? {uid: user.uid, label: user.email || user.displayName || 'Konto Google'} : null;
+      progressAccount = user ? {uid: user.uid} : null;
+      showAccountProfile(user);
       showProgress(user ? [] : localCompleted());
       if (progressAccount) {
         cloudProgress.cancelOneTap();
@@ -1111,8 +1152,11 @@ async function startProgressAccount() {
   $('#progressAccount').addEventListener('click', () => {
     manualAccountAction = true;
     cloudProgress.cancelOneTap();
-    const signingOut = !!progressAccount;
-    runAccountAction(signingOut ? cloudProgress.logOut : cloudProgress.signIn, signingOut);
+    runAccountAction(cloudProgress.signIn);
+  });
+  $('#progressSignOut').addEventListener('click', () => {
+    manualAccountAction = true;
+    runAccountAction(cloudProgress.logOut, true);
   });
   $('#progressImport').addEventListener('click', () => {
     const ids = localCompleted();
