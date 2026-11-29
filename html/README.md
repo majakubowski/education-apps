@@ -7,8 +7,8 @@ npm ci
 npm run dev
 ```
 
-`npm run build` tworzy samodzielny plik `dist/index.html` z osadzonym JavaScriptem,
-stylami i edytorem. Możesz otworzyć go w przeglądarce lub skopiować do katalogu
+`npm run build` tworzy samodzielny plik `dist/index.html` z osadzonym kodem aplikacji i stylami. Monaco, Emmet i Prism są pobierane
+z jsDelivr podczas uruchamiania, więc wymagają połączenia z internetem. Możesz otworzyć go w przeglądarce lub skopiować do katalogu
 publikowanego przez GitHub Pages. Aby zachować odnośnik z głównej strony
 Education Apps, umieść wygenerowany plik pod ścieżką `html/index.html`
 w publikowanej witrynie.

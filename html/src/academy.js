@@ -1,6 +1,3 @@
-import expandEmmet from 'emmet';
-import Prism from 'prismjs';
-import { monaco } from './monaco.js';
 import {
   chapters,
   lessons,
@@ -30,6 +27,10 @@ import {
   selectorExamples,
   cssSelectorsLessonId,
 } from './course.js';
+
+const MONACO_BASE='https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/';
+const PRISM_SCRIPT='https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.min.js';
+const EMMET_CDN='https://cdn.jsdelivr.net/npm/emmet@2.4.11/+esm';
 
 export function initializeAcademy(updateNavigation) {
   // Demonstracje CSS: niezależne od kodu ucznia i działające również offline.
@@ -982,16 +983,44 @@ ${LAB_GALLERY_ITEMS}
   let syncingMonaco=false;
 
   function loadMonaco(){
-    monacoApi=monaco;
-    for(const defaults of [monaco.languages.html.htmlDefaults,monaco.languages.css.cssDefaults]){
-      defaults.setModeConfiguration({...defaults.modeConfiguration,diagnostics:false});
+    const loader=document.createElement('script');
+    loader.src=MONACO_BASE+'vs/loader.js';
+    loader.onload=()=>{
+      const requireMonaco=window.require;
+      requireMonaco.config({paths:{vs:MONACO_BASE+'vs'}});
+      const workerSource=`self.MonacoEnvironment={baseUrl:${JSON.stringify(MONACO_BASE)}};importScripts(${JSON.stringify(MONACO_BASE+'vs/base/worker/workerMain.js')});`;
+      let workerUrl;
+      window.MonacoEnvironment={
+        getWorkerUrl(){
+          workerUrl??=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+          return workerUrl;
+        }
+      };
+      requireMonaco(['vs/editor/editor.main'],()=>{
+        monacoApi=window.monaco;
+        for(const defaults of [monacoApi.languages.html.htmlDefaults,monacoApi.languages.css.cssDefaults]){
+          defaults.setModeConfiguration({...defaults.modeConfiguration,diagnostics:false});
+        }
+        monacoApi.editor.setTheme('vs-dark');
+        if(lessonView==='exercise')mountMonacoEditor();
+      },()=>{});
+    };
+    document.head.append(loader);
+  }
+
+  let fullEmmet=null;
+
+  async function loadFullEmmet(){
+    try{
+      const {default:expand}=await import(/* @vite-ignore */ EMMET_CDN);
+      if(typeof expand==='function')fullEmmet=expand;
+    }catch{
+      // Bez Emmet klawisz Tab nadal służy do wcięć.
     }
-    monaco.editor.setTheme('vs-dark');
-    if(lessonView==='exercise')mountMonacoEditor();
   }
 
   function academyExpand(source,offset,language){
-    if((language!=='html'&&language!=='css'))return null;
+    if(!fullEmmet||(language!=='html'&&language!=='css'))return null;
     const lineStart=offset===0?0:source.lastIndexOf('\n',offset-1)+1;
     const nextLine=source.indexOf('\n',offset);
     if(source.slice(offset,nextLine<0?source.length:nextLine).trim())return null;
@@ -1002,7 +1031,7 @@ ${LAB_GALLERY_ITEMS}
     if(language==='css'&&/[{};]/.test(abbr))return null;
 
     try{
-      const output=expandEmmet(abbr,{
+      const output=fullEmmet(abbr,{
         syntax:language,
         type:language==='css'?'stylesheet':'markup',
         options:{'output.format':true,'output.indent':'  ','output.field':(_index,value)=>value}
@@ -1096,10 +1125,26 @@ ${LAB_GALLERY_ITEMS}
     monacoEditor.revealPositionInCenter(first);
   }
 
+  function loadPrism(){
+    window.Prism={manual:true};
+    const script=document.createElement('script');
+    script.src=PRISM_SCRIPT;
+    script.onload=()=>{
+      renderTheoryExample(lessons[current]);
+      $('theory-visual').querySelectorAll('.lab-code').forEach(block=>{
+        setHighlightedExample(block,block.textContent,block.dataset.language||'css');
+      });
+      if(lessons[current].jsMarkup)renderExerciseHTML(lessons[current]);
+      highlightInlineTheoryCode();
+    };
+    document.head.append(script);
+  }
+
   function setHighlightedExample(target,source,language){
-    const grammar=Prism.languages[language];
+    const prism=window.Prism;
+    const grammar=prism?.languages?.[language];
     if(grammar){
-      target.innerHTML=Prism.highlight(source,grammar,language);
+      target.innerHTML=prism.highlight(source,grammar,language);
       target.classList.add('prism-code');
     }else{
       target.textContent=source;
@@ -1318,8 +1363,9 @@ ${LAB_GALLERY_ITEMS}
   }
   function highlightCode(source,lang){
     if(lang==='javascript'){
-      return Prism.languages.javascript
-        ? Prism.highlight(source,Prism.languages.javascript,'javascript')+'\n'
+      const prism=window.Prism;
+      return prism?.languages?.javascript
+        ? prism.highlight(source,prism.languages.javascript,'javascript')+'\n'
         : escapeHTML(source)+'\n';
     }
     const regex=lang==='html'?/<!--[\s\S]*?-->|<\/?[A-Za-z][\w:-]*|\b[\w:-]+(?=\s*=)|"[^"\n]*"|'[^'\n]*'/g:/\/\*[\s\S]*?\*\/|#[\da-fA-F]{3,8}\b|@[a-z-]+\b|\b[a-z-]+(?=\s*:)|[{}:;]/g;
@@ -2003,4 +2049,6 @@ ${LAB_GALLERY_ITEMS}
   const linkedLesson=emmetLessonLinks.get(new URLSearchParams(location.search).get('lekcja'));
   selectLesson(linkedLesson??current+1);
   loadMonaco();
+  loadPrism();
+  loadFullEmmet();
 }
