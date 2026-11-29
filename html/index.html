@@ -300,6 +300,13 @@ code.prism-code {--code-tag:#213b88;--code-property:#653583;--code-value:#275b42
 .flex-stage > div:nth-child(2){background:#198b87;border-color:#087069;}.flex-stage > div:nth-child(3){background:#bf7545;border-color:#995625;}.flex-stage > div:nth-child(4){background:#9052b9;border-color:#6c388e;}.flex-stage > div:nth-child(5){background:#4377bc;border-color:#2c5890;}
 .flex-axis {display:flex;gap:15px;align-items:center;flex-wrap:wrap;font-size:11px;color:#53687f;margin:9px 0 0;}
 .flex-axis strong {color:#333e99;}
+.area-demo {display:grid;grid-template-columns:auto 1fr auto;gap:6px;margin:12px 0;}
+.area-demo > div {padding:8px;border-radius:6px;text-align:center;}
+.area-demo-title {grid-area:tytul;background:#e0e7ff;}
+.area-demo-empty {background:#f0f4fa;border:1px dashed #9aabc2;}
+.area-demo-nav {grid-area:menu;background:#d9f3e5;}
+.submit-demo {padding-left:24px;}
+.submit-demo li {margin:6px 0;}
 .grid-stage {border:2px dashed #a7b2ca;border-radius:11px;padding:12px;display:grid;grid-template-columns:2fr 1fr;gap:12px;max-width:640px;background:#f0f4fa;}
 .grid-stage > article {background:#d9e4ff;border:2px solid #899bde;color:#35466e;border-radius:7px;min-height:72px;display:grid;place-items:center;text-align:center;padding:9px;font-weight:760;font-size:13px;}
 .wrap-stage {display:flex;max-width:360px;overflow:auto;}
@@ -995,6 +1002,446 @@ THEORY.push({
   extra:''
 });
 
+const semanticArticle = `  <section>
+    <h2>Nasze zajęcia</h2>
+    <article>
+      <h3>Klub gier planszowych</h3>
+      <p>Spotykamy się w piątki.</p>
+    </article>
+  </section>
+  <aside>Przynieś swoją ulubioną grę.</aside>`;
+const semanticNav = '  <nav><a href="#zajecia">Zajęcia</a></nav>';
+const semanticFooter = '<footer>Kontakt z klubem</footer>';
+const semanticStart = `<header><h1>Klub szkolny</h1></header>
+<nav>
+  <a href="#zajecia">Zajęcia</a>
+  <main id="zajecia">
+${semanticArticle}
+  </main>
+</nav>
+<main>${semanticFooter}</main>`;
+const semanticAnswer = `<header>
+  <h1>Klub szkolny</h1>
+${semanticNav}
+</header>
+<main id="zajecia">
+${semanticArticle}
+</main>
+${semanticFooter}`;
+const oneVisibleMain = C.custom('Strona ma jeden widoczny obszar główny', d=>
+  [...d.querySelectorAll('main')].filter(node=>
+    node.getClientRects().length>0 && d.defaultView.getComputedStyle(node).visibility==='visible').length===1);
+const mainAtPageLevel = C.custom('Treść główna jest na poziomie nagłówka i stopki', d=>
+  !!d.querySelector('body > main:not([hidden])') && !d.querySelector('header main, nav main, aside main, article main, footer main'));
+const headerNavigation = C.custom('Nawigacja jest w nagłówku i poza obszarem głównym', d=>
+  !!d.querySelector('header nav') && !d.querySelector('nav main, main nav'));
+
+add(3,'Napraw semantyczny HTML',
+  'Przenieś nawigację do nagłówka, zostaw jeden widoczny `<main>` na jego właściwą treść, a stopkę umieść pod nim. Zachowaj teksty i nagłówki.',
+  'Znacznik otwierający i zamykający wyznaczają, które elementy są w środku. Popraw układ znaczników w kodzie.',
+  semanticStart,semanticAnswer,[
+    oneVisibleMain,mainAtPageLevel,headerNavigation,
+    C.text('header h1','Klub szkolny','Nagłówek zachowuje tytuł klubu'),
+    C.text('header nav a','Zajęcia','Menu zachowuje link do zajęć'),
+    C.text('main section h2','Nasze zajęcia','Sekcja zachowuje swój nagłówek'),
+    C.text('main section article h3','Klub gier planszowych','Artykuł zachowuje swój nagłówek'),
+    C.text('main article p','Spotykamy się w piątki.','Artykuł zachowuje opis spotkań'),
+    C.text('main aside','Przynieś swoją ulubioną grę.','Treść poboczna pozostaje w aside'),
+    C.text('body > footer','Kontakt z klubem','Stopka strony zachowuje dane kontaktowe'),
+    C.order('header','main','Nagłówek jest przed treścią główną'),
+    C.order('main','body > footer','Stopka jest po treści głównej')
+  ],['W nagłówku, pod <h1>, wstaw <nav> z linkiem. Zamknij nawigację, zanim otworzysz <main>.','Usuń znaczniki <main> i </main> otaczające samą stopkę. Zostaw <footer> po głównej treści.']);
+const repairSemanticsId=lessons.at(-1).id;
+THEORY.push({
+  what:'Semantyka to znaczenie elementów. Z samych znaczników przeglądarka i czytnik ekranu mogą rozpoznać menu, treść główną i stopkę, nawet gdy strona nie ma jeszcze stylów.',
+  example:semanticAnswer,
+  steps:[
+    '`<header>` wprowadza do strony, a `<nav>` grupuje ważne linki. Na tej stronie menu jest w nagłówku. W innych układach może wystąpić także w treści głównej.',
+    '`<main>` obejmuje najważniejszą treść. Dokument może mieć tylko jeden widoczny `<main>`. Nie umieszczaj go w `<nav>` ani wewnątrz nagłówka czy stopki.',
+    '`<section>` grupuje treść o jednym temacie i zwykle ma nagłówek. `<article>` może być czytany samodzielnie, a `<aside>` służy na treść poboczną.',
+    '`<footer>` zamyka stronę lub wybraną część, np. artykuł. W tym ćwiczeniu kolejność na poziomie `<body>` to nagłówek, główna treść i stopka.'
+  ],
+  tip:'Wcięcie pokazuje w kodzie, co leży wewnątrz innego elementu. O zagnieżdżeniu decydują znaczniki, nie spacje.',
+  extra:'Przeglądarka może wyświetlić stronę pomimo błędów. Sprawdź znaczenie i położenie elementów także w kodzie.'
+});
+
+const lessonResetCSS = `/* Skrócony reset do ćwiczenia */
+body, h1, ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}`;
+const resetBody = `<h1>Klub szkolny</h1>
+<ul>
+  <li>Planszówki</li>
+  <li>Robotyka</li>
+</ul>`;
+const resetAnswerHTML = `<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Klub szkolny</title>
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+${resetBody}
+</body>
+</html>`;
+const resetAnswerCSS = 'h1 {\n  margin-bottom: 16px;\n}';
+add(5,'Reset CSS — zacznij od wspólnych ustawień',
+  'W zakładce HTML podepnij `reset.css` przed `style.css`. W zakładce CSS ustaw pod nagłówkiem `margin-bottom: 16px`.',
+  'Gotowy reset jest dostępny w tym ćwiczeniu. Zakładka CSS odpowiada zawartości pliku style.css.',
+  resetAnswerHTML.replace('  <link rel="stylesheet" href="reset.css">','  <!-- Podepnij reset.css tutaj. -->'),
+  resetAnswerHTML,[
+    C.order('head link[rel~="stylesheet"][href="reset.css"]','head link[rel~="stylesheet"][href="style.css"]','Reset jest podpięty przed style.css'),
+    C.style('body','margin','0px','Reset usuwa domyślny margines strony'),
+    C.style('ul','padding','0px','Reset usuwa domyślne wcięcie listy'),
+    C.style('ul','list-style-type','none','Reset usuwa punktory listy'),
+    C.style('h1','margin-bottom','16px','Własny styl dodaje 16 px pod nagłówkiem')
+  ],['W head dodaj <link rel="stylesheet" href="reset.css"> nad linkiem do style.css.','W zakładce CSS dodaj h1 { margin-bottom: 16px; }.'],
+  {mode:'both',starterCSS:'/* Dopisz odstęp pod nagłówkiem. */',answerCSS:resetAnswerCSS});
+const cssResetLessonId=lessons.at(-1).id;
+THEORY.push({
+  what:'Przeglądarka sama nadaje stronie część wyglądu. Nawet bez naszego CSS nagłówki mają odstępy, a lista ma wcięcie i punktory. Te wbudowane reguły mogą się różnić między przeglądarkami. Reset CSS to arkusz, który usuwa wybrane ustawienia, aby łatwiej zacząć od podobnego wyglądu.',
+  example:'<link rel="stylesheet" href="reset.css">\n<link rel="stylesheet" href="style.css">',
+  steps:[
+    'Pobierz gotowy reset, np. Meyer Reset, skopiuj jego kod do pliku `reset.css` i zapisz plik obok `index.html`. W ćwiczeniu używamy krótkiej wersji, którą można przeczytać w całości.',
+    '`<link>` podłącza osobny plik. `rel="stylesheet"` mówi, że to arkusz stylów, a `href` podaje jego nazwę.',
+    'Podłącz `reset.css` jako pierwszy. Przy regułach o tej samej sile, np. dwóch regułach dla `h1`, późniejsza reguła z `style.css` może przywrócić wybrany odstęp.'
+  ],
+  tip:'Gdy reset usuwa punktory lub odstępy, połączone z nimi wskazówki wizualne zaprojektuj we własnym CSS.',
+  extra:'W podglądzie tego ćwiczenia oba pliki są dostępne lokalnie. W swoim projekcie zapisz je w folderze strony.'
+});
+
+const namedGridHTML = `<header class="klub">
+  <h1 class="tytul">Klub</h1>
+  <nav class="nawigacja">
+    <ul>
+      <li><a href="#start">Start</a></li>
+      <li><a href="#kontakt">Kontakt</a></li>
+    </ul>
+  </nav>
+</header>`;
+const namedGridCSS = `.klub {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "tytul . menu";
+  align-items: center;
+  gap: 8px;
+}
+
+.tytul {
+  grid-area: tytul;
+}
+
+.nawigacja {
+  grid-area: menu;
+}
+
+.nawigacja ul {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}`;
+function gridAreas(d,selector,rows){
+  const element=d.querySelector(selector);
+  if(!element)return false;
+  const areas=d.defaultView.getComputedStyle(element).gridTemplateAreas;
+  return (areas.match(/"[^"]+"/g)||[]).map(row=>row.slice(1,-1).trim().split(/\s+/).join(' ')).join('|')===rows.join('|');
+}
+function inHorizontalOrder(d,first,second){
+  const a=d.querySelector(first)?.getBoundingClientRect();
+  const b=d.querySelector(second)?.getBoundingClientRect();
+  return !!a && !!b && a.width>0 && b.width>0 && a.right<=b.left+1 && a.top<b.bottom && b.top<a.bottom;
+}
+function gridItemNamed(d,selector,name){
+  const element=d.querySelector(selector);
+  if(!element)return false;
+  const {gridRowStart,gridColumnStart}=d.defaultView.getComputedStyle(element);
+  return gridRowStart===name && gridColumnStart===name;
+}
+cssTask(6,'Grid — nazwane obszary',
+  'W nagłówku ułóż trzy kolumny `auto 1fr auto`. Wpisz obszary `"tytul . menu"`, przypisz im tytuł i nawigację, a linki menu ułóż Flexboxem w rzędzie.',
+  'Kropka pozostawia pustą komórkę. Środkowa kolumna zabiera wolne miejsce między tytułem i menu.',
+  namedGridHTML,
+  `.klub {
+  /* Siatka nagłówka */
+}
+.tytul {
+  /* Obszar tytułu */
+}
+.nawigacja {
+  /* Obszar menu */
+}
+.nawigacja ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Układ linków */
+}`,namedGridCSS,[
+    C.style('.klub','display','grid','Nagłówek używa Grid'),
+    C.custom('Siatka ma obszary tytul i menu oraz pustą środkową komórkę',d=>gridAreas(d,'.klub',['tytul . menu'])),
+    C.custom('Przy szerszym oknie rośnie środkowa kolumna, a boczne dopasowują się do treści',(_d,views)=>{
+      const narrow=gridTracks(views[480],'.klub','Columns');
+      const wide=gridTracks(views[700],'.klub','Columns');
+      return narrow.length===3 && wide.length===3 &&
+        Math.abs(narrow[0]-wide[0])<1 && wide[1]>narrow[1] && Math.abs(narrow[2]-wide[2])<1;
+    }),
+    C.custom('Tytuł i nawigacja są przypisane do obszarów i stoją obok siebie',d=>gridItemNamed(d,'.tytul','tytul') && gridItemNamed(d,'.nawigacja','menu') && inHorizontalOrder(d,'.tytul','.nawigacja')),
+    C.style('.nawigacja ul','display','flex','Lista nawigacji używa Flexboxa'),
+    C.custom('Linki leżą w rzędzie w kolejności Start, Kontakt',d=>inHorizontalOrder(d,'.nawigacja li:first-child','.nawigacja li:last-child'))
+  ],['Zacznij od display: grid i grid-template-columns: auto 1fr auto.','Dodaj grid-template-areas: "tytul . menu". Ustaw grid-area: tytul na .tytul i grid-area: menu na .nawigacja.','Dodaj display: flex w regule .nawigacja ul.']);
+const namedGridLessonId=lessons.at(-1).id;
+lessons.at(-1).checkWidths=[480,700];
+THEORY.push({
+  what:'Nazwany obszar Grid to miejsce w siatce, któremu nadajemy nazwę. Najpierw zapisujemy mapę na elemencie nadrzędnym. Potem wskazujemy na każdym dziecku, w którym miejscu ma się znaleźć.',
+  example:namedGridCSS,
+  steps:[
+    '`display: grid` włącza siatkę. `grid-template-columns: auto 1fr auto` tworzy trzy kolumny: boczne dopasowują się do treści, a środkowa może zająć wolne miejsce.',
+    'W `grid-template-areas` każdy tekst w cudzysłowie opisuje jeden wiersz. Słowa oddzielone spacjami oznaczają kolejne komórki. Kropka to pusta komórka.',
+    '`grid-area: menu` na dziecku przypisuje je do komórki lub grupy komórek o nazwie `menu`. Te same nazwy mogą zajmować kilka komórek, jeśli razem tworzą prostokąt.',
+    'Siatka ustawia tytuł i całe menu. W środku menu Flexbox układa obok siebie linki.'
+  ],
+  tip:'Każdy wiersz mapy musi mieć tyle samo komórek. Nazwę z mapy wpisz po `grid-area:` bez cudzysłowu.',
+  extra:'Nazwy obszarów możesz wybrać samodzielnie. Klasa HTML i nazwa obszaru mogą się różnić, jak .nawigacja i menu.'
+});
+
+addJavaScriptLesson({
+  title:'Pierwsza funkcja — parametr i wynik',
+  goal:'Uzupełnij funkcję `powitanie`, aby zwracała tekst „Cześć, Ola!” dla argumentu „Ola”. Wywołaj ją też z innym imieniem.',
+  what:'Funkcja to nazwany fragment kodu, który można wykonać wielokrotnie. `function` rozpoczyna definicję. Po nazwie, w nawiasach, wpisujemy parametr. Klamry obejmują instrukcje funkcji.',
+  example:'function powitanie(imie) {\n  return "Cześć, " + imie + "!";\n}\n\nconsole.log(powitanie("Ola"));',
+  steps:[
+    '`powitanie("Ola")` wywołuje funkcję. Wartość "Ola" podana przy wywołaniu to argument. W środku funkcji jest dostępna pod nazwą parametru `imie`.',
+    '`return` kończy działanie funkcji i oddaje wynik tam, gdzie została wywołana.',
+    '`console.log` pokazuje oddany tekst w konsoli. Zmień argument, żeby zobaczyć inny wynik.'
+  ],
+  tip:'W środku funkcji dopisz `return "Cześć, " + imie + "!";`.',
+  start:'function powitanie(imie) {\n  // Zwróć powitanie.\n}\n\nconsole.log(powitanie("Ola"));',
+  answer:'function powitanie(imie) {\n  return "Cześć, " + imie + "!";\n}\n\nconsole.log(powitanie("Ola"));\nconsole.log(powitanie("Kuba"));',
+  checks:[
+    C.custom('Funkcja zwraca powitanie z imieniem dla różnych argumentów',d=>
+      d.functionResults?.length===2 && d.functionResults.every(({argument,value})=>value==='Cześć, '+argument+'!'))
+  ]
+});
+const firstFunctionLessonId=lessons.at(-1).id;
+lessons.at(-1).testFunction={name:'powitanie',args:['Iga','Antek']};
+
+const namedHandlerMarkup='<button id="pokaz" type="button">Pokaż</button>\n<p id="wynik" aria-live="polite"></p>';
+addJavaScriptLesson({
+  title:'Funkcja uruchamiana przez zdarzenie',
+  goal:'Przekaż funkcję `pokazKomunikat` do `addEventListener`, aby komunikat pojawił się dopiero po kliknięciu przycisku.',
+  what:'Przeglądarka zgłasza zdarzenie, gdy ktoś kliknie przycisk. Funkcja obsługi zdarzenia to kod, który przeglądarka uruchamia w odpowiedzi na nie.',
+  example:'const przycisk = document.getElementById("pokaz");\nconst wynik = document.getElementById("wynik");\n\nfunction pokazKomunikat(event) {\n  wynik.textContent = "Przycisk działa!";\n}\n\nprzycisk.addEventListener("click", pokazKomunikat);',
+  steps:[
+    '`addEventListener` przyjmuje nazwę zdarzenia i funkcję, którą ma później wywołać.',
+    'Zapis `pokazKomunikat` przekazuje funkcję. Dopisanie nawiasów, `pokazKomunikat()`, wywołałoby ją od razu.',
+    'Przeglądarka przekazuje do funkcji obiekt zdarzenia. Parametr `event` pozwala odczytać informacje o zdarzeniu. W kolejnym ćwiczeniu z formularzem użyjemy go do zatrzymania domyślnej akcji.'
+  ],
+  tip:'Użyj `przycisk.addEventListener("click", pokazKomunikat);`.',
+  markup:namedHandlerMarkup,
+  start:'const przycisk = document.getElementById("pokaz");\nconst wynik = document.getElementById("wynik");\n\nfunction pokazKomunikat(event) {\n  wynik.textContent = "Przycisk działa!";\n}\n\n// Połącz zdarzenie z funkcją.',
+  answer:'const przycisk = document.getElementById("pokaz");\nconst wynik = document.getElementById("wynik");\n\nfunction pokazKomunikat(event) {\n  wynik.textContent = "Przycisk działa!";\n}\n\nprzycisk.addEventListener("click", pokazKomunikat);',
+  samples:[''],
+  checks:[
+    C.custom('Przed kliknięciem komunikat jest pusty',d=>d.start.output===''),
+    C.custom('Kliknięcie wyświetla komunikat',d=>d.runs[0]?.output==='Przycisk działa!'),
+    C.custom('Przycisk otrzymuje nazwaną funkcję pokazKomunikat',d=>d.namedClickHandler)
+  ]
+});
+const eventFunctionLessonId=lessons.at(-1).id;
+
+addJavaScriptLesson({
+  title:'Zasięg zmiennych i czytelne nazwy',
+  goal:'W funkcji zadeklaruj lokalną zmienną `nazwaGrupy` z tekstem „Grupa A”. Pokaż ją dwa razy: wewnątrz bloku i zaraz po nim. Na końcu pokaż zewnętrzną nazwę „Klub”.',
+  what:'Zasięg mówi, w której części kodu można użyć zmiennej. Funkcja widzi zmienne z miejsca, w którym została zdefiniowana. Zmienne zadeklarowane w funkcji są dostępne wewnątrz niej. `let` i `const` zadeklarowane w bloku, czyli między klamrami, są dostępne tylko w tym bloku.',
+  example:'const nazwaKlubu = "Klub";\n\nfunction pokazGrupe() {\n  const nazwaGrupy = "Grupa A";\n  {\n    let opisSpotkania = nazwaGrupy;\n    console.log(opisSpotkania);\n  }\n  console.log(nazwaGrupy);\n}\n\npokazGrupe();\nconsole.log(nazwaKlubu);',
+  steps:[
+    'Instrukcje w bloku wewnątrz funkcji widzą `nazwaGrupy`. Po bloku funkcja nadal widzi tę zmienną, bo zadeklarowano ją przed blokiem.',
+    '`opisSpotkania` istnieje tylko wewnątrz bloku. Poza funkcją możesz użyć `nazwaKlubu`, a próba odczytania tam `nazwaGrupy` spowoduje błąd.',
+    'Nazwę wielowyrazową zwykle piszemy w `camelCase`: pierwsze słowo zaczyna się małą literą, a kolejne wielką. Przykład to `opisSpotkania`. Nazwa mówi, co przechowuje zmienna.'
+  ],
+  tip:'Przenieś deklarację `const nazwaGrupy` między linię `function pokazGrupe() {` a klamrę bloku.',
+  extra:'W starszym kodzie spotkasz var. Zadeklarowane w funkcji var ma zasięg funkcji, nawet jeśli zapisano je w bloku. Myślnik w JS oznacza odejmowanie, więc zapis nazwa-grupy nadaje się np. na klasę CSS.',
+  start:'const nazwaKlubu = "Klub";\n\nfunction pokazGrupe() {\n  {\n    const nazwaGrupy = "Grupa A";\n    let opisSpotkania = nazwaGrupy;\n    console.log(opisSpotkania);\n  }\n  console.log(nazwaGrupy);\n}\n\npokazGrupe();\nconsole.log(nazwaKlubu);',
+  answer:'const nazwaKlubu = "Klub";\n\nfunction pokazGrupe() {\n  const nazwaGrupy = "Grupa A";\n  {\n    let opisSpotkania = nazwaGrupy;\n    console.log(opisSpotkania);\n  }\n  console.log(nazwaGrupy);\n}\n\npokazGrupe();\nconsole.log(nazwaKlubu);',
+  checks:[
+    C.custom('W bloku i zaraz po nim pojawia się Grupa A, a poza funkcją Klub',d=>d.start.logs.join('|')==='Grupa A|Grupa A|Klub'),
+    C.custom('Zmienna lokalna ma nazwę nazwaGrupy zapisaną w camelCase',d=>d.localGroupName)
+  ]
+});
+const scopeLessonId=lessons.at(-1).id;
+
+const signupForm = `<form id="zapisy">
+  <label for="imie">Imię</label>
+  <input id="imie" name="imie" required>
+  <label for="aktywnosc">Aktywność</label>
+  <select id="aktywnosc" name="aktywnosc">
+    <option value="planszówki">Planszówki</option>
+    <option value="robotyka">Robotyka</option>
+  </select>
+  <button type="submit">Zapisz się</button>
+</form>
+<p id="wynik" aria-live="polite"></p>`;
+const signupScript = `const formularz = document.querySelector("#zapisy");
+const wynik = document.querySelector("#wynik");
+
+function obsluzFormularz(event) {
+  event.preventDefault();
+  const imie = formularz.elements.imie.value;
+  const aktywnosc = formularz.elements.aktywnosc.value;
+  wynik.textContent = imie + " — wybrana aktywność: " + aktywnosc + ".";
+}
+
+formularz.addEventListener("submit", obsluzFormularz);`;
+const signupStarter = `const formularz = document.querySelector("#zapisy");
+const wynik = document.querySelector("#wynik");
+
+function obsluzFormularz(event) {
+  // Zatrzymaj wysłanie, odczytaj oba pola i wstaw komunikat.
+}
+
+// Podłącz funkcję do zdarzenia submit na formularzu.`;
+const signupSamples=[
+  {fields:{imie:'Alicja',aktywnosc:'planszówki'}},
+  {fields:{imie:'Bartek',aktywnosc:'robotyka'}},
+  {fields:{imie:'Alicja',aktywnosc:'robotyka'}}
+];
+const signupChecks=[
+  C.custom('Komunikat pojawia się dopiero po wysłaniu formularza',d=>
+    d.start.output==='' && d.runs.length===3 && d.runs.every(run=>run.submitted && run.output)),
+  C.custom('Kod zatrzymuje domyślne wysłanie formularza',d=>d.runs.length===3 && d.runs.every(run=>run.prevented)),
+  C.custom('Komunikat na stronie zawiera właściwe imię i aktywność dla każdego zestawu danych',d=>{
+    const outputs=d.runs.map(run=>run.output.toLocaleLowerCase('pl'));
+    return new Set(outputs).size===3 && d.runs.every(({fields},index)=>
+      Object.values(fields).every(value=>outputs[index].includes(value.toLocaleLowerCase('pl'))));
+  })
+];
+addJavaScriptLesson({
+  title:'Formularz — odczytaj dane po wysłaniu',
+  goal:'Obsłuż wysłanie formularza i pokaż pod nim np. „Ola — wybrana aktywność: robotyka.”. Wstaw aktualne imię i wybraną aktywność.',
+  what:'Gdy użytkownik wyśle poprawnie wypełniony formularz, przeglądarka zgłasza zdarzenie `submit` na elemencie `<form>`. Może je wywołać przycisk `type="submit"` albo Enter w polu tekstowym.',
+  example:signupScript,
+  steps:[
+    '`document.querySelector("#zapisy")` szuka elementu pasującego do selektora CSS. Znak # oznacza identyfikator, więc szukamy formularza z `id="zapisy"`.',
+    'W `formularz.addEventListener("submit", obsluzFormularz)` przekazujemy funkcję do późniejszego wywołania. `event.preventDefault()` zatrzymuje domyślną akcję, która mogłaby przenieść na inną stronę.',
+    '`formularz.elements` daje dostęp do kontrolek. `formularz.elements.imie.value` odczytuje aktualną wartość pola z `name="imie"`. Tak samo odczytujemy wybraną opcję z listy `aktywnosc`.',
+    '`+` łączy kawałki tekstu. `wynik.textContent` wstawia gotowy tekst do akapitu pod formularzem.'
+  ],
+  tip:'Podepnij zdarzenie do formularza, a odczyt obu pól umieść w środku funkcji, aby pobrać dane w chwili wysłania.',
+  extra:'Atrybut required wymaga uzupełnienia imienia. Wypróbuj wysłanie pustego formularza, potem wpisz imię i naciśnij Enter.',
+  start:signupStarter,answer:signupScript,
+  markup:'<h1>Zapisy do klubu</h1>\n'+signupForm,samples:signupSamples,checks:signupChecks
+});
+const submitLessonId=lessons.at(-1).id;
+
+const projectHTML = `<header class="naglowek">
+  <h1>Zapisy do klubu</h1>
+  <nav>
+    <ul class="menu">
+      <li><a href="#zapisy">Zapisy</a></li>
+      <li><a href="#informacje">Informacje</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="uklad">
+  <section class="zapisy">
+    <h2>Formularz zgłoszeniowy</h2>
+${signupForm.split('\n').map(line=>'    '+line).join('\n')}
+  </section>
+  <aside class="informacje" id="informacje">
+    <h2>Informacje</h2>
+    <p>Spotykamy się w piątki.</p>
+  </aside>
+</main>
+<footer>Klub szkolny</footer>`;
+const projectCSS = `.uklad {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-areas: "zapisy informacje";
+  gap: 16px;
+}
+
+.zapisy {
+  grid-area: zapisy;
+  padding: 16px;
+  border: 2px solid #4149a4;
+}
+
+.informacje {
+  grid-area: informacje;
+}
+
+.menu {
+  display: flex;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.naglowek {
+  background-color: #e0e7ff;
+}
+
+@media (max-width: 600px) {
+  .uklad {
+    grid-template-columns: 1fr;
+    grid-template-areas: "zapisy" "informacje";
+  }
+}`;
+add(8,'Projekt — strona zapisów na zajęcia',
+  'W HTML popraw strukturę nagłówka, nawigacji, głównej treści i stopki. W CSS ułóż menu Flexboxem oraz obszary `zapisy` i `informacje` Gridem. Dodaj odstęp 16 px między obszarami, tło `#e0e7ff` w nagłówku i ramkę `2px solid #4149a4` oraz padding 16 px w sekcji zapisów. Przy 600 px i mniej ustaw jedną kolumnę z formularzem nad informacjami. W JS po wysłaniu pokaż np. „Ola — wybrana aktywność: robotyka.”.',
+  'Przejdź kolejno przez zakładki HTML, CSS i JavaScript. Uruchom kod, wypróbuj formularz, a potem uruchom automatyczne testy.',
+  projectHTML.replace('<header class="naglowek">','<div class="naglowek">').replace('</header>','</div>').replace('<main class="uklad">','<div class="uklad">').replace('</main>','</div>').replace('<footer>Klub szkolny</footer>','<div>Klub szkolny</div>'),
+  projectHTML,[
+    oneVisibleMain,mainAtPageLevel,headerNavigation,
+    C.text('header h1','Zapisy do klubu','Nagłówek zawiera tytuł strony'),
+    C.exists('main section form#zapisy','Formularz znajduje się w sekcji treści głównej'),
+    C.exists('#zapisy button[type="submit"], #zapisy button:not([type]), #zapisy input[type="submit"]','Formularz ma przycisk wysyłający'),
+    C.text('main aside h2','Informacje','Informacje są w elemencie aside'),
+    C.text('body > footer','Klub szkolny','Stopka jest na końcu strony'),
+    C.order('main','body > footer','Stopka jest po treści głównej'),
+    C.style('.uklad','display','grid','Główna treść używa Grid'),
+    C.custom('Nazwane obszary leżą obok siebie na komputerze i pod sobą na telefonie',(_d,views)=>
+      gridAreas(views[601],'.uklad',['zapisy informacje']) && gridTracks(views[601],'.uklad','Columns').length===2 &&
+      gridAreas(views[600],'.uklad',['zapisy','informacje']) && gridTracks(views[600],'.uklad','Columns').length===1 &&
+      gridItemNamed(views[601],'.zapisy','zapisy') && gridItemNamed(views[601],'.informacje','informacje') &&
+      views[600].querySelector('.zapisy').getBoundingClientRect().bottom <= views[600].querySelector('.informacje').getBoundingClientRect().top),
+    C.style('.uklad','gap','16px','Między obszarami jest 16 px odstępu'),
+    C.style('.menu','display','flex','Menu używa Flexboxa'),
+    C.custom('Linki menu leżą obok siebie',d=>inHorizontalOrder(d,'.menu li:first-child','.menu li:last-child')),
+    C.style('.naglowek','background-color','rgb(224, 231, 255)','Nagłówek ma wskazany kolor tła'),
+    C.style('.zapisy','padding','16px','Sekcja zapisów ma 16 px paddingu'),
+    C.style('.zapisy','border','2px solid rgb(65, 73, 164)','Sekcja zapisów ma wskazaną ramkę')
+  ],[
+    'Najpierw zastąp kontenery div znacznikami header, main i footer. Zachowaj klasy oraz formularz i jego pola.',
+    'Ustaw display: grid na .uklad i przypisz sekcje przez grid-area. W regule @media opisz każdy obszar w oddzielnym wierszu. Na .menu ustaw display: flex.',
+    'Użyj reguł .naglowek i .zapisy do dodania tła, ramki i odstępu wewnętrznego.',
+    'Na formularzu nasłuchuj submit. W funkcji wywołaj event.preventDefault(), odczytaj oba pola przez formularz.elements i ustaw wynik.textContent.'
+  ],{mode:'full',starterCSS:'/* Dodaj układ i style strony. */',answerCSS:projectCSS});
+const signupProject=lessons.at(-1);
+Object.assign(signupProject,{
+  starterJS:signupStarter,answerJS:signupScript,samples:signupSamples,
+  scriptChecks:signupChecks,checkWidths:[601,600],widePreview:true
+});
+THEORY.push({
+  what:'Połączysz wszystko w jednej stronie. HTML opisuje, gdzie jest nawigacja i jaka jest główna treść. CSS rysuje i styluje układ. JavaScript reaguje, gdy ktoś wysyła formularz.',
+  example:'',
+  steps:[
+    'Popraw znaczniki strony, zachowując klasy CSS oraz identyfikatory formularza i akapitu.',
+    'W szerokim układzie postaw formularz i informacje obok siebie. W wąskim układzie ustaw je jeden pod drugim. Menu w nagłówku ułóż Flexboxem.',
+    'Nadaj tło i obramowanie, potem podepnij obsługę wysłania formularza. Sprawdź dwa różne zgłoszenia i obejrzyj stronę w widoku telefonu.'
+  ],
+  tip:'Po każdym kroku użyj przycisku „Sprawdź odpowiedź”. Lista wyników pokaże, które warunki już spełniasz.',
+  extra:'Identyfikatory i nazwy pól łączą kod formularza z JavaScriptem. Klasy pomagają wskazać elementy, które chcesz ostylować.'
+});
+
 const courseOrder=lessons.map(task=>task.id).sort((a,b)=>lessons[a-1].chapter-lessons[b-1].chapter);
 const lessonPosition=id=>courseOrder.indexOf(id)+1;
 for(const id of [40,41])lessons[id-1].checkWidths=[700];
@@ -1125,6 +1572,107 @@ function emmetLesson(language){
 function renderTheoryVisual(task){
   const host=$('theory-visual');let html='',source='',initializer=null;
   switch(task.id){
+    case repairSemanticsId: {
+      html=makeLab('Te same elementy, inne zagnieżdżenie','Zobacz, co zmienia przeniesienie znaczników. Wcięcie odpowiada kolejnej warstwie drzewa.',
+        `<label class="lab-toggle"><input type="checkbox" id="semantic-repair"> Pokaż poprawioną strukturę</label>
+        <pre class="lab-code" id="semantic-tree" aria-live="polite"></pre>`);
+      initializer=()=>{
+        const toggle=$('semantic-repair');
+        const update=()=>{$('semantic-tree').textContent=toggle.checked?
+          'body\n├─ header\n│  ├─ h1\n│  └─ nav\n├─ main\n│  ├─ section → article\n│  └─ aside\n└─ footer':
+          'body\n├─ header → h1\n├─ nav\n│  └─ main  ← wewnątrz nawigacji\n│     ├─ section → article\n│     └─ aside\n└─ main  ← drugi widoczny main\n   └─ footer';};
+        toggle.addEventListener('change',update);
+        update();
+      };
+      break;
+    }
+    case cssResetLessonId: {
+      html=makeLab('Zobacz, co zmienia reset','Zwróć uwagę na odstęp przy krawędzi dokumentu, przerwę pod nagłówkiem i punktory listy.',
+        `<label class="lab-toggle"><input type="checkbox" id="reset-toggle"> Włącz reset</label>
+        <iframe class="media-frame" id="reset-demo" title="Wygląd nagłówka i listy z resetem i bez niego" sandbox=""></iframe>
+        <p><a href="https://meyerweb.com/eric/tools/css/reset/" target="_blank" rel="noopener">Źródło pełnego Meyer Reset (w nowej karcie)</a></p>
+        <pre class="lab-code" data-language="css">${escapeHTML(lessonResetCSS)}</pre>`);
+      initializer=()=>{
+        const toggle=$('reset-toggle');
+        const update=()=>{$('reset-demo').srcdoc='<!doctype html><html lang="pl"><meta charset="utf-8"><style>'+
+          (toggle.checked?lessonResetCSS:'')+'</style><body>'+resetBody+'</body></html>';};
+        toggle.addEventListener('change',update);
+        update();
+      };
+      break;
+    }
+    case namedGridLessonId: {
+      html=makeLab('Mapa komórek w dwóch układach','Kolorowe pola oznaczają obszary przypisane do elementów. Puste pole z kropką zajmuje wolną przestrzeń.',
+        `<label class="lab-toggle"><input type="checkbox" id="area-two-rows"> Przełącz na dwa wiersze</label>
+        <div class="area-demo" id="area-demo">
+          <div class="area-demo-title">tytul</div><div class="area-demo-empty" id="area-demo-empty">.</div><div class="area-demo-nav">menu</div>
+        </div>
+        <pre class="lab-code" id="area-demo-code" data-language="css" aria-live="polite"></pre>`);
+      initializer=()=>{
+        const toggle=$('area-two-rows');
+        const update=()=>{
+          const rows=toggle.checked?'"tytul tytul tytul" "menu menu menu"':'"tytul . menu"';
+          $('area-demo').style.gridTemplateAreas=rows;
+          $('area-demo-empty').hidden=toggle.checked;
+          setHighlightedExample($('area-demo-code'),'grid-template-areas: '+rows+';','css');
+        };
+        toggle.addEventListener('change',update);
+        update();
+      };
+      break;
+    }
+    case firstFunctionLessonId: {
+      html=makeLab('Od argumentu do wyniku','Zmień argument. W środku funkcji zmieni się wartość parametru, a return odda nowe powitanie.',
+        `<label class="lab-field">Argument
+          <select id="function-demo-name"><option>Ola</option><option>Kuba</option></select>
+        </label><pre class="lab-code" id="function-demo-code" data-language="javascript" aria-live="polite"></pre>`);
+      initializer=()=>{
+        const names=$('function-demo-name');
+        const update=()=>setHighlightedExample($('function-demo-code'),
+          'powitanie("'+names.value+'")\n// imie ma wartość "'+names.value+'"\n// wynik: "Cześć, '+names.value+'!"','javascript');
+        names.addEventListener('change',update);
+        update();
+      };
+      break;
+    }
+    case eventFunctionLessonId: {
+      html=makeLab('Prześledź obsługę kliknięcia','Naciśnij przycisk i zobacz, w jakiej kolejności wykonują się kroki.',
+        `<button type="button" class="btn" id="event-demo-button">Kliknij mnie</button>
+        <p class="lab-note" id="event-demo-result" aria-live="polite">Funkcja czeka na kliknięcie.</p>`);
+      initializer=()=>{$('event-demo-button').onclick=()=>{
+        $('event-demo-result').textContent='Kliknięcie → zdarzenie click → pokazKomunikat(event) → nowy tekst.';
+      };};
+      break;
+    }
+    case scopeLessonId: {
+      html=makeLab('Które nazwy są dostępne?','Wybierz miejsce wykonywania kodu i odczytaj nazwy widocznych tam zmiennych.',
+        `<label class="lab-field">Miejsce
+          <select id="scope-demo-position">
+            <option value="0">Poza funkcją</option>
+            <option value="1">W funkcji, po bloku</option>
+            <option value="2">Wewnątrz bloku</option>
+          </select>
+        </label><pre class="lab-code" id="scope-demo-code" data-language="javascript" aria-live="polite"></pre>`);
+      initializer=()=>{
+        const position=$('scope-demo-position');
+        const update=()=>setHighlightedExample($('scope-demo-code'),
+          ['nazwaKlubu','nazwaGrupy','opisSpotkania'].slice(0,Number(position.value)+1).join('\n'),'javascript');
+        position.addEventListener('change',update);
+        update();
+      };
+      break;
+    }
+    case submitLessonId: {
+      html=makeLab('Od wysłania do komunikatu','Przejdź po kolei przez instrukcje wewnątrz obsluzFormularz.',
+        `<ol class="submit-demo">
+          <li>Użytkownik klika „Zapisz się” albo naciska Enter.</li>
+          <li>Przeglądarka wywołuje funkcję i przekazuje <code>event</code>.</li>
+          <li><code>preventDefault()</code> zatrzymuje domyślne wysłanie.</li>
+          <li><code>.value</code> odczytuje wartość imienia i aktywności.</li>
+          <li><code>textContent</code> wyświetla gotowy komunikat.</li>
+        </ol>`);
+      break;
+    }
     case flashcardLessonId: {
       html=makeLab('Osobne pliki',
         'Przewidź, co się zmieni, gdy odłączysz CSS lub JavaScript. Sprawdź podgląd i zobacz, jak zmienia się kod <code>index.html</code>.',
@@ -1811,7 +2359,7 @@ function highlightInlineTheoryCode(){
 }
 
 function renderTheoryExample(task){
-  const language=task.mode==='both'?'html':task.mode;
+  const language=defaultTab(task);
   setHighlightedExample($('theory-code'),THEORY[task.id-1].example,language);
 }
 function renderExerciseHTML(task){
@@ -1857,7 +2405,8 @@ $('import-progress-file').addEventListener('change',async event=>{
 function draftKey(){return String(lessons[current].id);}
 function saveDraft(){state.drafts[draftKey()]={html:htmlCode,css:cssCode,javascript:jsCode};store();}
 function editorCode(tab){return {html:htmlCode,css:cssCode,javascript:jsCode}[tab];}
-function defaultTab(task){return task.mode==='both'?'html':task.mode;}
+function defaultTab(task){return ['both','full'].includes(task.mode)?'html':task.mode;}
+function usesJavaScript(task){return task.mode==='javascript'||task.mode==='full';}
 function inline(s){return escapeHTML(s).replace(/`([^`]+)`/g,(_m,t)=>'<code>'+t+'</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');}
 let lessonView='theory';
 function renderTheory(task){
@@ -1963,14 +2512,16 @@ function selectLesson(id){
   $('info-text').innerHTML=inline(task.info);
   $('tab-css').hidden=task.mode==='html'||javascript;
   $('tab-html').hidden=javascript;
-  $('tab-javascript').hidden=!javascript;
+  $('tab-javascript').hidden=!usesJavaScript(task);
   $('emmet-editor-shortcut').hidden=javascript;
   $('exercise-html-example').hidden=!javascript;
   $('exercise-html-example').open=false;
   if(javascript)renderExerciseHTML(task);
-  $('preview-btn').textContent=javascript?'▷ Uruchom kod':'▷ Tylko podgląd';
+  $('preview-btn').textContent=usesJavaScript(task)?'▷ Uruchom kod':'▷ Tylko podgląd';
   $('editor-context').innerHTML=task.mode==='html'?'W edytorze znajduje się <strong>cały dokument HTML</strong>: <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> i <code>&lt;body&gt;</code>. Tekst z <code>title</code> pojawia się na pasku „Tytuł karty” po odświeżeniu podglądu. Pod paskiem zobaczysz treść z <code>body</code>.':'Zakładka <strong>HTML</strong> zawiera cały dokument, a w zakładce <strong>CSS</strong> wpisujesz style. Aplikacja dodaje te style do <code>head</code> podczas podglądu.';
   if(javascript)$('editor-context').textContent='Edytujesz JavaScript. Kliknij „Uruchom kod”, aby zobaczyć efekt na stronie i wpisy w konsoli.';
+  if(task.mode==='full')$('editor-context').textContent='Edytujesz strukturę w HTML, wygląd w CSS i zachowanie formularza w JavaScript. Kliknij „Uruchom kod”, aby wypróbować wszystkie trzy części razem.';
+  if(task.id===cssResetLessonId)$('editor-context').textContent='Zakładka CSS to plik style.css. Gotowy plik reset.css oraz style.css podłączasz w nagłówku dokumentu HTML.';
   $('hint-btn').textContent='Podpowiedź'+(task.hints.length?' (1/'+task.hints.length+')':'');
   $('hint-btn').disabled=!task.hints.length;
   $('next-btn').disabled=lessonPosition(task.id)===lessons.length;
@@ -2033,16 +2584,34 @@ function flushEditor(value){
   if(!monacoEditor)paintCode();
   refreshSyntaxStatus();hideFeedback();
 }
-function docSource(){
+function docSource(task=lessons[current]){
   const h=htmlCode;
-  const escapedCSS=cssCode.replace(/<\/style/gi,'<\\/style');
-  const controlHead=`<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'"><style id="student-css">${escapedCSS}</style>`;
+  const meta=`<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'">`;
+  const studentSheet=`<style id="student-css">${escapeStyle(cssCode)}</style>`;
+  if(task.id===cssResetLessonId){
+    const doc=new DOMParser().parseFromString(h,'text/html');
+    for(const link of doc.head.querySelectorAll('link[rel~="stylesheet"][href]')){
+      const href=link.getAttribute('href');
+      if(href==='reset.css'||href==='style.css'){
+        if(link.hasAttribute('disabled'))continue;
+        link.setAttribute('disabled','');
+        const sheet=doc.createElement('style');
+        if(href==='style.css')sheet.id='student-css';
+        if(link.media)sheet.media=link.media;
+        sheet.textContent=href==='reset.css'?lessonResetCSS:escapeStyle(cssCode);
+        link.after(sheet);
+      }
+    }
+    return '<!doctype html>'+doc.documentElement.outerHTML.replace(/<head(?:\s[^>]*)?>/i,found=>found+meta);
+  }
+  const controlHead=meta+studentSheet;
   if(/<!doctype\s+html\b|<html(?:\s|>)/i.test(h)){
     if(/<head(?:\s[^>]*)?>/i.test(h))return h.replace(/<head(?:\s[^>]*)?>/i,found=>found+controlHead);
     return h.replace(/<html(?:\s[^>]*)?>/i,found=>found+'<head>'+controlHead+'</head>');
   }
   return '<!DOCTYPE html><html lang="pl"><head>'+controlHead+'</head><body>'+h+'</body></html>';
 }
+function escapeStyle(css){return css.replace(/<\/style/gi,'<\\/style');}
 function hydrateAssets(doc){
   // Jedyny przykładowy obraz do ćwiczeń jest zaszyty w pliku: bez połączenia z internetem.
   doc.querySelectorAll('img[src="krajobraz.svg"]').forEach(img=>{
@@ -2097,7 +2666,7 @@ function updatePreviewTitle(title){
 }
 
 // Ta funkcja działa wyłącznie w ramce z sandbox="allow-scripts".
-function startJavaScriptPreview(serial,code,samples){
+function startJavaScriptPreview(serial,code,options){
   const send=(type,data)=>parent.postMessage({course:'html-academy-js',serial,type,data},'*');
   const consoleLines=[];
   const logs=[];
@@ -2123,25 +2692,62 @@ function startJavaScriptPreview(serial,code,samples){
   };
   window.addEventListener('error',event=>reportError(event.message||'Nie udało się uruchomić kodu.'));
   window.addEventListener('unhandledrejection',event=>reportError(String(event.reason)));
-  document.addEventListener('submit',event=>event.preventDefault());
-
   const field=document.getElementById('imie');
   const button=document.getElementById('pokaz');
   const result=document.getElementById('wynik');
+  const form=document.getElementById('zapisy');
   const output=()=>result?.textContent.trim()||'';
+  let namedClickHandler=false;
+  if(options.checkNamedHandler&&button){
+    const addListener=button.addEventListener;
+    button.addEventListener=function(type,handler,...args){
+      if(type==='click'&&typeof handler==='function'&&handler.name==='pokazKomunikat')namedClickHandler=true;
+      return addListener.call(this,type,handler,...args);
+    };
+  }
   const script=document.createElement('script');
   script.nonce=document.currentScript.nonce;
   script.textContent=code;
   document.body.append(script);
 
+  let localGroupName=false;
+  if(options.checkScope){
+    const probe=document.createElement('script');
+    probe.nonce=script.nonce;
+    probe.textContent='document.currentScript.dataset.bindingType = typeof nazwaGrupy;';
+    document.body.append(probe);
+    localGroupName=probe.dataset.bindingType==='undefined' && /(?:^|\n)\s*(?:const|let)\s+nazwaGrupy\s*=/.test(code);
+    probe.remove();
+  }
   const start={output:output(),logs:logs.slice()};
-  const runs=samples.map(name=>{
+  const runs=options.samples.map(sample=>{
+    if(typeof sample==='object'){
+      const {fields}=sample;
+      if(!form)return {fields,submitted:false,prevented:false,output:output()};
+      for(const [name,value] of Object.entries(fields)){
+        const input=form.elements.namedItem(name);
+        if(input)input.value=value;
+      }
+      let submitEvent;
+      const recordSubmit=event=>{if(event.target===form)submitEvent=event;};
+      // Capture the event, then read its state after all student listeners have run.
+      window.addEventListener('submit',recordSubmit,true);
+      const submitter=form.querySelector('button[type="submit"], button:not([type]), input[type="submit"]');
+      HTMLFormElement.prototype.requestSubmit.call(form,submitter||undefined);
+      window.removeEventListener('submit',recordSubmit,true);
+      return {fields,submitted:!!submitEvent,prevented:!!submitEvent?.defaultPrevented,output:output()};
+    }
     const previousLogs=logs.length;
-    field.value=name;
-    button.click();
-    return {name,output:output(),logs:logs.slice(previousLogs)};
+    if(field)field.value=sample;
+    button?.click();
+    return {name:sample,output:output(),logs:logs.slice(previousLogs)};
   });
-  send('result',{start,runs,errors});
+  const functionResults=options.testFunction?.args.map(argument=>{
+    const fn=window[options.testFunction.name];
+    try{return {argument,value:typeof fn==='function'?fn(argument):null};}
+    catch(error){reportError(error.message);return {argument,value:null};}
+  });
+  send('result',{start,runs,errors,functionResults,namedClickHandler,localGroupName});
 }
 
 let jsPreviewRun;
@@ -2166,10 +2772,19 @@ function renderJavaScriptPreview(task,test){
   jsPreviewRun?.finish(null);
   const serial=++previewSerial;
   const iframe=$('javascript-preview-frame');
-  const nonce='academy'+serial;
-  const args=JSON.stringify([serial,jsCode,test?task.samples:[]]).replace(/</g,'\\u003c');
+  // The form lessons need native submit events. Their CSP still blocks the form action.
+  iframe.setAttribute('sandbox',task.id===submitLessonId||task.mode==='full'?'allow-scripts allow-forms':'allow-scripts');
+  const nonce=crypto.getRandomValues(new Uint32Array(4)).join('-');
+  const options={
+    samples:test?task.samples:[],
+    testFunction:test?task.testFunction:undefined,
+    checkNamedHandler:test&&task.id===eventFunctionLessonId,
+    checkScope:test&&task.id===scopeLessonId
+  };
+  const args=JSON.stringify([serial,jsCode,options]).replace(/</g,'\\u003c');
   const launch=`(${startJavaScriptPreview.toString()})(...${args});`;
-  updatePreviewTitle('Ćwiczenie JavaScript');
+  const project=task.mode==='full'?new DOMParser().parseFromString(htmlCode,'text/html'):null;
+  updatePreviewTitle(project?.title||'Ćwiczenie JavaScript');
   $('javascript-output').textContent='';
   return new Promise(resolve=>{
     const timeout=setTimeout(()=>{
@@ -2180,7 +2795,7 @@ function renderJavaScriptPreview(task,test){
     iframe.srcdoc=`<!doctype html><html lang="pl"><head><meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
-      <style>
+      <style>${project?escapeStyle(cssCode):`
         body {margin:0;padding:18px;color:#283950;background:#fff;font:15px/1.5 system-ui,sans-serif}
         h1 {margin:0 0 12px;font-size:23px}
         form {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -2188,13 +2803,13 @@ function renderJavaScriptPreview(task,test){
         input {width:160px}
         button {background:#4149a4;color:white;cursor:pointer}
         #wynik {font-weight:700}
-      </style></head><body>${task.jsMarkup}<script nonce="${nonce}">${launch}<\/script></body></html>`;
+      `}</style></head><body>${project?project.body.innerHTML:task.jsMarkup}<script nonce="${nonce}">${launch}<\/script></body></html>`;
   });
 }
 
 function renderPreview(test=false){
   const task=lessons[current];
-  const javascript=task.mode==='javascript';
+  const javascript=usesJavaScript(task);
   const jsFrame=$('javascript-preview-frame');
   $('preview-panel').classList.toggle('javascript-lesson',javascript);
   jsFrame.hidden=!javascript;
@@ -2515,28 +3130,39 @@ let running=false;
 async function verify(){
   if(running)return;
   running=true;$('check-btn').disabled=true;
-  const task=lessons[current],taskId=task.id;
-  const javascript=task.mode==='javascript';
+  const task=lessons[current];
+  const javascript=usesJavaScript(task);
   const checkedCode=jsCode,checkedHTML=htmlCode,checkedCSS=cssCode;
-  const syntaxProblems=checkAllSyntax();
-  if(syntaxProblems.length){showSyntaxErrors(syntaxProblems);running=false;$('check-btn').disabled=false;return;}
-  const doc=await renderPreview(javascript);
-  if(taskId!==lessons[current].id||(javascript&&checkedCode!==jsCode)){running=false;$('check-btn').disabled=false;return;}
-  if(!doc){setFeedback('failure','Nie udało się odczytać podglądu.',null,'Sprawdź, czy kod nie zawiera elementów powodujących nawigację poza ćwiczenie.');running=false;$('check-btn').disabled=false;return;}
-  if(javascript&&doc.errors.length){
-    setFeedback('failure','JavaScript zgłosił błąd.',null,doc.errors[0]);
-    running=false;$('check-btn').disabled=false;return;
-  }
   let results;
-  const layoutChecks=task.checkWidths?.length?loadLayoutChecks(docSource(),task.checkWidths):null;
+  let layoutChecks;
   try{
-    const views=layoutChecks?await layoutChecks.ready:{};
-    if(task!==lessons[current]||(!javascript&&(checkedHTML!==htmlCode||checkedCSS!==cssCode)))return;
+    const syntaxProblems=checkAllSyntax();
+    if(syntaxProblems.length){showSyntaxErrors(syntaxProblems);return;}
+    if(task.checkWidths?.length)layoutChecks=loadLayoutChecks(docSource(task),task.checkWidths);
+    const [preview,views]=await Promise.all([renderPreview(javascript),layoutChecks?.ready||{}]);
+    if(task!==lessons[current]||checkedCode!==jsCode||checkedHTML!==htmlCode||checkedCSS!==cssCode)return;
+    if(!preview){
+      setFeedback('failure','Nie udało się odczytać podglądu.',null,'Sprawdź, czy kod nie powoduje przejścia na inną stronę.');
+      return;
+    }
+    if(task.mode==='javascript'&&preview.errors.length){
+      setFeedback('failure','JavaScript zgłosił błąd.',null,preview.errors[0]);
+      return;
+    }
     if(Object.values(views).some(view=>!view)){
       setFeedback('failure','Nie udało się sprawdzić układu przy zadanej szerokości.',null,'Spróbuj ponownie.');
       return;
     }
-    results=task.checks.map(check=>{try{return {label:check.label,passed:!!check.run(doc,views)};}catch(err){return {label:check.label,passed:false};}});
+    const doc=task.mode==='full'?views[task.checkWidths[0]]:preview;
+    const evaluate=(check,input)=>{
+      try{return {label:check.label,passed:!!check.run(input,views)};}
+      catch{return {label:check.label,passed:false};}
+    };
+    results=task.checks.map(check=>evaluate(check,doc));
+    if(task.scriptChecks){
+      if(preview.errors.length)results.push({label:'JavaScript: '+preview.errors[0],passed:false});
+      results.push(...task.scriptChecks.map(check=>evaluate(check,preview)));
+    }
   }finally{
     layoutChecks?.remove();
     running=false;$('check-btn').disabled=false;
@@ -2545,7 +3171,8 @@ async function verify(){
   if(count===results.length){
     if(!state.completed.includes(task.id))state.completed.push(task.id);
     store();renderSidebar();
-    const note=task.mode==='both'?'Ukończono projekt HTML i CSS! Możesz wracać do dowolnego zadania i dalej eksperymentować.':
+    const note=task.mode==='full'?'Ukończono projekt HTML, CSS i JavaScript!':
+      task.mode==='both'&&task.id!==cssResetLessonId?'Ukończono projekt HTML i CSS! Możesz wracać do dowolnego zadania i dalej eksperymentować.':
       lessonPosition(task.id)===lessons.length?'Ukończono ostatnią lekcję! Możesz wracać do dowolnego zadania i dalej eksperymentować.':
         'Możesz przejść do kolejnego zadania albo zmodyfikować rozwiązanie.';
     setFeedback('success','Brawo! Wszystkie warunki spełnione ('+count+'/'+results.length+').',results,note);
@@ -2582,7 +3209,7 @@ $('preview-btn').addEventListener('click',async()=>{
   const result=await renderPreview();
   if(task!==lessons[current])return;
   if(!result)notify('Nie można załadować podglądu.');
-  else if(task.mode==='javascript')notify(result.errors.length?'Sprawdź błąd w konsoli.':'Kod uruchomiony. Możesz wypróbować podgląd.');
+  else if(usesJavaScript(task))notify(result.errors.length?'Sprawdź błąd w konsoli.':'Kod uruchomiony. Możesz wypróbować podgląd.');
   else notify(checkAllSyntax().length?'Podgląd odświeżony, ale kod ma błędy składni.':'Podgląd odświeżony. Teraz możesz sprawdzić odpowiedź.');
 });
 $('desktop-btn').addEventListener('click',()=>setViewport('desktop'));
