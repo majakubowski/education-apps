@@ -35,13 +35,13 @@ export function Exercise({lesson, store, progress}: {lesson: Lesson; store: Stor
         {task.stdin && <p>Dane wejściowe są podawane automatycznie podczas uruchomienia ćwiczenia.</p>}
         {task.files && <p>Pliki wejściowe czekają w edytorze.</p>}
         <details className="exercise-tip"><summary>Podpowiedź</summary><p>{task.hint}</p></details>
-        <details className="lesson-answer"><summary>Oczekiwany wynik</summary><pre className="task-io">{task.output}</pre></details>
+        <details className="lesson-answer"><summary>Oczekiwany wynik głównego zadania</summary><pre className="task-io">{task.output}</pre></details>
         <details className="example-solution"><summary>Przykładowe rozwiązanie</summary><pre className="python"><code>{task.solution}</code></pre></details>
         <Playground embedded code={initialCode} stdin={task.stdin} files={task.files}
           onDraft={code => store.saveDraft(id, code)} onResult={check} onRun={() => setVerdict('')} />
         <p role="status" data-testid="exercise-result">{verdict}</p>
       </div>
-      <details className="practice-scenario"><summary>Porównaj wynik przykładu z lekcji</summary><pre className="task-io">{lesson.output}</pre></details>
+      <details className="practice-scenario"><summary>Wynik przykładu z teorii</summary><pre className="task-io">{lesson.output}</pre></details>
       {task.challenge && <div className="practice-scenario">
         <h3>Trudniejszy wariant</h3><p>{task.challenge.instruction}</p><pre className="task-io">{task.challenge.input}</pre>
         <details className="lesson-answer"><summary>Porównaj wynik</summary><pre className="task-io">{task.challenge.output}</pre></details>

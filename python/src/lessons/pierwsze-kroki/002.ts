@@ -25,7 +25,7 @@ export default {
     "output": "7 * 6 = 42",
     "hint": "Użyj print(\"7 * 6 =\", 7 * 6).",
     "harder": "Wypisz sumę i różnicę dwóch wybranych liczb.",
-    "instruction": "Napisz program, który oblicza iloczyn liczb 7 i 6 i wyświetla go w formacie wskazanym poniżej. Nie wypisuj samego działania jako tekstu.",
+    "instruction": "Oblicz iloczyn liczb 7 i 6. W jednym wierszu wypisz napis „7 * 6 =”, a po nim wynik obliczenia. Użyj mnożenia w kodzie.",
     "challenge": {
       "instruction": "Dla liczb 7 i 6 wypisz w dwóch wierszach ich sumę i różnicę w podanym formacie.",
       "input": "a=7, b=6",
