@@ -1,0 +1,777 @@
+<meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><title>Python Playground — historia wykonania</title
+><style>
+  body {
+    margin: 0;
+    background: #110e19;
+    color: #f4edfa;
+    font: 15px system-ui;
+  }
+  header {
+    padding: 16px 22px;
+    border-bottom: 1px solid #42314f;
+  }
+  h1 {
+    margin: 0;
+    font-size: 21px;
+  }
+  small {
+    color: #c0b1cf;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+  .panel {
+    background: #1d1729;
+    border: 1px solid #42314f;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .heading {
+    padding: 12px 14px;
+    font-weight: 650;
+    border-bottom: 1px solid #42314f;
+  }
+  #editor {
+    height: 420px;
+  }
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    background: #15121e;
+    color: #f4edfa;
+    border: 1px solid #6c567a;
+    border-radius: 7px;
+    padding: 10px;
+    font: 13px monospace;
+  }
+  button,
+  select {
+    background: #684779;
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 12px;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  select {
+    background: #3b2c46;
+  }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+  .inner {
+    padding: 12px;
+  }
+  .variables {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .variables tr.changed {
+    background: rgba(35, 157, 108, 0.2);
+  }
+  .variables tr.changed td:first-child {
+    border-left: 3px solid #b999df;
+  }
+  .variables td,
+  .variables th {
+    padding: 7px;
+    border-bottom: 1px solid #42314f;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .value-cell {
+    font:
+      12px ui-monospace,
+      monospace;
+    white-space: pre-wrap;
+    max-width: 380px;
+  }
+  .value-cell details {
+    margin: 3px 0;
+  }
+  .value-cell summary {
+    cursor: pointer;
+  }
+  .scope-label {
+    color: #b999df;
+    font-size: 12px;
+    margin: 8px 0;
+  }
+  .muted {
+    color: #c0b1cf;
+  }
+  .console {
+    white-space: pre-wrap;
+    background: #110e19;
+    border-radius: 8px;
+    padding: 12px;
+    min-height: 55px;
+    font: 13px monospace;
+    overflow: auto;
+  }
+  .status {
+    padding: 0 12px 12px;
+    color: #c0b1cf;
+  }
+  .active-line {
+    background: rgba(74, 151, 247, 0.23);
+  }
+  .line-marker {
+    border-left: 4px solid #fbd18b;
+  }
+  .grid {
+    display: grid;
+    gap: 16px;
+  }
+  .filetabs {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 9px;
+  }
+  .filetabs button {
+    background: #3b2c46;
+  }
+  .filetabs button.selected {
+    background: #684779;
+  }
+  .filehint {
+    font-size: 12px;
+    color: #c0b1cf;
+    margin: 8px 0;
+  }
+  .resultfile {
+    border: 1px solid #6c567a;
+    padding: 10px;
+    border-radius: 7px;
+    white-space: pre-wrap;
+    font: 13px monospace;
+    min-height: 42px;
+    max-height: 180px;
+    overflow: auto;
+    background: #15121e;
+  }
+  @media (max-width: 850px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  [hidden] {
+    display: none !important;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    background: #110e19;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    background: #1d1729;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo {
+    background: #503458;
+    color: #fff;
+    font-weight: 800;
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .local {
+    font-size: 12px;
+    color: #b999df;
+  }
+  .workspace {
+    max-width: 1600px;
+    margin: auto;
+    padding: 16px 22px;
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+  #run {
+    background: #684779;
+  }
+  #stop {
+    background: #49303b;
+  }
+  .status {
+    padding: 10px 0;
+    font-size: 13px;
+  }
+  .workgrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .workgrid.hasdebug {
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  }
+  .mainpane {
+    min-width: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .panel {
+    background: #1d1729;
+    border-color: #42314f;
+    border-radius: 10px;
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #251d34;
+    font-size: 13px;
+  }
+  .heading small {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  #editor {
+    height: clamp(300px, 48vh, 600px);
+  }
+  .dockbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #42314f;
+    padding: 0 10px;
+  }
+  .dockbar button,
+  .mobiletabs button {
+    background: transparent;
+    color: #c0b1cf;
+    border-radius: 0;
+  }
+  .dockbar button[aria-selected='true'],
+  .mobiletabs button[aria-selected='true'] {
+    color: #fff;
+    border-bottom: 2px solid #b999df;
+  }
+  .console {
+    min-height: 72px;
+    max-height: 200px;
+  }
+  .debugtools {
+    padding: 12px;
+    border-bottom: 1px solid #42314f;
+  }
+  .stepcaption {
+    font-size: 13px;
+    color: #c0b1cf;
+  }
+  #timeline {
+    width: 100%;
+    accent-color: #b999df;
+  }
+  .debugtools .toolbar {
+    padding: 8px 0 0;
+  }
+  .debugtools button {
+    font-size: 12px;
+    background: #3b2c46;
+  }
+  .variablespane {
+    max-height: 55vh;
+    overflow: auto;
+  }
+  .variablespane h2 {
+    font-size: 14px;
+    margin: 0 0 8px;
+  }
+  .hint,
+  .help {
+    font-size: 12px;
+  }
+  .help {
+    margin-top: 14px;
+    color: #c0b1cf;
+  }
+  .help summary {
+    cursor: pointer;
+  }
+  .mobiletabs {
+    display: none;
+  }
+  #showdebug {
+    margin-top: 10px;
+  }
+  #inputarea details {
+    margin-top: 8px;
+  }
+  #inputarea p {
+    margin: 4px 0;
+  }
+  .resultfile {
+    max-height: 140px;
+  }
+  @media (max-width: 850px) {
+    .workspace {
+      padding: 12px;
+    }
+    .workgrid.hasdebug {
+      grid-template-columns: 1fr;
+    }
+    .mobiletabs {
+      display: flex;
+      margin-bottom: 10px;
+    }
+    .workgrid[data-view='debug'] #mainpane {
+      display: contents;
+    }
+    .workgrid[data-view='debug'] .editorpanel {
+      order: 0;
+    }
+    .workgrid[data-view='debug'] #debugpane {
+      order: 1;
+    }
+    .workgrid[data-view='debug'] .dock {
+      order: 2;
+    }
+    .workgrid[data-view='debug'] #editor {
+      height: 32vh;
+      min-height: 180px;
+    }
+    .workgrid[data-view='code'] #debugpane {
+      display: none;
+    }
+    .variablespane {
+      max-height: none;
+    }
+    header {
+      padding: 12px;
+    }
+    #editor {
+      height: 42vh;
+      min-height: 260px;
+    }
+  }
+  .terminal-console {
+    cursor: text;
+    min-height: 100px;
+    max-height: 260px;
+    overflow-wrap: anywhere;
+  }
+  .terminal-console #answer {
+    display: inline-block;
+    vertical-align: baseline;
+    width: 12ch;
+    min-width: 2ch;
+    max-width: 100%;
+    border: 0;
+    border-bottom: 1px solid #b999df;
+    border-radius: 0;
+    background: transparent;
+    color: #e8c6ff;
+    font: inherit;
+    padding: 0;
+    outline: none;
+    caret-color: #e8c6ff;
+  }
+  .terminal-console #answer:focus {
+    border-bottom-color: #e8c6ff;
+  }
+  #inputprompt {
+    margin-top: 6px;
+  }
+  /* Explicit workspace modes, independent of screen size. */
+  .workgrid[data-view='debug'] .dock {
+    display: none !important;
+  }
+  .workgrid[data-view='code'] #debugpane {
+    display: none !important;
+  }
+  .workgrid[data-view='code'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mobiletabs {
+    display: flex;
+    margin-bottom: 10px;
+  }
+  .workgrid[data-view='debug'] #editor {
+    height: clamp(300px, 65vh, 850px);
+  }
+  @media (max-width: 850px) {
+    .workgrid[data-view='debug'] #editor {
+      height: 32vh;
+      min-height: 180px;
+    }
+  }
+  .inline-scalar {
+    color: #a7e8b7 !important;
+    font-style: italic;
+    background: #233b32;
+    border-radius: 3px;
+  }
+  .fallback-history {
+    margin: 0;
+    padding: 12px;
+    overflow: auto;
+    height: 100%;
+    font: 14px/1.6 monospace;
+    white-space: pre-wrap;
+  }
+  .fallback-history .active-line {
+    display: block;
+  }
+  .fallback-history .inline-scalar {
+    white-space: pre-wrap;
+  }
+  .history-lock {
+    color: #c0b1cf !important;
+  }
+  .inline-before {
+    color: #a0a7b1 !important;
+    font-style: italic;
+  }
+  .inline-after {
+    color: #86efac !important;
+    font-weight: 600;
+  }
+  .history-console h2,
+  .history-variables summary {
+    font-size: 14px;
+    font-weight: 650;
+    margin: 0 0 8px;
+  }
+  .history-variables {
+    border-top: 1px solid #42314f;
+  }
+  .history-variables > summary {
+    padding: 12px;
+    cursor: pointer;
+    margin: 0;
+  }
+  .history-variables > .inner {
+    padding-top: 0;
+  }
+  .editor-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .workgrid[data-view='debug'] .editorpanel .actions {
+    display: none !important;
+  }
+  .status:empty {
+    display: none;
+  }
+  .history-navigation {
+    display: none;
+  }
+  .workgrid[data-view='debug'] .history-navigation {
+    display: block;
+    border-bottom: 1px solid #42314f;
+  }
+  .history-nav-title {
+    font-size: 13px;
+    font-weight: 650;
+    padding: 10px 14px 0;
+  }
+  .history-navigation .debugtools {
+    border-bottom: 0;
+    padding: 8px 14px 12px;
+  }
+  .history-navigation .toolbar {
+    padding-top: 6px;
+  }
+  .history-navigation #timeline {
+    display: block;
+    margin: 5px 0;
+  }
+  .history-navigation .stepcaption {
+    margin-bottom: 4px;
+  }
+  .history-navigation .toolbar button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .history-navigation .toolbar button svg {
+    flex-shrink: 0;
+  }
+  .editorpanel .status {
+    padding: 7px 12px;
+    border-top: 1px solid #42314f;
+    background: #263449;
+    font-size: 12px;
+    color: #b999df;
+  }
+  .editorpanel .status[data-kind='waiting'] {
+    color: #fbd18b;
+  }
+  .editorpanel .status[data-kind='error'] {
+    color: #fca5a5;
+  }
+  .workgrid[data-view='debug'] .editorpanel .status {
+    display: none;
+  }
+  .python-error-line {
+    background: rgba(239, 68, 68, 0.22) !important;
+  }
+  .python-error-gutter {
+    border-left: 3px solid #ef4444;
+  }
+  .fallback-error {
+    outline: 2px solid #ef4444;
+    outline-offset: -2px;
+  }
+  .editor-controls .actions button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  body.embedded > header {
+    display: none;
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<header>
+  <div class="brand">
+    <span class="logo">Py</span>
+    <div>
+      <h1>Python Playground</h1>
+      <small>Pracownia programowania · Python 3</small>
+    </div>
+  </div>
+  <span class="local">● Client-side</span>
+</header>
+<main class="workspace">
+  <nav class="mobiletabs" aria-label="Widok">
+    <button data-view="code" aria-selected="true">Kod</button
+    ><button data-view="debug" id="mobiledebug" hidden>
+      Historia wykonania
+    </button>
+  </nav>
+  <div class="workgrid" id="workgrid">
+    <div class="mainpane" id="mainpane">
+      <section class="panel editorpanel">
+        <div class="heading">
+          <span>program.py</span>
+          <div class="editor-controls">
+            <small id="editorMode">PYTHON</small>
+            <div class="actions">
+              <button
+                id="run"
+                type="button"
+                title="Uruchom"
+                aria-label="Uruchom"
+              >
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M7 4v16l13-8z" />
+                </svg>
+              </button>
+              <button
+                id="stop"
+                type="button"
+                title="Stop"
+                aria-label="Stop"
+                disabled
+              >
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <rect x="5" y="5" width="14" height="14" rx="2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="history-navigation">
+          <div class="history-nav-title">Historia wykonania</div>
+          <div class="debugtools">
+            <div class="stepcaption">Krok <strong id="counter">—</strong></div>
+            <input
+              id="timeline"
+              type="range"
+              min="0"
+              max="0"
+              value="0"
+              aria-label="Krok historii"
+            />
+            <div class="toolbar">
+              <button id="prev" disabled>
+                <svg
+                  aria-hidden="true"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m12 19-7-7 7-7" />
+                  <path d="M5 12h14" /></svg
+                ><span>Wstecz</span></button
+              ><button id="next" disabled>
+                <svg
+                  aria-hidden="true"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" /></svg
+                ><span>Dalej</span></button
+              ><button id="reset" disabled>
+                <svg
+                  aria-hidden="true"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 12a9 9 0 1 1 9 9" />
+                  <path d="M3 3v9h9" /></svg
+                ><span>Restart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="editor"></div>
+        <div id="status" class="status" role="status">Ładowanie edytora…</div>
+      </section>
+      <section class="panel dock">
+        <div class="dockbar">
+          <div role="tablist">
+            <button role="tab" data-tab="terminal" aria-selected="true">
+              Konsola</button
+            ><button role="tab" data-tab="files" aria-selected="false">
+              Pliki
+            </button>
+          </div>
+          <button id="collapse" aria-expanded="true" title="Zwiń panel">
+            −
+          </button>
+        </div>
+        <div id="dockbody">
+          <div id="terminal" role="tabpanel" class="inner">
+            <!-- Keep the terminal's inline elements adjacent so preserved whitespace comes from Python. -->
+            <!-- prettier-ignore -->
+            <div class="console terminal-console" id="terminalbox"><span id="console"></span><span id="inputarea" hidden><input
+              id="answer"
+              aria-label="Odpowiedź w konsoli"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="enter"
+              disabled
+            /></span></div>
+            <div id="inputprompt" class="muted hint" role="status"></div>
+          </div>
+          <div id="files" role="tabpanel" class="inner" hidden>
+            <div class="filetabs">
+              <button id="filetab" class="selected" hidden></button
+              ><button id="addfile">+ Dodaj plik</button
+              ><button id="removefile" hidden>Usuń wybrany</button>
+            </div>
+            <textarea
+              id="filecontent"
+              rows="7"
+              spellcheck="false"
+              hidden
+            ></textarea>
+            <div class="filehint">
+              Pliki wejściowe są tworzone od nowa przed każdym uruchomieniem.
+              Zmiany w edytorze plików są przechowywane w pamięci strony.
+            </div>
+            <strong>Pliki po wykonaniu</strong>
+            <div id="fileoutputs" class="filehint">
+              Uruchom program, aby zobaczyć pliki wynikowe.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <aside id="debugpane" class="panel" hidden>
+      <section class="inner history-console">
+        <h2>Konsola</h2>
+        <div class="console" id="stepconsole"></div>
+      </section>
+      <details class="history-variables">
+        <summary>Zmienne</summary>
+        <div class="inner variablespane">
+          <div id="event" class="muted">Uruchom kod, aby zebrać historię.</div>
+          <table class="variables">
+            <thead>
+              <tr>
+                <th>Zmienna</th>
+                <th>Typ</th>
+                <th>Wartość</th>
+              </tr>
+            </thead>
+            <tbody id="vars"></tbody>
+          </table>
+          <p class="muted hint">
+            Zielony kolor: nowa lub zmieniona wartość. Stan przed wykonaniem
+            linii. Adnotacje: szary — odczytywane zmienne przed instrukcją;
+            zielony — zmienione wartości po instrukcji. Panel pokazuje stan
+            przed instrukcją. Adnotacje pozostają przy odwiedzonych liniach; w
+            pętli pokazują ostatnie wykonanie danej linii do wybranego kroku.
+          </p>
+        </div>
+      </details>
+    </aside>
+  </div>
+  <button id="showdebug" hidden>Otwórz historię wykonania</button>
+  <details class="help">
+    <summary>Jak działa aplikacja?</summary>
+    <div class="inner muted">
+      Zielone wyróżnienie oznacza zmienną nową lub zmienioną od poprzedniego
+      kroku. Rozwijaj listy i słowniki, aby zobaczyć elementy. Historia pokazuje
+      stan zmiennych <b>przed</b> wykonaniem podświetlonej linii. Wynik w
+      konsoli pojawia się w kroku, w którym został wypisany. Limit: 3000 zdarzeń
+      i 30 sekund (łącznie z pobieraniem interpretera). Cofanie przegląda
+      zapisane stany, nie cofa rzeczywistego procesu. Kod działa w izolowanym
+      Workerze, ale nie należy traktować tego jako bezpiecznego sandboxa dla
+      niezaufanego kodu.
+    </div>
+  </details>
+</main>
