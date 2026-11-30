@@ -247,7 +247,8 @@
     @media(max-width:520px){.hero-body{width:100%;padding:16px 18px 18px;} .hero{min-height:258px;} .mascot-bubble{position:relative;right:auto;top:auto;margin:4px 15px 17px;max-width:none;padding:9px 12px;} .mascot-bubble p{font-size:11px;} .hero-vignette{background:linear-gradient(90deg,#22182fec 0%,#22182fd0 80%);} .hero h2{font-size:25px;} .hero p{margin-bottom:9px;} .content-card,.task-card{padding:18px;} .tabs .tab{font-size:12px;padding:12px 10px;gap:5px;} .array-cell{width:35px;height:37px;font-size:12px;} .sort-bars{height:80px;gap:6px;} .section-toc{padding:10px 12px;} .plan-grid{grid-template-columns:1fr;} }
 
 
-    .mascot-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+    .mascot-row{display:flex;align-items:center;gap:8px;}
+    .hero .mascot-bubble p{margin:0;padding:0;}
     .mascot-row .coach-avatar{height:46px;width:46px;min-width:46px;filter:drop-shadow(0 0 7px #f3d5a566);}
     .mascot-row .speaker{font-size:12px;color:#f6d6a9;font-weight:700;}
     .coach-note .coach-avatar{width:52px;height:52px;min-width:52px;align-self:center;}

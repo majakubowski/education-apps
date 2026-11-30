@@ -154,7 +154,7 @@ export function Course() {
             <div className="hero-bg" style={{backgroundImage: `url("${scenePlaceholder}")`}} /><div className="hero-vignette" />
             <div className="hero-body">
               <div className="breadcrumbs">{GROUPS[lesson.cat][0]} › <strong>Lekcja {lesson.id}</strong></div>
-              <h2>{lesson.title}</h2><p>{lesson.goal}</p>
+              <h2>{lesson.title}</h2>
             </div>
             <div className="mascot-bubble">
               <div className="mascot-row">
@@ -172,7 +172,10 @@ export function Course() {
                   <rect x="30" y="24" width="4" height="13" rx="2" fill="#ffd28b" />
                   <rect x="40" y="24" width="4" height="13" rx="2" fill="#ffd28b" />
                 </svg>
-                <span className="speaker">Kwarc · przewodnik</span>
+                <div>
+                  <span className="speaker">Kwarc · przewodnik</span>
+                  <p>{lesson.goal}</p>
+                </div>
               </div>
             </div>
           </section>
