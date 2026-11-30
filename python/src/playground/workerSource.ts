@@ -13,10 +13,12 @@ self.onmessage = async ({data}) => {
     runtime.globals.set('__user_code', data.code);
     runtime.globals.set('__user_input', data.input);
     runtime.globals.set('__input_files_json', JSON.stringify(data.files));
+    const startedAt = performance.now();
     await runtime.runPythonAsync(${JSON.stringify(trace)});
+    const elapsedMs = performance.now() - startedAt;
     const proxy = runtime.globals.get('_result');
     try {
-      self.postMessage({ok: true, result: proxy.toJs({dict_converter: Object.fromEntries})});
+      self.postMessage({ok: true, elapsedMs, result: proxy.toJs({dict_converter: Object.fromEntries})});
     } finally {
       proxy.destroy();
     }

@@ -398,11 +398,9 @@ function execute() {
   buttons();
   state('Ładowanie silnika Pyodide…');
   worker = makeWorker();
-  let startedAt = performance.now();
   worker.onmessage = (ev) => {
     const d = ev.data;
     if (d.kind === 'ready') {
-      startedAt = performance.now();
       clearTimeout(timer);
       state('Wykonywanie kodu w Pyodide…');
       timer = setTimeout(
@@ -411,7 +409,6 @@ function execute() {
       );
       return;
     }
-    const seconds = ((performance.now() - startedAt) / 1000).toFixed(1);
     stop();
     if (!d.ok) {
       notify('python-result', { result: { error: d.error } });
@@ -448,6 +445,7 @@ function execute() {
         paintError();
       }
       if (!d.result.error) {
+        const seconds = (d.elapsedMs / 1000).toFixed(1);
         const steps = events.length;
         const forms = { one: 'krok', few: 'kroki', many: 'kroków', other: 'kroku' };
         const unit = forms[new Intl.PluralRules('pl').select(steps)];
