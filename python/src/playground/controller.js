@@ -208,14 +208,14 @@ function codeChanged() {
   )
     clearError();
 }
-function state(t) {
+function state(t, kind) {
   const el = $('status');
   el.textContent = t;
-  el.dataset.kind = /błąd|przekrocz|error/i.test(t)
+  el.dataset.kind = kind ?? (/błąd|przekrocz|error/i.test(t)
     ? 'error'
     : /oczekuje|niedostępne/i.test(t)
       ? 'waiting'
-      : 'running';
+      : 'running');
 }
 function buttons() {
   $('answer').disabled = !waiting || working;
@@ -442,9 +442,17 @@ function execute() {
       if (editor.getValue() === activeCode) {
         errorLine = d.result.error_line || null;
         errorCode = activeCode;
-        state(d.result.error ? 'Błąd: ' + d.result.error : '');
         paintError();
-      } else state('');
+      }
+      if (!d.result.error) {
+        const seconds = (d.elapsedMs / 1000).toFixed(1);
+        const steps = events.length;
+        const forms = { one: 'krok', few: 'kroki', many: 'kroków', other: 'kroku' };
+        const unit = forms[new Intl.PluralRules('pl').select(steps)];
+        state(`Zakończono działanie, ${steps} ${unit}, ${seconds} s`, 'success');
+      } else {
+        state(editor.getValue() === activeCode ? 'Błąd: ' + d.result.error : '');
+      }
       notify('python-result', { result: d.result });
       buttons();
     }

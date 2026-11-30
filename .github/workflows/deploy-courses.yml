@@ -2,7 +2,7 @@ name: Verify and deploy courses
 
 on:
   push:
-    branches: [main, refaktor]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') && 'refactor' || github.sha }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.sha }}
       - uses: actions/setup-node@v6
         with:
           node-version: '24'

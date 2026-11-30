@@ -38,4 +38,4 @@ before rebuilding.
 
 `npm run build` emits a single `dist/index.html` containing the course, styles, and worker source. React, React DOM, Monaco, Pyodide, Prism, and Firebase use versioned CDN URLs. Preview the result with `npm run preview`. Add `?editor=1` for the standalone playground.
 
-The **Verify and deploy courses** workflow publishes the repository home page, HTML Academy, and Python Playground together. The repository's GitHub Pages source must be GitHub Actions. Pushes to `refaktor` build that revision. Pushes to `main` and manual dispatch deploy the courses from `refactor`.
+The **Verify and deploy courses** workflow publishes the repository home page, HTML Academy, and Python Playground together. The repository's GitHub Pages source must be GitHub Actions. Pushes to `main` build and deploy that revision. Manual dispatch builds and deploys the current `main`.
