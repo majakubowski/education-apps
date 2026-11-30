@@ -156,6 +156,25 @@ export function Course() {
               <div className="breadcrumbs">{GROUPS[lesson.cat][0]} › <strong>Lekcja {lesson.id}</strong></div>
               <h2>{lesson.title}</h2><p>{lesson.goal}</p>
             </div>
+            <div className="mascot-bubble">
+              <div className="mascot-row">
+                <svg className="coach-avatar" viewBox="0 0 64 64" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="kwarc-face" x1="0" y1="0" x2="1" y2="1">
+                      <stop stopColor="#d7bbdd" />
+                      <stop offset="1" stopColor="#88678b" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M21 12 Q16 3 9 6 M43 12 Q48 3 55 6" stroke="#ad8cbd" strokeWidth="3" strokeLinecap="round" fill="none" />
+                  <path d="M15 26Q8 41 10 58H54Q58 43 48 25Z" fill="#48374f" stroke="#99779c" strokeWidth="2" />
+                  <path d="M11 22Q13 10 32 10Q51 10 53 26Q52 45 33 47Q14 44 11 22Z" fill="url(#kwarc-face)" stroke="#e0bee1" strokeWidth="1.5" />
+                  <rect x="20" y="24" width="4" height="13" rx="2" fill="#ffd28b" />
+                  <rect x="30" y="24" width="4" height="13" rx="2" fill="#ffd28b" />
+                  <rect x="40" y="24" width="4" height="13" rx="2" fill="#ffd28b" />
+                </svg>
+                <span className="speaker">Kwarc · przewodnik</span>
+              </div>
+            </div>
           </section>
           <nav className="tabs" aria-label="Zakładki lekcji">
             <button className={`tab ${!exercise ? 'active' : ''}`} aria-pressed={!exercise} onClick={() => setExercise(false)}>Lekcja i przykład</button>

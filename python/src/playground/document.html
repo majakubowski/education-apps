@@ -693,19 +693,17 @@
         </div>
         <div id="dockbody">
           <div id="terminal" role="tabpanel" class="inner">
-            <div class="console terminal-console" id="terminalbox">
-              <span id="console"></span
-              ><span id="inputarea" hidden
-                ><input
-                  id="answer"
-                  aria-label="Odpowiedź w konsoli"
-                  autocomplete="off"
-                  autocapitalize="off"
-                  spellcheck="false"
-                  enterkeyhint="enter"
-                  disabled
-              /></span>
-            </div>
+            <!-- Keep the terminal's inline elements adjacent so preserved whitespace comes from Python. -->
+            <!-- prettier-ignore -->
+            <div class="console terminal-console" id="terminalbox"><span id="console"></span><span id="inputarea" hidden><input
+              id="answer"
+              aria-label="Odpowiedź w konsoli"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="enter"
+              disabled
+            /></span></div>
             <div id="inputprompt" class="muted hint" role="status"></div>
           </div>
           <div id="files" role="tabpanel" class="inner" hidden>
