@@ -4,7 +4,10 @@ import controller from '../src/playground/controller.js?raw';
 import documentHtml from '../src/playground/document.html?raw';
 import { workerSource } from '../src/playground/workerSource';
 
-test('the green completion status uses the step count and duration of the final run after input', async () => {
+test.each([
+  {elapsedMs: 24, expectedTime: '< 0.1 s'},
+  {elapsedMs: 1234, expectedTime: '1.2 s'},
+])('the green completion status shows $expectedTime for the final run after input', async ({elapsedMs, expectedTime}) => {
   vi.useFakeTimers();
   try {
     document.body.innerHTML = documentHtml;
@@ -17,7 +20,7 @@ test('the green completion status uses the step count and duration of the final 
     const attempts = [
       {elapsedMs: 200, result: {events: [{line: 1}], pending_prompt: 'Pierwsza odpowiedź'}},
       {elapsedMs: 400, result: {events: [{line: 1}, {line: 2}], pending_prompt: 'Druga odpowiedź'}},
-      {elapsedMs: 1234, result: {events: [{line: 1}, {line: 2}, {line: 3}], output: 'OK\n'}},
+      {elapsedMs, result: {events: [{line: 1}, {line: 2}, {line: 3}], output: 'OK\n'}},
     ];
     let now = 0;
     const receivedAnswers: string[][] = [];
@@ -76,7 +79,7 @@ test('the green completion status uses the step count and duration of the final 
     }
 
     expect(receivedAnswers).toEqual([[], ['A'], ['A', 'B']]);
-    expect(status.textContent).toBe('Zakończono działanie, 3 kroki, 1.2 s');
+    expect(status.textContent).toBe(`Zakończono działanie, 3 kroki, ${expectedTime}`);
     expect(getComputedStyle(status).color).toBe('rgb(134, 239, 172)');
   } finally {
     vi.useRealTimers();

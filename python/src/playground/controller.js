@@ -445,7 +445,7 @@ function execute() {
         paintError();
       }
       if (!d.result.error) {
-        const seconds = (d.elapsedMs / 1000).toFixed(1);
+        const seconds = d.elapsedMs < 100 ? '< 0.1' : (d.elapsedMs / 1000).toFixed(1);
         const steps = events.length;
         const forms = { one: 'krok', few: 'kroki', many: 'kroków', other: 'kroku' };
         const unit = forms[new Intl.PluralRules('pl').select(steps)];
