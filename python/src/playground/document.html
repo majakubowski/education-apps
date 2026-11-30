@@ -527,7 +527,10 @@
   .editorpanel .status[data-kind='error'] {
     color: #fca5a5;
   }
-  .workgrid[data-view='debug'] .editorpanel .status {
+  .editorpanel .status[data-kind='success'] {
+    color: #86efac;
+  }
+  .workgrid[data-view='debug'] .editorpanel .status:not([data-kind='success']) {
     display: none;
   }
   .python-error-line {

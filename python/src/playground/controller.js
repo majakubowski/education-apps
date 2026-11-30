@@ -208,14 +208,14 @@ function codeChanged() {
   )
     clearError();
 }
-function state(t) {
+function state(t, kind) {
   const el = $('status');
   el.textContent = t;
-  el.dataset.kind = /błąd|przekrocz|error/i.test(t)
+  el.dataset.kind = kind ?? (/błąd|przekrocz|error/i.test(t)
     ? 'error'
     : /oczekuje|niedostępne/i.test(t)
       ? 'waiting'
-      : 'running';
+      : 'running');
 }
 function buttons() {
   $('answer').disabled = !waiting || working;
@@ -398,9 +398,11 @@ function execute() {
   buttons();
   state('Ładowanie silnika Pyodide…');
   worker = makeWorker();
+  let startedAt = performance.now();
   worker.onmessage = (ev) => {
     const d = ev.data;
     if (d.kind === 'ready') {
+      startedAt = performance.now();
       clearTimeout(timer);
       state('Wykonywanie kodu w Pyodide…');
       timer = setTimeout(
@@ -409,6 +411,7 @@ function execute() {
       );
       return;
     }
+    const seconds = ((performance.now() - startedAt) / 1000).toFixed(1);
     stop();
     if (!d.ok) {
       notify('python-result', { result: { error: d.error } });
@@ -442,9 +445,16 @@ function execute() {
       if (editor.getValue() === activeCode) {
         errorLine = d.result.error_line || null;
         errorCode = activeCode;
-        state(d.result.error ? 'Błąd: ' + d.result.error : '');
         paintError();
-      } else state('');
+      }
+      if (!d.result.error) {
+        const steps = events.length;
+        const forms = { one: 'krok', few: 'kroki', many: 'kroków', other: 'kroku' };
+        const unit = forms[new Intl.PluralRules('pl').select(steps)];
+        state(`Zakończono działanie, ${steps} ${unit}, ${seconds} s`, 'success');
+      } else {
+        state(editor.getValue() === activeCode ? 'Błąd: ' + d.result.error : '');
+      }
       notify('python-result', { result: d.result });
       buttons();
     }
