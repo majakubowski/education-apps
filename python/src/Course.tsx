@@ -17,7 +17,7 @@ function AccountPanel({progress}: {progress: Progress}) {
   const name = account?.displayName?.trim() || account?.email || 'Konto Google';
 
   return <section className="progress-account" aria-label="Konto i synchronizacja postępu">
-    <div ref={progress.googleButton} hidden={Boolean(account) || !progress.googleReady} inert={busy} />
+    <div className="google-sign-in" ref={progress.googleButton} hidden={Boolean(account) || !progress.googleReady} inert={busy} />
     {!account && <button disabled={!progress.canSignIn || busy} type="button" onClick={progress.signIn}>
       {progress.googleReady ? 'Zaloguj w osobnym oknie' : 'Zaloguj przez Google'}
     </button>}
