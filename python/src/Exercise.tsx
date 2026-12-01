@@ -1,17 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { passes, type Lesson, type RunResult } from './lesson';
 import { Playground } from './playground/Playground';
 import { keys, markCompleted, type progressStore } from './progress';
 import type { Progress } from './useProgress';
 
 type Store = ReturnType<typeof progressStore>;
+declare global {
+  interface Window { Prism?: {highlightElement(element: Element): void} }
+}
 
 export function Exercise({lesson, store, progress}: {lesson: Lesson; store: Store; progress: Progress}) {
+  const solution = useRef<HTMLElement>(null);
   const {task, id} = lesson;
   const [initialCode] = useState(() => store.get<Record<string, string>>(keys.drafts, {})[id] ?? task.starter);
-  const [notes, setNotes] = useState(() => store.get<Record<string, string>>(keys.notes, {})[id] ?? '');
   const [verdict, setVerdict] = useState('');
   const done = progress.completed.includes(id);
+
+  useEffect(() => {
+    const code = solution.current;
+    if (code) window.Prism?.highlightElement(code);
+  }, [lesson]);
 
   async function check(result: RunResult) {
     if (!passes(task.check, result)) {
@@ -36,7 +44,7 @@ export function Exercise({lesson, store, progress}: {lesson: Lesson; store: Stor
         {task.files && <p>Pliki wejściowe czekają w edytorze.</p>}
         <details className="exercise-tip"><summary>Podpowiedź</summary><p>{task.hint}</p></details>
         <details className="lesson-answer"><summary>Oczekiwany wynik głównego zadania</summary><pre className="task-io">{task.output}</pre></details>
-        <details className="example-solution"><summary>Przykładowe rozwiązanie</summary><pre className="python"><code>{task.solution}</code></pre></details>
+        <details className="example-solution"><summary>Przykładowe rozwiązanie</summary><pre className="python language-python"><code ref={solution} className="language-python">{task.solution}</code></pre></details>
         <Playground embedded code={initialCode} stdin={task.stdin} files={task.files}
           onDraft={code => store.saveDraft(id, code)} onResult={check} onRun={() => setVerdict('')} />
         <p role="status" data-testid="exercise-result">{verdict}</p>
@@ -47,19 +55,11 @@ export function Exercise({lesson, store, progress}: {lesson: Lesson; store: Stor
         <details className="lesson-answer"><summary>Porównaj wynik</summary><pre className="task-io">{task.challenge.output}</pre></details>
       </div>}
     </article>
-    <section className="task-card lesson-notes" aria-label="Moje notatki i postęp">
-      <h3>Twoja praca</h3>
+    <section className="task-card solution-status" aria-labelledby="solution-status-heading">
+      <h3 id="solution-status-heading">Status rozwiązania</h3>
       <p data-testid="lesson-progress">{done ? '✓ Ukończono' : 'Lekcja w toku'}</p>
       {done && <button className="done-btn done" type="button" disabled={progress.locked}
         onClick={() => void progress.change(ids => ids.filter(item => item !== id))}>Cofnij zaliczenie</button>}
-      <div className="notes-wrap">
-        <label htmlFor="notesArea">Moje notatki</label>
-        <textarea className="notes-area" id="notesArea" value={notes} onChange={event => {
-          const value = event.target.value;
-          setNotes(value);
-          store.set(keys.notes, {...store.get<Record<string, string>>(keys.notes, {}), [id]: value});
-        }} />
-      </div>
     </section>
   </div>;
 }
