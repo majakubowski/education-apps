@@ -51,7 +51,7 @@ const lesson: Lesson = {
     C.text('main section h2', 'Nasze zajęcia', 'Sekcja zachowuje swój nagłówek'),
     C.text('main section article h3', 'Klub gier planszowych', 'Artykuł zachowuje swój nagłówek'),
     C.text('main article p', 'Spotykamy się w piątki.', 'Artykuł zachowuje opis spotkań'),
-    C.text('main aside', 'Przynieś swoją ulubioną grę.', 'Treść poboczna pozostaje w aside'),
+    C.text('main aside, body > aside', 'Przynieś swoją ulubioną grę.', 'Treść poboczna pozostaje w aside'),
     C.text('body > footer', 'Kontakt z klubem', 'Stopka strony zachowuje dane kontaktowe'),
     C.order('header', 'main', 'Nagłówek jest przed treścią główną'),
     C.order('main', 'body > footer', 'Stopka jest po treści głównej'),
