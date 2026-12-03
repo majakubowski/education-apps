@@ -3,8 +3,6 @@
     html { scroll-behavior:smooth; }
     body { margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif; color:var(--text); background: radial-gradient(circle at 85% -15%, #56396455 0,transparent 34%),radial-gradient(circle at 5% 95%, #321e4560 0,transparent 32%),var(--bg); }
     button { font:inherit; cursor:pointer; }
-    /* A light color scheme lets the Google iframe keep its transparent background. */
-    .google-sign-in, .google-sign-in iframe { color-scheme:light; }
     button:focus-visible,a:focus-visible { outline:3px solid var(--gold);outline-offset:3px; }
     a { color:var(--gold);text-decoration:none; }
     a:hover { text-decoration:underline; }
@@ -214,12 +212,14 @@
     .source-list li{margin-bottom:4px;}
     .hero .hero-body{padding-right:8px;}
     .topbar .brand small{display:block;}
-    .progress-account {display:grid;gap:8px;margin:14px 3px 0;}
+    .progress-account {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0 0;}
     .progress-account [hidden] {display:none;}
     .progress-account button {border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:8px 10px;text-align:left;font-size:12px;}
     .progress-account button:hover:not(:disabled) {border-color:var(--violet);}
     .progress-account button:disabled,.done-btn:disabled {opacity:.55;cursor:wait;}
-    .account-profile {min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel2);}
+    .account-profile,.google-sign-in {min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel2);}
+    .google-sign-in {display:flex;justify-content:center;color-scheme:light;}
+    .google-sign-in iframe {color-scheme:light;}
     .account-profile summary {display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;list-style:none;border-radius:12px;}
     .account-profile summary::-webkit-details-marker {display:none;}
     .account-profile summary:hover {background:var(--panel3);}

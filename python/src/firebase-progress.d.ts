@@ -11,7 +11,7 @@ export function connectFirebase(): Promise<{
   logOut(): Promise<unknown>;
   signInWithGoogleToken(token: string): Promise<unknown>;
   cancelOneTap(): void;
-  setupGoogleSignIn(container: HTMLElement, onCredential: (token: string) => void, shouldPrompt: () => boolean): Promise<boolean>;
+  setupGoogleSignIn(container: HTMLElement, onCredential: (token: string) => void, shouldPrompt: () => boolean, signal: AbortSignal): Promise<boolean>;
   readProgress(uid: string): Promise<unknown>;
   updateProgress(uid: string, change: (current: unknown) => string[]): Promise<string[]>;
 }>;

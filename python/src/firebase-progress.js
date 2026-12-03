@@ -101,20 +101,34 @@ function loadOneTap(onCredential) {
   return oneTapClient;
 }
 
-async function setupGoogleSignIn(container, onCredential, shouldPrompt) {
+async function setupGoogleSignIn(container, onCredential, shouldPrompt, signal) {
   if (location.origin !== import.meta.env.VITE_GOOGLE_SIGN_IN_ORIGIN) return false;
   let client;
-  try {
-    client = await loadOneTap(onCredential);
+  let renderedWidth;
+  function renderButton(availableWidth) {
+    const width = Math.min(400, Math.floor(availableWidth));
+    if (width <= 0 || width === renderedWidth) return;
+    container.replaceChildren();
     client.renderButton(container, {
       type: 'standard',
       theme: 'filled_black',
       size: 'large',
-      shape: 'pill',
+      shape: 'rectangular',
       text: 'signin_with',
-      width: 200,
+      width,
       locale: 'pl',
     });
+    renderedWidth = width;
+  }
+
+  try {
+    client = await loadOneTap(onCredential);
+    if (signal.aborted) return false;
+    // The slot is hidden until setup completes. Use the panel width for the first render.
+    renderButton(container.parentElement.clientWidth - 2);
+    const observer = new ResizeObserver(([entry]) => renderButton(entry.contentRect.width));
+    observer.observe(container);
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   } catch {
     return false;
   }

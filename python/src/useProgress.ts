@@ -57,6 +57,7 @@ export function useProgress(store: Store) {
   }
 
   useEffect(() => {
+    const googleSignIn = new AbortController();
     let disposed = false;
     let unsubscribe: (() => void) | undefined;
     let requested = false;
@@ -82,7 +83,7 @@ export function useProgress(store: Store) {
             const offerOneTap = first;
             void client.setupGoogleSignIn(container, token => {
               if (!activeAccount.current) void withAuthAction(() => client.signInWithGoogleToken(token));
-            }, () => offerOneTap && !disposed && !activeAccount.current && !manuallyOpened.current)
+            }, () => offerOneTap && !disposed && !activeAccount.current && !manuallyOpened.current, googleSignIn.signal)
               .then(result => { if (!disposed) setGoogleReady(result); });
           }
         }
@@ -93,6 +94,7 @@ export function useProgress(store: Store) {
 
     return () => {
       disposed = true;
+      googleSignIn.abort();
       activeAccount.current = null;
       unsubscribe?.();
     };
