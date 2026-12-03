@@ -5,9 +5,6 @@ import { keys, markCompleted, type progressStore } from './progress';
 import type { Progress } from './useProgress';
 
 type Store = ReturnType<typeof progressStore>;
-declare global {
-  interface Window { Prism?: {highlightElement(element: Element): void} }
-}
 
 export function Exercise({lesson, store, progress}: {lesson: Lesson; store: Store; progress: Progress}) {
   const solution = useRef<HTMLElement>(null);

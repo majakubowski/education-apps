@@ -3,9 +3,6 @@ import type { Lesson } from './lesson';
 import { PRYMO_INDEX, PRYMO_LESSONS, renderTheory, VIS } from './reading';
 
 type OpenEditor = (code: string, stdin?: string[]) => void;
-declare global {
-  interface Window { Prism?: {highlightAllUnder(element: HTMLElement): void} }
-}
 
 export function Theory({lesson, onOpen}: {lesson: Lesson; onOpen: OpenEditor}) {
   const content = useRef<HTMLDivElement>(null);
