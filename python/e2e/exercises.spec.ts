@@ -43,15 +43,15 @@ test('A draft and a local completion survive a reload', async ({page}) => {
   await expect(page.getByTestId('lesson-progress')).toHaveText('✓ Ukończono');
 });
 
-test('Google sign-in loads account progress and a passing run writes it to Firebase', async ({page}) => {
+test('An authenticated account loads progress and a passing run writes it to Firebase', async ({page}) => {
   await page.addInitScript(() => {
     const key = 'mock-firestore:users/temporary-user/courses/python';
     if (!localStorage.getItem(key)) {
+      sessionStorage.signedIn = 'true';
       localStorage.setItem(key, JSON.stringify({completed: ['002'], existingField: 'preserved'}));
     }
   });
   const editor = await openExercise(page, '001');
-  await page.getByRole('button', {name: 'Zaloguj przez Google'}).click();
   await expect(page.locator('#accountStatus')).toHaveText('Postęp jest zapisywany na koncie.');
   await expect(page.locator('.lesson-link.done').filter({hasText: lessons[1].title})).toHaveCount(1);
   await enterCode(page, editor, lessons[0].task.solution);
@@ -66,4 +66,5 @@ test('Google sign-in loads account progress and a passing run writes it to Fireb
   await page.getByText('Test Student', {exact: true}).click();
   await page.getByRole('button', {name: 'Wyloguj się'}).click();
   await expect(page.getByTestId('lesson-progress')).toHaveText('Lekcja w toku');
+  await expect(page.locator('#accountStatus')).toHaveText('Postęp jest zapisywany w tej przeglądarce.');
 });

@@ -18,9 +18,6 @@ function AccountPanel({progress}: {progress: Progress}) {
 
   return <section className="progress-account" aria-label="Konto i synchronizacja postępu">
     <div className="google-sign-in" ref={progress.googleButton} hidden={Boolean(account) || !progress.googleReady} inert={busy} />
-    {!account && <button disabled={!progress.canSignIn || busy} type="button" onClick={progress.signIn}>
-      {progress.googleReady ? 'Zaloguj w osobnym oknie' : 'Zaloguj przez Google'}
-    </button>}
     {account && <details className="account-profile">
       <summary><span className="account-avatar" aria-hidden="true">{name.slice(0, 1).toLocaleUpperCase('pl')}
         {account.photoURL?.startsWith('https://') && <img src={account.photoURL} alt="" width="34" height="34" referrerPolicy="no-referrer" onError={event => {event.currentTarget.hidden = true;}} />}

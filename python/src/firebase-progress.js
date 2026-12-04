@@ -7,7 +7,6 @@ export async function connectFirebase() {
     GoogleAuthProvider,
     onAuthStateChanged,
     signInWithCredential,
-    signInWithPopup,
     signOut,
   } = await import(
     'https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js'
@@ -42,7 +41,6 @@ export async function connectFirebase() {
   }
 
   const watchAccount = (callback) => onAuthStateChanged(auth, callback);
-  const signIn = () => signInWithPopup(auth, new GoogleAuthProvider());
   const logOut = () => signOut(auth);
   const signInWithGoogleToken = (token) =>
     signInWithCredential(auth, GoogleAuthProvider.credential(token));
@@ -50,7 +48,6 @@ export async function connectFirebase() {
 
   return {
     watchAccount,
-    signIn,
     logOut,
     signInWithGoogleToken,
     cancelOneTap,
@@ -106,6 +103,7 @@ async function setupGoogleSignIn(container, onCredential, shouldPrompt, signal) 
   let client;
   let renderedWidth;
   function renderButton(availableWidth) {
+    if (signal.aborted) return;
     const width = Math.min(400, Math.floor(availableWidth));
     if (width <= 0 || width === renderedWidth) return;
     container.replaceChildren();
@@ -113,7 +111,7 @@ async function setupGoogleSignIn(container, onCredential, shouldPrompt, signal) 
       type: 'standard',
       theme: 'filled_black',
       size: 'large',
-      shape: 'rectangular',
+      shape: 'pill',
       text: 'signin_with',
       width,
       locale: 'pl',
@@ -128,7 +126,10 @@ async function setupGoogleSignIn(container, onCredential, shouldPrompt, signal) 
     renderButton(container.parentElement.clientWidth - 2);
     const observer = new ResizeObserver(([entry]) => renderButton(entry.contentRect.width));
     observer.observe(container);
-    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+    signal.addEventListener('abort', () => {
+      observer.disconnect();
+      container.replaceChildren();
+    }, { once: true });
   } catch {
     return false;
   }
@@ -136,7 +137,7 @@ async function setupGoogleSignIn(container, onCredential, shouldPrompt, signal) 
     try {
       client.prompt();
     } catch {
-      // The sign-in button is available even when One Tap cannot be shown.
+      // The Google button is available even when One Tap cannot be shown.
     }
   }
   return true;

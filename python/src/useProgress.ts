@@ -19,7 +19,6 @@ export function useProgress(store: Store) {
   const activeAccount = useRef<Account | null>(null);
   const writing = useRef(false);
   const authAction = useRef(false);
-  const manuallyOpened = useRef(false);
 
   async function withAuthAction(action: () => Promise<unknown>, signingOut = false) {
     if (authAction.current) return;
@@ -57,10 +56,9 @@ export function useProgress(store: Store) {
   }
 
   useEffect(() => {
-    const googleSignIn = new AbortController();
+    let googleSignIn: AbortController | undefined;
     let disposed = false;
     let unsubscribe: (() => void) | undefined;
-    let requested = false;
     let first = true;
     connectFirebase().then(client => {
       if (disposed) return;
@@ -70,6 +68,9 @@ export function useProgress(store: Store) {
         setReady(false);
         setError('');
         if (user) {
+          googleSignIn?.abort();
+          googleSignIn = undefined;
+          setGoogleReady(false);
           setCompleted([]);
           client.cancelOneTap();
           void read(client, user);
@@ -78,13 +79,14 @@ export function useProgress(store: Store) {
           setBusy(authAction.current);
           setCompleted(store.loadCompleted());
           const container = googleButton.current;
-          if (container && !requested) {
-            requested = true;
+          if (container && !googleSignIn) {
+            googleSignIn = new AbortController();
+            const {signal} = googleSignIn;
             const offerOneTap = first;
             void client.setupGoogleSignIn(container, token => {
-              if (!activeAccount.current) void withAuthAction(() => client.signInWithGoogleToken(token));
-            }, () => offerOneTap && !disposed && !activeAccount.current && !manuallyOpened.current, googleSignIn.signal)
-              .then(result => { if (!disposed) setGoogleReady(result); });
+              if (!disposed && !activeAccount.current) void withAuthAction(() => client.signInWithGoogleToken(token));
+            }, () => offerOneTap && !disposed && !activeAccount.current, signal)
+              .then(result => { if (!signal.aborted) setGoogleReady(result); });
           }
         }
         first = false;
@@ -94,7 +96,7 @@ export function useProgress(store: Store) {
 
     return () => {
       disposed = true;
-      googleSignIn.abort();
+      googleSignIn?.abort();
       activeAccount.current = null;
       unsubscribe?.();
     };
@@ -132,16 +134,8 @@ export function useProgress(store: Store) {
 
   return {
     account, busy, ready, completed, change, error, googleReady, googleButton, failed,
-    canSignIn: Boolean(firebase),
     locked: busy || Boolean(account && !ready),
-    signIn() {
-      if (!firebase) return;
-      manuallyOpened.current = true;
-      firebase.cancelOneTap();
-      return withAuthAction(firebase.signIn);
-    },
     signOut() {
-      manuallyOpened.current = true;
       if (firebase) return withAuthAction(firebase.logOut, true);
     },
     retry() {

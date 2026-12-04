@@ -13,11 +13,10 @@ const modules = {
       queueMicrotask(() => callback(sessionStorage.signedIn ? user : null));
       return () => { watch = undefined; };
     }
-    export function signInWithPopup() {
+    export function signInWithCredential() {
       sessionStorage.signedIn = 'true';
       watch?.(user);
     }
-    export const signInWithCredential = signInWithPopup;
     export function signOut() {
       delete sessionStorage.signedIn;
       watch?.(null);
