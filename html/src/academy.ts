@@ -1393,6 +1393,7 @@ ${LAB_GALLERY_ITEMS}
   function updateEditorStatus(){
     const label=activeTab==='javascript'?'JavaScript':activeTab.toUpperCase();
     $('editor-status').textContent=monacoEditor?label:label+' · Twój kod';
+    $('trigger-suggest','button').disabled=!monacoEditor;
   }
   function switchTab(tab: EditorTab,resetHistory=false){
     activeTab=tab;
@@ -2056,6 +2057,14 @@ ${LAB_GALLERY_ITEMS}
   $('tab-html').addEventListener('click',()=>switchTab('html'));
   $('tab-css').addEventListener('click',()=>switchTab('css'));
   $('tab-javascript').addEventListener('click',()=>switchTab('javascript'));
+  // Keep the editor's cursor/focus when a pointer activates the status shortcut.
+  const suggestButton=$('trigger-suggest','button');
+  suggestButton.addEventListener('pointerdown',event=>event.preventDefault());
+  suggestButton.addEventListener('click',()=>{
+    if(!monacoEditor)return;
+    monacoEditor.focus();
+    monacoEditor.trigger('academy-status','editor.action.triggerSuggest',null);
+  });
   $('check-btn','button').addEventListener('click',verify);
   $('preview-btn').addEventListener('click',async()=>{
     const task=lessons[current];

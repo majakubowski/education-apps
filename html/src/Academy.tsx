@@ -274,7 +274,10 @@ export function Academy() {
                       {' '}
                       · Tab = Emmet / wcięcie (Esc zamyka podpowiedzi)
                     </span>{' '}
-                    · Ctrl+Spacja = podpowiedzi · Ctrl+Enter = sprawdź
+                    · <button type="button" id="trigger-suggest" className="editor-suggest-button"
+                      title="Wyświetl podpowiedzi IntelliSense" aria-label="Ctrl+Spacja — wyświetl podpowiedzi IntelliSense" disabled>
+                      Ctrl+Spacja
+                    </button> = podpowiedzi · Ctrl+Enter = sprawdź
                   </span>
                 </div>
               </section>
