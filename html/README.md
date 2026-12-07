@@ -20,6 +20,16 @@ the generated file as `html/index.html` within the site.
 The **Verify and deploy courses** workflow builds the pushed revision on `main`. Manual dispatch builds the current `main`. It publishes the home page and both courses together
 as one GitHub Pages artifact after all checks pass.
 
+## IntelliSense and Emmet
+
+Monaco provides language-aware HTML tags and attributes, CSS properties and
+values, and JavaScript completions (including DOM APIs), hover documentation
+and JavaScript parameter hints. Suggestions open while typing or with
+Ctrl+Space. Enter or Tab accepts a visible suggestion; Escape closes the list.
+In HTML and CSS, Tab expands Emmet abbreviations when the suggestion list is
+closed, or inserts indentation if no abbreviation matches. The built-in
+course validation and grading remain independent of Monaco.
+
 ## Tests and TypeScript
 
 - `npm run typecheck` checks TypeScript without generating files.
