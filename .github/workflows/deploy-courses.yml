@@ -47,12 +47,13 @@ jobs:
       - name: Build and test Python Playground
         working-directory: python
         run: npm run test:e2e
-      - name: Stage the three Pages files
+      - name: Stage the four Pages files
         run: |
           install -Dm644 index.html _site/index.html
           install -Dm644 html/dist/index.html _site/html/index.html
           install -Dm644 python/dist/index.html _site/python/index.html
-          diff -u <(printf '%s\n' html/index.html index.html python/index.html) <(cd _site && find . -type f -printf '%P\n' | sort)
+          install -Dm644 notes/index.html _site/notes/index.html
+          diff -u <(printf '%s\n' html/index.html index.html notes/index.html python/index.html) <(cd _site && find . -type f -printf '%P\n' | sort)
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
