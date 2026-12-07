@@ -60,3 +60,25 @@ test('Ctrl+Space opens completions and Tab accepts a visible suggestion', async 
     .find(model => model.getLanguageId() === 'html')?.getValue());
   expect(value).toContain('<section');
 });
+
+test('completion popup on the first line has readable text and is not clipped', async ({ page }) => {
+  await openMonaco(page, 1);
+  await page.keyboard.insertText('<');
+  await page.keyboard.press('Control+Space');
+  const widget = page.locator('#monaco-host .suggest-widget.visible');
+  const label = widget.locator('.monaco-list-row.focused .monaco-icon-label').first();
+  await expect(label).toBeVisible({ timeout: 20_000 });
+  await expect(label).not.toHaveText('');
+  await expect.poll(() => label.evaluate(node => {
+    const rect = node.getBoundingClientRect();
+    const x = rect.left + Math.min(rect.width / 2, 35);
+    const y = rect.top + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    const style = getComputedStyle(node);
+    return {
+      reachable: !!hit?.closest('.suggest-widget'),
+      color: style.color,
+      visibility: style.visibility,
+    };
+  })).toEqual({ reachable: true, color: 'rgb(255, 255, 255)', visibility: 'visible' });
+});
