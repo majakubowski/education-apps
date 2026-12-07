@@ -95,7 +95,7 @@ export function Academy() {
             </button>
           </div>
         </aside>
-        <main className="main">
+        <main className="academy-main">
           <div className="crumbs">
             <span id="crumb-chapter">HTML</span>
             <span className="crumb-dot"></span>

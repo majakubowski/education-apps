@@ -82,3 +82,34 @@ test('completion popup on the first line has readable text and is not clipped', 
     };
   })).toEqual({ reachable: true, color: 'rgb(255, 255, 255)', visibility: 'visible' });
 });
+
+test('course layout CSS does not leak into Monaco suggestion rows on Android-sized screens', async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await openMonaco(page, 1);
+  await page.keyboard.insertText('<inp');
+  await page.keyboard.press('Control+Space');
+  const widget = page.locator('#monaco-host .suggest-widget.visible');
+  const label = widget.getByText('input', { exact: true }).first();
+  await expect(label).toBeVisible({ timeout: 20_000 });
+  const result = await label.evaluate(node => {
+    const row = node.closest('.monaco-list-row')!;
+    const main = row.querySelector('.contents > .main')!;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const text = range.getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    const style = getComputedStyle(main);
+    return {
+      verticalPadding: parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
+      horizontalPadding: parseFloat(style.paddingLeft) + parseFloat(style.paddingRight),
+      textInsideRow: text.top >= bounds.top - 1 && text.bottom <= bounds.bottom + 1,
+      textWidth: text.width,
+      textHeight: text.height,
+    };
+  });
+  expect(result.verticalPadding).toBeLessThan(5);
+  expect(result.horizontalPadding).toBeLessThan(10);
+  expect(result.textInsideRow).toBe(true);
+  expect(result.textWidth).toBeGreaterThan(0);
+  expect(result.textHeight).toBeGreaterThan(0);
+});
