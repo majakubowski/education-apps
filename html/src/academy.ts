@@ -2086,7 +2086,7 @@ ${LAB_GALLERY_ITEMS}
       return;
     }
     // Monaco's snippet controller is version-specific; guard the optional method.
-    const snippets=monacoEditor.getContribution('snippetController2') as {isInSnippet?:()=>boolean}|null;
+    const snippets=monacoEditor.getContribution('snippetController2') as {dispose():void;isInSnippet?:()=>boolean}|null;
     if(snippets?.isInSnippet?.()){
       monacoEditor.trigger('academy-status','jumpToNextSnippetPlaceholder',null);
       return;
