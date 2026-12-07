@@ -1030,8 +1030,10 @@ ${LAB_GALLERY_ITEMS}
       requireMonaco(['vs/editor/editor.main'],()=>{
         monacoApi=window.monaco;
         for(const defaults of [monacoApi.languages.html.htmlDefaults,monacoApi.languages.css.cssDefaults]){
-          defaults.setModeConfiguration({...defaults.modeConfiguration,diagnostics:false});
+          defaults.setModeConfiguration({...defaults.modeConfiguration,completionItems:true,hovers:true,diagnostics:false});
         }
+        const jsDefaults=monacoApi.languages.typescript.javascriptDefaults;
+        jsDefaults.setModeConfiguration({...jsDefaults.modeConfiguration,completionItems:true,hovers:true,signatureHelp:true});
         monacoApi.editor.setTheme('vs-dark');
         if(lessonView==='exercise')mountMonacoEditor();
       },()=>{});
@@ -1100,7 +1102,14 @@ ${LAB_GALLERY_ITEMS}
         scrollBeyondLastLine:false,
         padding:{top:14,bottom:14},
         guides:{indentation:true},
-        renderWhitespace:'selection'
+        renderWhitespace:'selection',
+        quickSuggestions:{other:'on',comments:'off',strings:'on'},
+        quickSuggestionsDelay:100,
+        suggestOnTriggerCharacters:true,
+        wordBasedSuggestions:'off',
+        acceptSuggestionOnEnter:'on',
+        hover:{enabled:true},
+        parameterHints:{enabled:true}
       });
     }catch{
       Object.values(monacoModels||{}).forEach(model=>model.dispose());
@@ -1110,18 +1119,21 @@ ${LAB_GALLERY_ITEMS}
     monacoEditor.onDidChangeModelContent(()=>{
       if(!syncingMonaco)flushEditor(monacoEditor.getValue());
     });
-    monacoEditor.onKeyDown(e=>{
-      if(e.keyCode!==monacoApi.KeyCode.Tab||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+    // Let Monaco accept a visible completion or advance a snippet before Emmet.
+    monacoEditor.addCommand(monacoApi.KeyCode.Tab,()=>{
       const model=monacoEditor.getModel(),sel=monacoEditor.getSelection();
-      if(!sel.isEmpty()||monacoEditor.getSelections().length!==1)return;
-      const offset=model.getOffsetAt(sel.getPosition()), expansion=academyExpand(model.getValue(),offset,activeTab);
-      if(!expansion)return;
-      e.preventDefault();e.stopPropagation();
+      const offset=model.getOffsetAt(sel.getPosition());
+      const expansion=monacoEditor.getSelections().length===1
+        ?academyExpand(model.getValue(),offset,activeTab):null;
+      if(!expansion){
+        monacoEditor.trigger('keyboard','tab',null);
+        return;
+      }
       monacoEditor.pushUndoStop();
       monacoEditor.executeEdits('academy-emmet',[{range:monacoApi.Range.fromPositions(model.getPositionAt(expansion.start),model.getPositionAt(offset)),text:expansion.text,forceMoveMarkers:true}]);
       monacoEditor.setPosition(model.getPositionAt(expansion.start+expansion.cursor));
       monacoEditor.pushUndoStop();
-    });
+    },'editorTextFocus && !editorTabMovesFocus && !editorHasSelection && !suggestWidgetVisible && !inSnippetMode && (editorLangId == html || editorLangId == css)');
     monacoEditor.addCommand(monacoApi.KeyMod.CtrlCmd|monacoApi.KeyCode.Enter,verify);
     if(hadFocus){
       selectMonacoOffsets(fallback.selectionStart,fallback.selectionEnd);
