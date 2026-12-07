@@ -1097,6 +1097,34 @@ ${LAB_GALLERY_ITEMS}
     }
   }
 
+  function runMonacoTab(){
+    const model=monacoEditor.getModel(),sel=monacoEditor.getSelection();
+    const offset=model.getOffsetAt(sel.getPosition());
+    const expansion=sel.isEmpty()&&monacoEditor.getSelections().length===1
+      ?academyExpand(model.getValue(),offset,activeTab):null;
+    if(!expansion){
+      monacoEditor.trigger('keyboard','tab',null);
+      return;
+    }
+    monacoEditor.pushUndoStop();
+    monacoEditor.executeEdits('academy-emmet',[{range:monacoApi.Range.fromPositions(model.getPositionAt(expansion.start),model.getPositionAt(offset)),text:expansion.text,forceMoveMarkers:true}]);
+    monacoEditor.setPosition(model.getPositionAt(expansion.start+expansion.cursor));
+    monacoEditor.pushUndoStop();
+  }
+
+  function runFallbackTab(input: HTMLTextAreaElement,plainTab=true){
+    const a=input.selectionStart,b=input.selectionEnd;
+    const expansion=plainTab&&a===b?academyExpand(input.value,a,activeTab):null;
+    if(expansion){
+      input.setRangeText(expansion.text,expansion.start,b,'end');
+      const caret=expansion.start+expansion.cursor;
+      input.setSelectionRange(caret,caret);
+    }else{
+      input.setRangeText('  ',a,b,'end');
+    }
+    flushEditor(input.value);
+  }
+
   function mountMonacoEditor(){
     if(!monacoApi||monacoEditor)return;
     const host=$('monaco-host');
@@ -1140,21 +1168,8 @@ ${LAB_GALLERY_ITEMS}
     monacoEditor.onDidChangeModelContent(()=>{
       if(!syncingMonaco)flushEditor(monacoEditor.getValue());
     });
-    // Let Monaco accept a visible completion or advance a snippet before Emmet.
-    monacoEditor.addCommand(monacoApi.KeyCode.Tab,()=>{
-      const model=monacoEditor.getModel(),sel=monacoEditor.getSelection();
-      const offset=model.getOffsetAt(sel.getPosition());
-      const expansion=monacoEditor.getSelections().length===1
-        ?academyExpand(model.getValue(),offset,activeTab):null;
-      if(!expansion){
-        monacoEditor.trigger('keyboard','tab',null);
-        return;
-      }
-      monacoEditor.pushUndoStop();
-      monacoEditor.executeEdits('academy-emmet',[{range:monacoApi.Range.fromPositions(model.getPositionAt(expansion.start),model.getPositionAt(offset)),text:expansion.text,forceMoveMarkers:true}]);
-      monacoEditor.setPosition(model.getPositionAt(expansion.start+expansion.cursor));
-      monacoEditor.pushUndoStop();
-    },'editorTextFocus && !editorTabMovesFocus && !editorHasSelection && !suggestWidgetVisible && !inSnippetMode && (editorLangId == html || editorLangId == css)');
+    // Native Monaco bindings still take priority for suggestions and snippets.
+    monacoEditor.addCommand(monacoApi.KeyCode.Tab,runMonacoTab,'editorTextFocus && !editorTabMovesFocus && !editorHasSelection && !suggestWidgetVisible && !inSnippetMode && (editorLangId == html || editorLangId == css)');
     monacoEditor.addCommand(monacoApi.KeyMod.CtrlCmd|monacoApi.KeyCode.Enter,verify);
     if(hadFocus){
       selectMonacoOffsets(fallback.selectionStart,fallback.selectionEnd);
@@ -2039,17 +2054,8 @@ ${LAB_GALLERY_ITEMS}
   $('editor','textarea').addEventListener('scroll',paintCode);
   $('editor','textarea').addEventListener('keydown',e=>{
     if(e.key==='Tab'){
-      e.preventDefault();const input=e.currentTarget as HTMLTextAreaElement,a=input.selectionStart,b=input.selectionEnd;
-      const plainTab=!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey;
-      const expansion=plainTab&&a===b?academyExpand(input.value,a,activeTab):null;
-      if(expansion){
-        input.setRangeText(expansion.text,expansion.start,b,'end');
-        const caret=expansion.start+expansion.cursor;
-        input.setSelectionRange(caret,caret);
-      }else{
-        input.setRangeText('  ',a,b,'end');
-      }
-      flushEditor(input.value);
+      e.preventDefault();
+      runFallbackTab(e.currentTarget as HTMLTextAreaElement,!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey);
     } else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
       e.preventDefault();verify();
     }
@@ -2064,6 +2070,28 @@ ${LAB_GALLERY_ITEMS}
     if(!monacoEditor)return;
     monacoEditor.focus();
     monacoEditor.trigger('academy-status','editor.action.triggerSuggest',null);
+  });
+  const tabButton=$('trigger-tab','button');
+  tabButton.addEventListener('pointerdown',event=>event.preventDefault());
+  tabButton.addEventListener('click',()=>{
+    if(!monacoEditor){
+      const input=$('editor','textarea');
+      input.focus();
+      runFallbackTab(input);
+      return;
+    }
+    monacoEditor.focus();
+    if(monacoEditor.getDomNode()?.querySelector('.suggest-widget.visible .monaco-list-row.focused')){
+      monacoEditor.trigger('academy-status','acceptSelectedSuggestion',null);
+      return;
+    }
+    // Monaco's snippet controller is version-specific; guard the optional method.
+    const snippets=monacoEditor.getContribution('snippetController2') as {isInSnippet?:()=>boolean}|null;
+    if(snippets?.isInSnippet?.()){
+      monacoEditor.trigger('academy-status','jumpToNextSnippetPlaceholder',null);
+      return;
+    }
+    runMonacoTab();
   });
   $('check-btn','button').addEventListener('click',verify);
   $('preview-btn').addEventListener('click',async()=>{

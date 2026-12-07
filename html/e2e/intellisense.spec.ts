@@ -129,3 +129,30 @@ test.describe('Status bar IntelliSense shortcut', () => {
     expect(await page.evaluate(() => window.monaco.editor.getEditors()[0].getPosition())).toEqual(before);
   });
 });
+
+test('desktop status bar keeps Tab as a text hint', async ({ page }) => {
+  await openMonaco(page, 1);
+  await expect(page.locator('#trigger-tab')).toBeHidden();
+  await expect(page.locator('#emmet-editor-shortcut')).toBeVisible();
+});
+
+test.describe('Mobile Tab shortcut', () => {
+  test.use({ viewport: { width: 430, height: 932 }, hasTouch: true });
+  test('Tab accepts a visible suggestion', async ({ page }) => {
+    await openMonaco(page, 1);
+    await page.keyboard.insertText('<sect');
+    await page.keyboard.press('Control+Space');
+    await expect(page.locator('#monaco-host .suggest-widget.visible').getByText('section', { exact: true }).first()).toBeVisible();
+    await expect(page.locator('#emmet-editor-shortcut')).toBeHidden();
+    await page.locator('#trigger-tab').tap();
+    const value = await page.evaluate(() => window.monaco.editor.getEditors()[0].getValue());
+    expect(value).toContain('<section');
+  });
+  test('Tab inserts an indent in JavaScript', async ({ page }) => {
+    await openMonaco(page, 49);
+    await page.keyboard.press('Escape');
+    await page.locator('#trigger-tab').tap();
+    const value = await page.evaluate(() => window.monaco.editor.getEditors()[0].getValue());
+    expect(value).toBe('  ');
+  });
+});

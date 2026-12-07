@@ -270,7 +270,11 @@ export function Academy() {
                   <span id="editor-status">HTML · Twój kod</span>
                   <span>
                     <span id="syntax-status" className="syntax-status"></span>
-                    <span id="emmet-editor-shortcut">
+                    <button type="button" id="trigger-tab" className="editor-suggest-button editor-mobile-tab"
+                      title="Tab — Emmet, wcięcie lub zatwierdzenie podpowiedzi" aria-label="Tab">
+                      Tab
+                    </button>
+                    <span id="emmet-editor-shortcut" className="editor-desktop-tab-hint">
                       {' '}
                       · Tab = Emmet / wcięcie (Esc zamyka podpowiedzi)
                     </span>{' '}
