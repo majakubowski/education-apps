@@ -3,13 +3,15 @@ name: Verify and deploy courses
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: github-pages
+  group: ${{ github.event_name == 'pull_request' && format('verify-pr-{0}', github.event.pull_request.number) || 'github-pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -47,18 +49,23 @@ jobs:
       - name: Build and test Python Playground
         working-directory: python
         run: npm run test:e2e
-      - name: Stage the four Pages files
+      - name: Check SQLKwarc lessons and local/cloud helpers
+        run: node --test sql/tests/course.test.cjs
+      - name: Stage the five Pages files
         run: |
           install -Dm644 index.html _site/index.html
           install -Dm644 html/dist/index.html _site/html/index.html
           install -Dm644 python/dist/index.html _site/python/index.html
           install -Dm644 notes/index.html _site/notes/index.html
-          diff -u <(printf '%s\n' html/index.html index.html notes/index.html python/index.html) <(cd _site && find . -type f -printf '%P\n' | sort)
+          install -Dm644 sql/index.html _site/sql/index.html
+          diff -u <(printf '%s\n' html/index.html index.html notes/index.html python/index.html sql/index.html) <(cd _site && find . -type f -printf '%P\n' | sort)
       - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
     permissions:
