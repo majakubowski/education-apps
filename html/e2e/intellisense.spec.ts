@@ -118,45 +118,15 @@ test('course layout CSS does not leak into Monaco suggestion rows on Android-siz
   expect(result.textHeight).toBeGreaterThan(0);
 });
 
-test.describe('Status bar IntelliSense shortcut', () => {
-  test.use({ viewport: { width: 430, height: 932 }, hasTouch: true });
-  test('tapping Ctrl+Spacja opens suggestions at the current cursor', async ({ page }) => {
-    await openMonaco(page, 1);
-    await page.keyboard.insertText('<sect');
-    await page.keyboard.press('Escape');
-    const before = await page.evaluate(() => window.monaco.editor.getEditors()[0].getPosition());
-    const widget = page.locator('#monaco-host .suggest-widget.visible');
-    await expect(widget).toBeHidden();
-    await page.locator('#trigger-suggest').tap();
-    await expect(widget.getByText('section', { exact: true }).first())
-      .toBeVisible({ timeout: 20_000 });
-    expect(await page.evaluate(() => window.monaco.editor.getEditors()[0].getPosition())).toEqual(before);
+for (const hasTouch of [false, true]) {
+  test.describe(`Text-only status bar (touch: ${hasTouch})`, () => {
+    test.use({ viewport: hasTouch ? { width: 430, height: 932 } : { width: 1440, height: 900 }, hasTouch });
+    test('keyboard shortcuts remain text without buttons', async ({ page }) => {
+      await openMonaco(page, 1);
+      const footer = page.locator('.editor-footer').filter({ has: page.locator('#editor-status') });
+      await expect(footer.locator('button')).toHaveCount(0);
+      await expect(footer).toContainText('Ctrl+Spacja');
+      await expect(footer).toContainText('Tab = Emmet');
+    });
   });
-});
-
-test('desktop status bar keeps Tab as a text hint', async ({ page }) => {
-  await openMonaco(page, 1);
-  await expect(page.locator('#trigger-tab')).toBeHidden();
-  await expect(page.locator('#emmet-editor-shortcut')).toBeVisible();
-});
-
-test.describe('Mobile Tab shortcut', () => {
-  test.use({ viewport: { width: 430, height: 932 }, hasTouch: true });
-  test('Tab accepts a visible suggestion', async ({ page }) => {
-    await openMonaco(page, 1);
-    await page.keyboard.insertText('<sect');
-    await page.keyboard.press('Control+Space');
-    await expect(page.locator('#monaco-host .suggest-widget.visible').getByText('section', { exact: true }).first()).toBeVisible();
-    await expect(page.locator('#emmet-editor-shortcut')).toBeHidden();
-    await page.locator('#trigger-tab').tap();
-    const value = await page.evaluate(() => window.monaco.editor.getEditors()[0].getValue());
-    expect(value).toContain('<section');
-  });
-  test('Tab inserts an indent in JavaScript', async ({ page }) => {
-    await openMonaco(page, 49);
-    await page.keyboard.press('Escape');
-    await page.locator('#trigger-tab').tap();
-    const value = await page.evaluate(() => window.monaco.editor.getEditors()[0].getValue());
-    expect(value).toBe('  ');
-  });
-});
+}

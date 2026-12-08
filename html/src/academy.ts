@@ -1388,7 +1388,6 @@ ${LAB_GALLERY_ITEMS}
   function updateEditorStatus(){
     const label=activeTab==='javascript'?'JavaScript':activeTab.toUpperCase();
     $('editor-status').textContent=monacoEditor?label:label+' · Twój kod';
-    $('trigger-suggest','button').disabled=!monacoEditor;
   }
   function switchTab(tab: EditorTab,resetHistory=false){
     activeTab=tab;
@@ -2043,36 +2042,6 @@ ${LAB_GALLERY_ITEMS}
   $('tab-html').addEventListener('click',()=>switchTab('html'));
   $('tab-css').addEventListener('click',()=>switchTab('css'));
   $('tab-javascript').addEventListener('click',()=>switchTab('javascript'));
-  // Keep the editor's cursor/focus when a pointer activates the status shortcut.
-  const suggestButton=$('trigger-suggest','button');
-  suggestButton.addEventListener('pointerdown',event=>event.preventDefault());
-  suggestButton.addEventListener('click',()=>{
-    if(!monacoEditor)return;
-    monacoEditor.focus();
-    monacoEditor.trigger('academy-status','editor.action.triggerSuggest',null);
-  });
-  const tabButton=$('trigger-tab','button');
-  tabButton.addEventListener('pointerdown',event=>event.preventDefault());
-  tabButton.addEventListener('click',()=>{
-    if(!monacoEditor){
-      const input=$('editor','textarea');
-      input.focus();
-      runFallbackTab(input);
-      return;
-    }
-    monacoEditor.focus();
-    if(monacoEditor.getDomNode()?.querySelector('.suggest-widget.visible .monaco-list-row.focused')){
-      monacoEditor.trigger('academy-status','acceptSelectedSuggestion',null);
-      return;
-    }
-    // Monaco's snippet controller is version-specific; guard the optional method.
-    const snippets=monacoEditor.getContribution('snippetController2') as {dispose():void;isInSnippet?:()=>boolean}|null;
-    if(snippets?.isInSnippet?.()){
-      monacoEditor.trigger('academy-status','jumpToNextSnippetPlaceholder',null);
-      return;
-    }
-    runMonacoTab();
-  });
   $('check-btn','button').addEventListener('click',verify);
   $('preview-btn').addEventListener('click',async()=>{
     const task=lessons[current];
