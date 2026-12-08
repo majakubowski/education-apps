@@ -95,7 +95,7 @@ export function Academy() {
             </button>
           </div>
         </aside>
-        <main className="main">
+        <main className="academy-main">
           <div className="crumbs">
             <span id="crumb-chapter">HTML</span>
             <span className="crumb-dot"></span>
@@ -272,9 +272,9 @@ export function Academy() {
                     <span id="syntax-status" className="syntax-status"></span>
                     <span id="emmet-editor-shortcut">
                       {' '}
-                      · Tab = Emmet / wcięcie
+                      · Tab = Emmet / wcięcie (Esc zamyka podpowiedzi)
                     </span>{' '}
-                    · Ctrl+Enter = sprawdź
+                    · Ctrl+Spacja = podpowiedzi · Ctrl+Enter = sprawdź
                   </span>
                 </div>
               </section>

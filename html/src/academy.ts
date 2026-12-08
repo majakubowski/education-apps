@@ -1030,8 +1030,10 @@ ${LAB_GALLERY_ITEMS}
       requireMonaco(['vs/editor/editor.main'],()=>{
         monacoApi=window.monaco;
         for(const defaults of [monacoApi.languages.html.htmlDefaults,monacoApi.languages.css.cssDefaults]){
-          defaults.setModeConfiguration({...defaults.modeConfiguration,diagnostics:false});
+          defaults.setModeConfiguration({...defaults.modeConfiguration,completionItems:true,hovers:true,diagnostics:false});
         }
+        const jsDefaults=monacoApi.languages.typescript.javascriptDefaults;
+        jsDefaults.setModeConfiguration({...jsDefaults.modeConfiguration,completionItems:true,hovers:true,signatureHelp:true});
         monacoApi.editor.setTheme('vs-dark');
         if(lessonView==='exercise')mountMonacoEditor();
       },()=>{});
@@ -1077,6 +1079,34 @@ ${LAB_GALLERY_ITEMS}
     }
   }
 
+  function runMonacoTab(){
+    const model=monacoEditor.getModel(),sel=monacoEditor.getSelection();
+    const offset=model.getOffsetAt(sel.getPosition());
+    const expansion=sel.isEmpty()&&monacoEditor.getSelections().length===1
+      ?academyExpand(model.getValue(),offset,activeTab):null;
+    if(!expansion){
+      monacoEditor.trigger('keyboard','tab',null);
+      return;
+    }
+    monacoEditor.pushUndoStop();
+    monacoEditor.executeEdits('academy-emmet',[{range:monacoApi.Range.fromPositions(model.getPositionAt(expansion.start),model.getPositionAt(offset)),text:expansion.text,forceMoveMarkers:true}]);
+    monacoEditor.setPosition(model.getPositionAt(expansion.start+expansion.cursor));
+    monacoEditor.pushUndoStop();
+  }
+
+  function runFallbackTab(input: HTMLTextAreaElement,plainTab=true){
+    const a=input.selectionStart,b=input.selectionEnd;
+    const expansion=plainTab&&a===b?academyExpand(input.value,a,activeTab):null;
+    if(expansion){
+      input.setRangeText(expansion.text,expansion.start,b,'end');
+      const caret=expansion.start+expansion.cursor;
+      input.setSelectionRange(caret,caret);
+    }else{
+      input.setRangeText('  ',a,b,'end');
+    }
+    flushEditor(input.value);
+  }
+
   function mountMonacoEditor(){
     if(!monacoApi||monacoEditor)return;
     const host=$('monaco-host');
@@ -1092,6 +1122,7 @@ ${LAB_GALLERY_ITEMS}
       monacoEditor=monacoApi.editor.create(host,{
         model:monacoModels[activeTab],
         theme:'vs-dark',
+        fixedOverflowWidgets:true,
         automaticLayout:true,
         ariaLabel:'Kod do edycji',
         fontSize:13,
@@ -1100,7 +1131,14 @@ ${LAB_GALLERY_ITEMS}
         scrollBeyondLastLine:false,
         padding:{top:14,bottom:14},
         guides:{indentation:true},
-        renderWhitespace:'selection'
+        renderWhitespace:'selection',
+        quickSuggestions:{other:'on',comments:'off',strings:'on'},
+        quickSuggestionsDelay:100,
+        suggestOnTriggerCharacters:true,
+        wordBasedSuggestions:'off',
+        acceptSuggestionOnEnter:'on',
+        hover:{enabled:true},
+        parameterHints:{enabled:true}
       });
     }catch{
       Object.values(monacoModels||{}).forEach(model=>model.dispose());
@@ -1110,18 +1148,8 @@ ${LAB_GALLERY_ITEMS}
     monacoEditor.onDidChangeModelContent(()=>{
       if(!syncingMonaco)flushEditor(monacoEditor.getValue());
     });
-    monacoEditor.onKeyDown(e=>{
-      if(e.keyCode!==monacoApi.KeyCode.Tab||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
-      const model=monacoEditor.getModel(),sel=monacoEditor.getSelection();
-      if(!sel.isEmpty()||monacoEditor.getSelections().length!==1)return;
-      const offset=model.getOffsetAt(sel.getPosition()), expansion=academyExpand(model.getValue(),offset,activeTab);
-      if(!expansion)return;
-      e.preventDefault();e.stopPropagation();
-      monacoEditor.pushUndoStop();
-      monacoEditor.executeEdits('academy-emmet',[{range:monacoApi.Range.fromPositions(model.getPositionAt(expansion.start),model.getPositionAt(offset)),text:expansion.text,forceMoveMarkers:true}]);
-      monacoEditor.setPosition(model.getPositionAt(expansion.start+expansion.cursor));
-      monacoEditor.pushUndoStop();
-    });
+    // Native Monaco bindings still take priority for suggestions and snippets.
+    monacoEditor.addCommand(monacoApi.KeyCode.Tab,runMonacoTab,'editorTextFocus && !editorTabMovesFocus && !editorHasSelection && !suggestWidgetVisible && !inSnippetMode && (editorLangId == html || editorLangId == css)');
     monacoEditor.addCommand(monacoApi.KeyMod.CtrlCmd|monacoApi.KeyCode.Enter,verify);
     if(hadFocus){
       selectMonacoOffsets(fallback.selectionStart,fallback.selectionEnd);
@@ -2005,17 +2033,8 @@ ${LAB_GALLERY_ITEMS}
   $('editor','textarea').addEventListener('scroll',paintCode);
   $('editor','textarea').addEventListener('keydown',e=>{
     if(e.key==='Tab'){
-      e.preventDefault();const input=e.currentTarget as HTMLTextAreaElement,a=input.selectionStart,b=input.selectionEnd;
-      const plainTab=!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey;
-      const expansion=plainTab&&a===b?academyExpand(input.value,a,activeTab):null;
-      if(expansion){
-        input.setRangeText(expansion.text,expansion.start,b,'end');
-        const caret=expansion.start+expansion.cursor;
-        input.setSelectionRange(caret,caret);
-      }else{
-        input.setRangeText('  ',a,b,'end');
-      }
-      flushEditor(input.value);
+      e.preventDefault();
+      runFallbackTab(e.currentTarget as HTMLTextAreaElement,!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey);
     } else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
       e.preventDefault();verify();
     }
