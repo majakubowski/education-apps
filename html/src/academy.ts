@@ -1034,25 +1034,7 @@ ${LAB_GALLERY_ITEMS}
         }
         const jsDefaults=monacoApi.languages.typescript.javascriptDefaults;
         jsDefaults.setModeConfiguration({...jsDefaults.modeConfiguration,completionItems:true,hovers:true,signatureHelp:true});
-        monacoApi.editor.defineTheme('academy-dark',{
-          base:'vs-dark',
-          inherit:true,
-          rules:[],
-          colors:{
-            'editorSuggestWidget.background':'#202b3d',
-            'editorSuggestWidget.border':'#60738f',
-            'editorSuggestWidget.foreground':'#e6edf7',
-            'editorSuggestWidget.selectedBackground':'#325789',
-            'editorSuggestWidget.selectedForeground':'#ffffff',
-            'editorSuggestWidget.selectedIconForeground':'#ffffff',
-            'editorSuggestWidget.highlightForeground':'#9ed0ff',
-            'editorSuggestWidget.focusHighlightForeground':'#c6e4ff',
-            'editorHoverWidget.background':'#202b3d',
-            'editorHoverWidget.foreground':'#e6edf7',
-            'editorHoverWidget.border':'#60738f'
-          }
-        });
-        monacoApi.editor.setTheme('academy-dark');
+        monacoApi.editor.setTheme('vs-dark');
         if(lessonView==='exercise')mountMonacoEditor();
       },()=>{});
     };
@@ -1139,10 +1121,8 @@ ${LAB_GALLERY_ITEMS}
       if(activeTab==='javascript')monacoModels.javascript=monacoApi.editor.createModel(jsCode,'javascript');
       monacoEditor=monacoApi.editor.create(host,{
         model:monacoModels[activeTab],
-        theme:'academy-dark',
+        theme:'vs-dark',
         fixedOverflowWidgets:true,
-        suggestFontSize:13,
-        suggestLineHeight:22,
         automaticLayout:true,
         ariaLabel:'Kod do edycji',
         fontSize:13,

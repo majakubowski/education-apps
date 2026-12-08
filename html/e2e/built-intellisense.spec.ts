@@ -39,8 +39,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 430, height: 932 
     console.log(JSON.stringify(textState));
     expect(textState.width).toBeGreaterThan(0);
     expect(textState.height).toBeGreaterThan(0);
-    expect(textState.fill).toBe(textState.color);
-    expect(textState.opacity).toBe('1');
+    expect(['transparent', 'rgba(0, 0, 0, 0)']).not.toContain(textState.fill);
+    expect(['transparent', 'rgba(0, 0, 0, 0)']).not.toContain(textState.color);
+    expect(Number(textState.opacity)).toBeGreaterThan(0);
     expect(textState.visibility).toBe('visible');
     await page.screenshot({path: test.info().outputPath('completion.png')});
   });

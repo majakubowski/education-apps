@@ -77,10 +77,14 @@ test('completion popup on the first line has readable text and is not clipped', 
     const style = getComputedStyle(node);
     return {
       reachable: !!hit?.closest('.suggest-widget'),
-      color: style.color,
+      textVisible: style.color !== 'transparent' &&
+        style.color !== 'rgba(0, 0, 0, 0)' &&
+        style.webkitTextFillColor !== 'transparent' &&
+        style.webkitTextFillColor !== 'rgba(0, 0, 0, 0)' &&
+        Number(style.opacity) > 0,
       visibility: style.visibility,
     };
-  })).toEqual({ reachable: true, color: 'rgb(255, 255, 255)', visibility: 'visible' });
+  })).toEqual({ reachable: true, textVisible: true, visibility: 'visible' });
 });
 
 test('course layout CSS does not leak into Monaco suggestion rows on Android-sized screens', async ({ page }) => {

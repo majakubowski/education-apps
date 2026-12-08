@@ -77,34 +77,6 @@ h1 {font-size:clamp(23px,2.5vw,31px);letter-spacing:-1px;margin:0;font-weight:83
 .work-panel:has(#monaco-host:not([hidden])),
 .code-area:has(#monaco-host:not([hidden])) {overflow:visible;}
 .work-panel:has(#monaco-host:not([hidden])) .editor-footer {border-radius:0 0 14px 14px;}
-.monaco-host .monaco-editor {color:#e6edf7;}
-.monaco-host .suggest-widget {z-index:100;color:#e6edf7;}
-.monaco-host .suggest-widget .monaco-list-row .monaco-icon-label {color:#e6edf7;}
-.monaco-host .suggest-widget .monaco-list-row.focused .monaco-icon-label {color:#fff;}
-.monaco-host .suggest-widget .monaco-list-row .monaco-highlighted-label .highlight {color:#9ed0ff;}
-.monaco-host .suggest-widget .monaco-list-row.focused .monaco-highlighted-label .highlight {color:#c6e4ff;}
-/* Set the actual text spans, not just the list container. Chromium/WebKit
-   can paint inherited -webkit-text-fill-color independently of color. */
-.monaco-host .suggest-widget {color-scheme:dark;--academy-suggest-text:#e6edf7;}
-.monaco-host .suggest-widget .monaco-list-row.focused {--academy-suggest-text:#fff;}
-.monaco-host .suggest-widget .monaco-list-row .monaco-icon-label,
-.monaco-host .suggest-widget .monaco-list-row .monaco-icon-label .label-name,
-.monaco-host .suggest-widget .monaco-list-row .monaco-highlighted-label,
-.monaco-host .suggest-widget .monaco-list-row .monaco-highlighted-label span,
-.monaco-host .suggest-widget .monaco-list-row .details-label,
-.monaco-host .suggest-widget .monaco-list-row .label-description,
-.monaco-host .suggest-widget .message {
-  color:var(--academy-suggest-text) !important;
-  -webkit-text-fill-color:currentColor !important;
-  opacity:1;
-  visibility:visible;
-}
-.monaco-host .suggest-widget .monaco-list-row .monaco-highlighted-label .highlight {
-  color:#9ed0ff !important;
-}
-.monaco-host .suggest-widget .monaco-list-row.focused .monaco-highlighted-label .highlight {
-  color:#c6e4ff !important;
-}
 .line-nums {position:absolute;left:0;top:0;bottom:0;width:43px;background:#141b2a;border-right:1px solid #2e3a4e;color:#5f718a;z-index:2;padding:16px 8px 16px 2px;font:12px/23px ui-monospace,Consolas,monospace;text-align:right;white-space:pre;overflow:hidden;pointer-events:none;}
 .code-highlight,.code-input {position:absolute;inset:0;width:100%;height:100%;padding:16px 18px 16px 57px;border:0;margin:0;tab-size:2;white-space:pre;overflow:auto;font:12.5px/23px ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;letter-spacing:0;word-spacing:0;}
 .code-highlight {pointer-events:none;color:#d7e0f1;z-index:0;scrollbar-width:none;}
