@@ -91,41 +91,69 @@ describe('wireframe CSS steps', () => {
   const stage = (number: number) => readFileSync(
     resolve(dirname(fileURLToPath(import.meta.url)), `../src/lessons/od-wireframe-do-strony/etap-${number}.css`), 'utf8',
   );
+  it('uses the same markup for every example, exercise and walkthrough highlight', () => {
+    const html = lessons[76].answerHTML;
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    for (const lesson of lessons.slice(76, 80)) {
+      expect(lesson.starterHTML).toBe(html);
+      expect(lesson.answerHTML).toBe(html);
+      expect(lesson.starterCSS).toBe(lesson.answerCSS);
+      const steps = wireframeCSSSteps(lesson.id, lesson.answerCSS, lessons[lesson.id - 2].answerCSS);
+      for (const step of steps) {
+        expect(doc.querySelector(step.highlight), step.title).not.toBeNull();
+        expect(step.observation, step.title).toBeTruthy();
+      }
+    }
+  });
+
+  it('keeps the dark overrides separate from the editable base palette', () => {
+    const css = stage(3);
+    const final = wireframeCSSSteps(80, css, stage(2)).at(-1);
+    expect(final.code).toContain('@media (prefers-color-scheme: dark)');
+    expect(final.without).not.toContain('prefers-color-scheme');
+    const changed = applyPaletteColors(css, { '--background': '#fafafa' });
+    expect(readPaletteColors(changed)['--background']).toBe('#fafafa');
+    expect(changed.slice(changed.indexOf('@media (prefers-color-scheme')))
+      .toBe(css.slice(css.indexOf('@media (prefers-color-scheme')));
+  });
+
   it('builds the first stylesheet in step order and finishes with the editor stylesheet', () => {
     const css = stage(1);
     const steps = wireframeCSSSteps(78, css);
     expect(steps[0].preview).toContain('--secondary');
-    expect(steps[0].preview).not.toContain('.nav ul');
+    expect(steps[0].preview).not.toContain('header nav ul');
     expect(steps[2].preview).toContain('flex-wrap: wrap');
-    expect(steps[2].preview).not.toContain('.main_content');
+    expect(steps[2].preview).not.toContain('main');
     expect(steps[3].without).toBe(steps[2].preview);
     expect(steps.at(-1).preview).toBe(css);
   });
 
   it('keeps the existing grid and restores changed values in the comparison preview', () => {
-    const step = wireframeCSSSteps(79, stage(2), stage(1)).find(step => step.highlight === '.main_content');
-    expect(step.code).toContain('grid-template-areas: "top_section top_section" "article aside";');
+    const step = wireframeCSSSteps(79, stage(2), stage(1)).find(step => step.highlight === 'main');
+    expect(step.code).toContain('grid-template-areas: "hero hero" "news sidebar";');
     expect(step.code).not.toContain('grid-template-columns');
     expect(step.code).not.toContain('display: grid');
-    expect(step.without).toContain('.main_content {\n  display: grid;');
+    expect(step.without).toContain('main {\n  display: grid;');
     expect(step.without).toContain('grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);');
     expect(step.without).toContain('gap: 16px;');
-    expect(step.without).not.toContain('grid-template-areas: "top_section top_section" "article aside";');
+    expect(step.without).not.toContain('grid-template-areas: "hero hero" "news sidebar";');
   });
 
   it('turns off balanced text while keeping the menu wrapped', () => {
     const steps = wireframeCSSSteps(80, stage(3), stage(2));
-    const menu = steps.find(step => step.highlight === '.nav');
+    const menu = steps.find(step => step.highlight === 'header nav');
     expect(menu.code).toContain('text-wrap: balance');
+    expect(menu.code).toContain('flex-wrap: wrap balance;');
+    expect(menu.without).not.toContain('flex-wrap: wrap balance;');
     expect(menu.without).not.toContain('text-wrap: balance');
     expect(menu.without).toContain('flex-wrap: wrap');
-    expect(menu.without).toContain('.nav a {\n  display: block;');
+    expect(menu.without).toContain('header nav a {\n  display: block;');
     expect(menu.preview).toContain('text-wrap: balance');
     expect(menu.preview).not.toContain('clamp(26px, 4.5vw, 46px)');
     expect(menu.preview).not.toContain('prefers-reduced-motion');
     expect(steps.at(-1).preview).toBe(stage(3));
-    expect(steps.find(step => step.highlight === '.news > article, .aside').code).toBe('');
-    const newsChanges = steps.find(step => step.highlight === '.news').code;
+    expect(steps.find(step => step.highlight === 'article, aside').code).toBe('');
+    const newsChanges = steps.find(step => step.highlight === '#news').code;
     expect(newsChanges).toContain('& > h2');
     expect(newsChanges).not.toContain('font-size: 23px');
   });

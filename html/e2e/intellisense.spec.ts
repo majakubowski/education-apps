@@ -145,7 +145,7 @@ test('accepts native CSS nesting in the final wireframe lesson', async ({ page }
 
   await page.evaluate(() => window.monaco.editor.getModels()
     .find(model => model.getLanguageId() === 'css')
-    .setValue('.nav { @media (max-width: 700px) { & a { color red; } } }'));
+    .setValue('header nav { @media (max-width: 700px) { & a { color red; } } }'));
   await expect(status).toHaveText('⚠ 1 błąd składni');
   expect(await cssMarkers()).toEqual([expect.stringContaining('Brakuje dwukropka')]);
 });

@@ -4,6 +4,7 @@ export interface Theory {
   what: string;
   example: string;
   steps: string[];
+  questions?: [question: string, answer: string][];
   tip: string;
   extra: string;
 }

@@ -151,6 +151,7 @@ export function Academy() {
             <div className="theory-visual" id="theory-visual" hidden></div>
             <div className="theory-tip" id="theory-tip"></div>
             <div className="theory-extra" id="theory-extra"></div>
+            <section id="theory-questions" hidden></section>
             <div className="theory-actions">
               <span className="theory-indicator">
                 Możesz wrócić do teorii w dowolnej chwili.
@@ -171,6 +172,7 @@ export function Academy() {
                 <h3 id="palette-heading">Paleta kolorów</h3>
                 <label htmlFor="palette-choice">Wybierz paletę</label>
                 <select id="palette-choice"></select>
+                <span id="exercise-scheme" hidden></span>
               </div>
               <p>Każda zmienna w <code>:root</code> przechowuje jeden kolor. Na przykład <code>var(--background)</code> pobiera kolor tła strony. Wybór palety zmienia te wartości w edytorze CSS.</p>
               <details>

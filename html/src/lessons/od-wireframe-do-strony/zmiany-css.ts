@@ -118,12 +118,9 @@ export function previewCSSByStep(previousCSS: string, fragments: string[], fullC
       }
       const selectors = selectorsFor(rule.header, parents);
       const retained = selectors.flatMap(selector => {
-        // W etapie 3 etykieta kategorii znalazła się pod selektorem .news.
-        const currentSelector = selector === '.category' && selectorSteps.has(context + '\n.news .category')
-          ? '.news .category' : selector;
-        const selectorStep = selectorSteps.get(context + '\n' + currentSelector);
+        const selectorStep = selectorSteps.get(context + '\n' + selector);
         const declarations = rule.declarations.filter(declaration => {
-          const replacement = declarationSteps.get(declarationKey(context, currentSelector, declaration))
+          const replacement = declarationSteps.get(declarationKey(context, selector, declaration))
             ?? selectorStep ?? mediaSteps.get(context) ?? last;
           return replacement > step;
         });
