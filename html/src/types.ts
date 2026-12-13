@@ -58,6 +58,7 @@ interface LessonContent {
   hints: string[];
   theory: Theory;
   widePreview?: boolean;
+  livePreview?: boolean;
   checkWidths?: number[];
   starterJS?: string;
   answerJS?: string;

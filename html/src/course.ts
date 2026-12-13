@@ -76,6 +76,10 @@ import lesson74 from './lessons/javascript/74-formularz-odczytaj-dane-po-wyslani
 import lesson75 from './lessons/javascript/75-projekt-strona-zapisow-na-zajecia';
 import lesson76 from './lessons/pierwsze-style-css/76-selektory-css-znacznik-klasa-i-id';
 
+import { wireframeLessons } from './lessons/od-wireframe-do-strony/lekcje';
+
+export const wireframeHTMLLessonId = wireframeLessons[0].id;
+
 export const chapters = [
   { name: 'Szkielet strony', short: 'Podstawy HTML', icon: '01' },
   { name: 'Tekst i nagłówki', short: 'Czytelna treść', icon: '02' },
@@ -87,6 +91,7 @@ export const chapters = [
   { name: 'Responsywność i projekt', short: 'Projekt HTML i CSS', icon: '08' },
   { name: 'JavaScript', short: 'Formularz i zmiany na stronie', icon: '09' },
   { name: 'Skróty Emmet', short: 'Szybsze pisanie kodu', icon: '10' },
+  { name: 'Od wireframe do strony', short: 'Projekt Technologie 2026', icon: '11' },
 ];
 
 // Identyfikatory są trwałe. Zapisane postępy i szkice odwołują się do nich.
@@ -167,6 +172,7 @@ export const lessons: Lesson[] = [
   lesson74,
   lesson75,
   lesson76,
+  ...wireframeLessons,
 ];
 export const courseOrder = lessons
   .map((task) => task.id)

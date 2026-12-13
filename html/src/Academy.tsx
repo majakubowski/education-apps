@@ -132,11 +132,12 @@ export function Academy() {
             id="theory-view"
             aria-label="Lekcja teoretyczna"
           >
-            <div className="theory-kicker">
+            <div className="theory-kicker" id="theory-kicker">
               Najpierw zrozum, potem napisz kod
             </div>
             <h2 id="theory-heading" tabIndex={-1}></h2>
             <p className="theory-lead" id="theory-lead"></p>
+            <div id="wireframe-diagram" hidden></div>
             <div className="theory-grid" id="theory-overview">
               <div>
                 <div className="theory-block-title">Przykład kodu</div>
@@ -165,6 +166,24 @@ export function Academy() {
           </section>
           <div id="exercise-view" hidden>
             <div className="editor-context" id="editor-context"></div>
+            <section className="panel palette-panel" id="wireframe-palette" aria-labelledby="palette-heading" hidden>
+              <div className="palette-controls">
+                <h3 id="palette-heading">Paleta kolorów</h3>
+                <label htmlFor="palette-choice">Wybierz paletę</label>
+                <select id="palette-choice"></select>
+              </div>
+              <p>Każda zmienna w <code>:root</code> przechowuje jeden kolor. Na przykład <code>var(--background)</code> pobiera kolor tła strony. Wybór palety zmienia te wartości w edytorze CSS.</p>
+              <details>
+                <summary>Gdzie są używane te kolory?</summary>
+                <ul className="palette-swatches" id="palette-swatches"></ul>
+              </details>
+              <details>
+                <summary>Jak wygenerować paletę w CSS?</summary>
+                <p>Wybierz <strong>Generowana z OKLCH</strong>. Wartość <code>oklch(48% 0.15 295)</code> określa jasność, intensywność barwy i odcień koloru głównego.</p>
+                <p><code>color-mix(in oklab, var(--primary) 18%, white)</code> miesza 18% koloru głównego z 82% bieli. <code>in oklab</code> określa sposób obliczenia mieszanki. Zwiększ udział koloru głównego, aby tło nagłówka dostało mocniejszy odcień.</p>
+                <p>Zmień <code>295</code> na <code>145</code> przy <code>--primary</code> i zobacz, jak razem z kolorem głównym zmienią się tło, przyciski i inne kolory, które od niego zależą.</p>
+              </details>
+            </section>
             <details
               className="exercise-html-example"
               id="exercise-html-example"
@@ -173,7 +192,7 @@ export function Academy() {
               <summary>Pokaż przygotowany HTML</summary>
               <pre className="lab-code" id="exercise-html-code"></pre>
             </details>
-            <div className="intro">
+            <div className="intro" id="exercise-intro">
               <section
                 className="panel task-panel"
                 aria-labelledby="task-label"
@@ -214,8 +233,8 @@ export function Academy() {
               <a href="?lekcja=emmet-html">Emmet — skróty HTML</a>
               <a href="?lekcja=emmet-css">Emmet — skróty CSS</a>
             </nav>
-            <div className="workspace">
-              <section className="panel work-panel" aria-label="Edytor kodu">
+            <div className="workspace" id="exercise-workspace">
+              <section className="panel work-panel" id="editor-panel" aria-label="Edytor kodu">
                 <div className="work-top">
                   <div className="work-heading">⌨ Edytor kodu</div>
                   <div className="tabs" id="tabs">
@@ -274,7 +293,8 @@ export function Academy() {
                       {' '}
                       · Tab = Emmet / wcięcie (Esc zamyka podpowiedzi)
                     </span>{' '}
-                    · Ctrl+Spacja = podpowiedzi · Ctrl+Enter = sprawdź
+                    · Ctrl+Spacja = podpowiedzi
+                    <span id="check-shortcut"> · Ctrl+Enter = sprawdź</span>
                   </span>
                 </div>
               </section>
@@ -284,7 +304,7 @@ export function Academy() {
                 aria-label="Podgląd Twojej strony"
               >
                 <div className="work-top">
-                  <div className="work-heading">◩ Podgląd strony</div>
+                  <div className="work-heading" id="preview-heading">◩ Podgląd strony</div>
                   <div className="preview-controls">
                     <button
                       className="icon-btn active"
@@ -346,7 +366,7 @@ export function Academy() {
               </section>
             </div>
             <div className="action-bar">
-              <div className="action-left">
+              <div className="action-left" id="exercise-actions">
                 <button className="btn btn-primary" id="check-btn">
                   ✓ Sprawdź odpowiedź
                 </button>

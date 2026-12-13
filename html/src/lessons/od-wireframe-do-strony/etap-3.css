@@ -1,0 +1,606 @@
+/* Paleta kolorów */
+
+:root {
+    /* Zieleń na początku gradientu logo. */
+    --logo-green: #386650;
+    /* Oliwkowy kolor w środku gradientu logo. */
+    --logo-olive: #85834b;
+    /* Miedziany kolor na końcu gradientu logo. */
+    --logo-copper: #b46b43;
+    /* Jasne tło całej strony. */
+    --background: #f5f6f2;
+    /* Białe tło kart i jasnych przycisków. */
+    --surface: #ffffff;
+    /* Szałwiowe tło nagłówka, stopki i innych akcentów. */
+    --secondary: #e0e9e5;
+    /* Główny kolor przycisków i akcentów. */
+    --primary: #52766c;
+    /* Ciemny kolor nagłówków i stanów interakcji. */
+    --primary-dark: #304b42;
+    /* Ciepły beż do dekoracyjnych powierzchni. */
+    --accent: #f0e5d8;
+    /* Podstawowy kolor tekstu. */
+    --text: #34454b;
+    /* Kolor obramowań i separatorów. */
+    --border: #b8cec3;
+}
+
+/* Reset i style globalne */
+
+* {
+    /* Wlicza padding i obramowanie do zadanej szerokości i wysokości elementu. */
+    box-sizing: border-box;
+    /* Usuwa domyślne odstępy zewnętrzne przeglądarki. */
+    margin: 0;
+}
+
+body {
+    /* Określa minimalną wysokość, pozwalając elementowi rosnąć wraz z treścią. */
+    min-height: 100dvh;
+    /* Włącza CSS Grid, aby rozmieszczać elementy w wierszach i kolumnach. */
+    display: grid;
+    /* Definiuje wysokości kolejnych wierszy siatki; auto dopasowuje do treści, fr dzieli wolne miejsce. */
+    grid-template-rows: auto 1fr auto;
+    /* Nadaje nazwy obszarom siatki i określa ich rozmieszczenie. */
+    grid-template-areas: "header" "main_content" "footer";
+    /* Wybiera krój pisma; kolejne nazwy są zapasowe, gdy poprzedni krój jest niedostępny. */
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* Ustawia wysokość wiersza tekstu, wpływając na czytelność i odstępy między liniami. */
+    line-height: 1.6;
+    /* Ustawia kolor tekstu. */
+    color: var(--text);
+    /* Ustawia tło elementu. */
+    background: var(--background);
+}
+
+a {
+    /* Dziedziczy kolor tekstu po rodzicu zamiast domyślnego koloru odnośnika. */
+    color: inherit;
+    /* Usuwa domyślne podkreślenie odnośników. */
+    text-decoration: none;
+
+    &:focus-visible {
+        /* Rysuje obrys fokusu bez zmiany rozmiaru elementu, aby ułatwić nawigację klawiaturą. */
+        outline: 3px solid var(--primary);
+        /* Odsuwa obrys fokusu od krawędzi elementu. */
+        outline-offset: 4px;
+    }
+}
+
+h2 {
+    /* Ustawia rozmiar tekstu. */
+    font-size: 17px;
+    /* Reguluje odstępy między literami. */
+    letter-spacing: 1px;
+    /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
+    font-weight: 800;
+}
+
+/* Nagłówek i logo */
+
+.header {
+    /* Przypisuje element do nazwanego obszaru siatki rodzica. */
+    grid-area: header;
+    /* Włącza CSS Grid, aby rozmieszczać elementy w wierszach i kolumnach. */
+    display: grid;
+    /* Nadaje nazwy obszarom siatki i określa ich rozmieszczenie. */
+    grid-template-areas: "logo" "nav";
+    /* Ustawia tło elementu. */
+    background: var(--secondary);
+    /* Ustawia kolor tekstu. */
+    color: var(--primary-dark);
+}
+
+.logo {
+    /* Przypisuje element do nazwanego obszaru siatki rodzica. */
+    grid-area: logo;
+    /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
+    display: flex;
+    /* Centruje elementy wzdłuż głównej osi układu Flexbox. */
+    justify-content: center;
+    /* Centruje elementy w poprzek głównej osi Flexbox. */
+    align-items: center;
+    /* Układa elementy Flexbox pionowo, jeden pod drugim. */
+    flex-direction: column;
+    /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+    padding: 24px 16px;
+    /* Wyrównuje tekst do środka. */
+    text-align: center;
+
+    p:first-child {
+        /* Ustawia rozmiar tekstu. */
+        font-size: 11px;
+        /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
+        font-weight: 600;
+        /* Reguluje odstępy między literami. */
+        letter-spacing: 4px;
+        /* Ustawia kolor tekstu. */
+        color: var(--text);
+    }
+
+    p:last-child {
+        /* Wybiera krój pisma; kolejne nazwy są zapasowe, gdy poprzedni krój jest niedostępny. */
+        font-family: "Arial Black", Arial, sans-serif;
+        /* Skaluje tekst wraz z szerokością ekranu, zachowując podane minimum i maksimum. */
+        font-size: clamp(24px, 5vw, 42px);
+        /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
+        font-weight: 900;
+        /* Reguluje odstępy między literami. */
+        letter-spacing: 2px;
+        /* Ustawia kolor tekstu. */
+        color: var(--primary-dark);
+        /* Tworzy płynne przejście między kolorami palety pod podanym kątem. */
+        background: linear-gradient(100deg,
+            var(--logo-green),
+            var(--logo-olive) 50%,
+            var(--logo-copper)
+        );
+        /* Ogranicza tło do kształtu liter, tworząc gradientowy tekst. */
+        background-clip: text;
+        /* Zapewnia obsługę przycinania tła do liter w przeglądarkach korzystających z prefiksu WebKit. */
+        -webkit-background-clip: text;
+        /* Ustawia przezroczyste wypełnienie liter, aby było widać gradient tła. */
+        -webkit-text-fill-color: transparent;
+        /* Ustawia szerokość i przezroczysty kolor obrysu liter. */
+        -webkit-text-stroke: 0.6px transparent;
+    }
+}
+
+/* Nawigacja */
+
+.nav {
+    /* Przypisuje element do nazwanego obszaru siatki rodzica. */
+    grid-area: nav;
+    /* Ustawia tło elementu. */
+    background: var(--secondary);
+    /* Rysuje poziomą linię oddzielającą obszary strony. */
+    border-top: 1px solid var(--surface);
+
+    a {
+        /* Nadaje odnośnikowi postać bloku, aby cały jego obszar był klikalny. */
+        display: block;
+        /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+        padding: 8px 12px;
+        /* Wyrównuje długości wierszy, gdy napis linku zawija się. */
+        text-wrap: balance;
+    }
+
+    ul {
+        /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
+        display: flex;
+        /* Centruje elementy wzdłuż głównej osi układu Flexbox. */
+        justify-content: center;
+        /* Pozwala elementom menu przechodzić do kolejnego wiersza, gdy brakuje miejsca. */
+        flex-wrap: wrap;
+        /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+        gap: 8px 24px;
+        /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+        padding: 10px 16px;
+        /* Usuwa domyślne punktory listy. */
+        list-style: none;
+    }
+
+    li {
+        /* Ustawia rozmiar tekstu. */
+        font-size: 12px;
+        /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
+        font-weight: 650;
+        /* Reguluje odstępy między literami. */
+        letter-spacing: 1px;
+        /* Ustawia kolor tekstu. */
+        color: var(--text);
+        /* Zaokrągla narożniki elementu. */
+        border-radius: 6px;
+        /* Płynnie animuje wskazane właściwości przez 0,2 sekundy. */
+        transition: background .2s, color .2s;
+
+        &:first-child, &:hover {
+            /* Ustawia tło elementu. */
+            background: var(--surface);
+            /* Ustawia kolor tekstu. */
+            color: var(--primary-dark);
+        }
+    }
+
+}
+
+/* Układ główny */
+
+.main_content {
+    /* Przypisuje element do nazwanego obszaru siatki rodzica. */
+    grid-area: main_content;
+    /* Włącza CSS Grid, aby rozmieszczać elementy w wierszach i kolumnach. */
+    display: grid;
+    /* Definiuje szerokości kolumn; fr dzieli wolne miejsce proporcjonalnie, minmax zapobiega wymuszaniu szerokości przez treść. */
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    /* Definiuje wysokości kolejnych wierszy siatki; auto dopasowuje do treści, fr dzieli wolne miejsce. */
+    grid-template-rows: auto 1fr;
+    /* Nadaje nazwy obszarom siatki i określa ich rozmieszczenie. */
+    grid-template-areas: "top_section top_section" "article aside";
+    /* Wyrównuje elementy siatki do początku ich obszarów, bez rozciągania na wysokość. */
+    align-items: start;
+    /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+    gap: 24px;
+    /* Ustawia szerokość elementu względem dostępnego miejsca. */
+    width: 100%;
+    /* Ogranicza maksymalną szerokość, aby treść nie rozciągała się nadmiernie. */
+    max-width: 1200px;
+    /* Zeruje odstępy pionowe i centruje kontener poziomo. */
+    margin: 0 auto;
+    /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+    padding: 28px 24px 40px;
+}
+
+/* Przyciski */
+
+.button {
+    /* Pozwala nadać odnośnikowi odstępy i wygląd przycisku bez rozciągania na całą szerokość. */
+    display: inline-block;
+    /* Zaokrągla narożniki elementu. */
+    border-radius: 8px;
+    /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+    padding: 12px 20px;
+    /* Ustawia tło elementu. */
+    background: var(--primary);
+    /* Ustawia kolor tekstu. */
+    color: var(--surface);
+    /* Dziedziczy właściwości czcionki po rodzicu przed ustawieniem własnego rozmiaru i grubości. */
+    font: inherit;
+    /* Ustawia rozmiar tekstu. */
+    font-size: 12px;
+    /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
+    font-weight: 750;
+    /* Reguluje odstępy między literami. */
+    letter-spacing: .5px;
+    /* Pokazuje kursor dłoni, sygnalizując możliwość kliknięcia. */
+    cursor: pointer;
+    /* Płynnie animuje wskazane właściwości przez 0,2 sekundy. */
+    transition: background .2s, transform .2s;
+
+    &:hover {
+        /* Ustawia tło elementu. */
+        background: var(--primary-dark);
+        /* Unosi przycisk o 2 piksele po najechaniu. */
+        transform: translateY(-2px);
+    }
+}
+
+/* Sekcja powitalna */
+
+.top_section {
+    /* Przypisuje element do nazwanego obszaru siatki rodzica. */
+    grid-area: top_section;
+    /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
+    display: flex;
+    /* Układa elementy Flexbox pionowo, jeden pod drugim. */
+    flex-direction: column;
+    /* Wyrównuje elementy do początku osi poprzecznej Flexbox, bez rozciągania. */
+    align-items: flex-start;
+    /* Centruje elementy wzdłuż głównej osi układu Flexbox. */
+    justify-content: center;
+    /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+    gap: 16px;
+    /* Określa minimalną wysokość, pozwalając elementowi rosnąć wraz z treścią. */
+    min-height: 290px;
+    /* Skaluje odstęp wewnętrzny wraz z ekranem w granicach minimum i maksimum. */
+    padding: clamp(28px, 5vw, 64px);
+    /* Ustawia kolor tekstu. */
+    color: var(--primary-dark);
+    /* Tworzy płynne przejście między kolorami palety pod podanym kątem. */
+    background: linear-gradient(120deg, var(--secondary), var(--accent));
+    /* Zaokrągla narożniki elementu. */
+    border-radius: 20px;
+
+    h1 {
+        /* Ogranicza maksymalną szerokość, aby treść nie rozciągała się nadmiernie. */
+        max-width: 700px;
+        /* Skaluje tekst wraz z szerokością ekranu, zachowując podane minimum i maksimum. */
+        font-size: clamp(26px, 4.5vw, 46px);
+        /* Ustawia wysokość wiersza tekstu, wpływając na czytelność i odstępy między liniami. */
+        line-height: 1.15;
+        /* Reguluje odstępy między literami. */
+        letter-spacing: -1px;
+    }
+
+    p {
+        /* Ustawia kolor tekstu. */
+        color: var(--text);
+        /* Skaluje tekst wraz z szerokością ekranu, zachowując podane minimum i maksimum. */
+        font-size: clamp(16px, 2vw, 20px);
+    }
+
+    .button {
+        /* Dodaje odstęp nad elementem. */
+        margin-top: 8px;
+        /* Ustawia tło elementu. */
+        background: var(--surface);
+        /* Ustawia kolor tekstu. */
+        color: var(--primary-dark);
+
+        &:hover {
+            /* Ustawia tło elementu. */
+            background: var(--surface);
+        }
+    }
+}
+
+/* Wspólne style kart */
+
+.news > article, .aside {
+    /* Ustawia tło elementu. */
+    background: var(--surface);
+    /* Rysuje cienkie obramowanie oddzielające kartę od tła. */
+    border: 1px solid var(--border);
+    /* Zaokrągla narożniki elementu. */
+    border-radius: 14px;
+    /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+    padding: 24px;
+}
+
+/* Aktualności */
+
+.news {
+    /* Przypisuje element do nazwanego obszaru siatki rodzica. */
+    grid-area: article;
+    /* Włącza CSS Grid, aby rozmieszczać elementy w wierszach i kolumnach. */
+    display: grid;
+    /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+    gap: 16px;
+
+    & > h2 {
+        /* Odsuwa treść od lewej krawędzi. */
+        padding-left: 12px;
+        /* Dodaje pionową linię po lewej stronie jako akcent dekoracyjny. */
+        border-left: 4px solid var(--primary);
+    }
+
+    & > article {
+        /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
+        display: flex;
+        /* Układa elementy Flexbox pionowo, jeden pod drugim. */
+        flex-direction: column;
+        /* Wyrównuje elementy do początku osi poprzecznej Flexbox, bez rozciągania. */
+        align-items: flex-start;
+        /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+        gap: 10px;
+    }
+
+    article header {
+        /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
+        display: flex;
+        /* Układa elementy Flexbox pionowo, jeden pod drugim. */
+        flex-direction: column;
+        /* Wyrównuje elementy do początku osi poprzecznej Flexbox, bez rozciągania. */
+        align-items: flex-start;
+        /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+        gap: 10px;
+    }
+
+    .category {
+        /* Ustawia kolor tekstu. */
+        color: var(--primary);
+        /* Ustawia tło elementu. */
+        background: var(--secondary);
+        /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+        padding: 4px 10px;
+        /* Zaokrągla narożniki elementu. */
+        border-radius: 5px;
+        /* Ustawia rozmiar tekstu. */
+        font-size: 11px;
+        /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
+        font-weight: 750;
+        /* Reguluje odstępy między literami. */
+        letter-spacing: .7px;
+    }
+
+    h3 {
+        /* Ustawia rozmiar tekstu. */
+        font-size: 23px;
+        /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
+        font-weight: 750;
+        /* Ustawia wysokość wiersza tekstu, wpływając na czytelność i odstępy między liniami. */
+        line-height: 1.3;
+    }
+
+    .button {
+        /* Dodaje odstęp nad elementem. */
+        margin-top: 6px;
+    }
+}
+
+/* Panel boczny */
+
+.aside {
+    /* Przypisuje element do nazwanego obszaru siatki rodzica. */
+    grid-area: aside;
+    /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
+    display: flex;
+    /* Układa elementy Flexbox pionowo, jeden pod drugim. */
+    flex-direction: column;
+    /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+    gap: 24px;
+
+    h2 {
+        /* Dodaje odstęp pod elementem. */
+        margin-bottom: 14px;
+    }
+
+    ul {
+        /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+        padding: 0;
+        /* Usuwa domyślne punktory listy. */
+        list-style: none;
+    }
+
+    li {
+        /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+        padding: 12px 0;
+        /* Oddziela pozycje listy cienką linią. */
+        border-bottom: 1px solid var(--border);
+
+        &::before {
+            /* Wstawia dekoracyjną strzałkę przed pozycją listy bez zmiany HTML. */
+            content: "›";
+            /* Dodaje odstęp między dekoracyjnym symbolem a tekstem. */
+            margin-right: 12px;
+            /* Ustawia kolor tekstu. */
+            color: var(--primary);
+            /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
+            font-weight: bold;
+        }
+
+        &:last-child {
+            /* Usuwa separator pod ostatnią pozycją listy. */
+            border-bottom: 0;
+        }
+    }
+
+}
+
+.curiosity {
+    /* Ustanawia punkt odniesienia dla pozycjonowania pseudoelementu. */
+    position: relative;
+    /* Dodaje odstęp nad elementem. */
+    margin-top: 25px;
+    /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+    padding: 18px;
+    /* Ustawia tło elementu. */
+    background: var(--accent);
+    /* Dodaje pionową linię po lewej stronie jako akcent dekoracyjny. */
+    border-left: 3px solid var(--border);
+    /* Zaokrągla narożniki elementu. */
+    border-radius: 8px;
+
+    &::before {
+        /* Tworzy pusty pseudoelement, na którym można narysować dekoracyjną linię. */
+        content: "";
+        /* Pozycjonuje dekorację względem najbliższego pozycjonowanego rodzica, poza normalnym układem. */
+        position: absolute;
+        /* Przesuwa dekoracyjną linię powyżej górnej krawędzi kontenera. */
+        top: -25px;
+        /* Wyrównuje początek linii z lewym obramowaniem kontenera. */
+        left: -3px;
+        /* Dociąga prawy koniec linii do prawej krawędzi kontenera. */
+        right: 0;
+        /* Rysuje poziomą linię oddzielającą obszary strony. */
+        border-top: 1px solid var(--border);
+    }
+}
+
+/* Stopka */
+
+.footer {
+    /* Przypisuje element do nazwanego obszaru siatki rodzica. */
+    grid-area: footer;
+    /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
+    display: flex;
+    /* Układa elementy Flexbox pionowo, jeden pod drugim. */
+    flex-direction: column;
+    /* Centruje elementy wzdłuż głównej osi układu Flexbox. */
+    justify-content: center;
+    /* Centruje elementy w poprzek głównej osi Flexbox. */
+    align-items: center;
+    /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+    gap: 12px;
+    /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+    padding: 28px 16px;
+    /* Ustawia tło elementu. */
+    background: var(--secondary);
+    /* Wyrównuje tekst do środka. */
+    text-align: center;
+    /* Ustawia rozmiar tekstu. */
+    font-size: 13px;
+
+    small {
+     /* Zachowuje rozmiar tekstu rodzica zamiast domyślnego pomniejszenia small. */
+     font-size: inherit;
+    }
+
+    address {
+     /* Wyłącza domyślną kursywę znacznika address. */
+     font-style: normal;
+    }
+}
+
+.footer_title {
+    /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
+    font-weight: 700;
+    /* Ustawia kolor tekstu. */
+    color: var(--primary-dark);
+    /* Ustawia rozmiar tekstu. */
+    font-size: 14px;
+    /* Reguluje odstępy między literami. */
+    letter-spacing: 2px;
+}
+
+.signature {
+    /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
+    display: flex;
+    /* Układa elementy Flexbox pionowo, jeden pod drugim. */
+    flex-direction: column;
+    /* Centruje elementy w poprzek głównej osi Flexbox. */
+    align-items: center;
+    /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+    gap: 4px;
+}
+
+.footer a:hover, .aside a:hover {
+ /* Podkreśla odnośnik po najechaniu, sygnalizując jego interaktywność. */
+ text-decoration: underline;
+}
+
+/* Responsywność */
+/* Na ekranach do 700 px układ przechodzi na jedną kolumnę. */
+@media (max-width: 700px) {
+    .main_content {
+        /* Definiuje szerokości kolumn; fr dzieli wolne miejsce proporcjonalnie, minmax zapobiega wymuszaniu szerokości przez treść. */
+        grid-template-columns: minmax(0, 1fr);
+        /* Definiuje wysokości kolejnych wierszy siatki; auto dopasowuje do treści, fr dzieli wolne miejsce. */
+        grid-template-rows: auto auto auto;
+        /* Nadaje nazwy obszarom siatki i określa ich rozmieszczenie. */
+        grid-template-areas: "top_section" "article" "aside";
+        /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+        padding: 16px 14px 28px;
+        /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+        gap: 20px;
+    }
+
+    .nav {
+        ul {
+            /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+            gap: 2px 6px;
+        }
+
+        li {
+            /* Ustawia rozmiar tekstu. */
+            font-size: 11px;
+        }
+
+        a {
+            /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+            padding: 8px;
+        }
+    }
+
+    .top_section {
+        /* Określa minimalną wysokość, pozwalając elementowi rosnąć wraz z treścią. */
+        min-height: 250px; border-radius: 14px;
+    }
+    .news > article, .aside {
+        /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+        padding: 20px;
+    }
+}
+
+/* Dostępność */
+/* Respektuje systemową preferencję ograniczenia animacji. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        /* Wyłącza animowane przejścia dla osób preferujących ograniczony ruch; important wymusza tę regułę. */
+        transition: none !important;
+    }
+    .button:hover {
+        /* Wyłącza przesunięcie przycisku dla osób preferujących ograniczony ruch. */
+        transform: none;
+    }
+}

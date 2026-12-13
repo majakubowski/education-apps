@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { chapters, courseOrder, lessonPosition, lessons } from '../src/course';
+import { applyPaletteColors, readPaletteColors, wireframePalettes } from '../src/lessons/od-wireframe-do-strony/palety';
+import { wireframeCSSSteps } from '../src/lessons/od-wireframe-do-strony/kroki-css';
 import { C, signupChecks } from '../src/lessons/checks';
 import type { JavaScriptPreview } from '../src/types';
 
@@ -20,7 +25,8 @@ describe('course registry', () => {
     expect(lessonPosition(66)).toBe(7);
     for (const lesson of lessons) {
       expect(lesson.theory.what.trim()).not.toBe('');
-      expect(lesson.checks.length).toBeGreaterThan(0);
+      if (lesson.livePreview) expect(lesson.checks).toEqual([]);
+      else expect(lesson.checks.length).toBeGreaterThan(0);
       expect(lessonPosition(lesson.id)).toBeGreaterThan(0);
     }
   });
@@ -78,5 +84,60 @@ describe('grading rules', () => {
     expect(signupChecks.every((check) => check.run(preview, {}))).toBe(true);
     preview.runs[0].prevented = false;
     expect(signupChecks.every((check) => check.run(preview, {}))).toBe(false);
+  });
+});
+
+describe('wireframe CSS steps', () => {
+  const stage = (number: number) => readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), `../src/lessons/od-wireframe-do-strony/etap-${number}.css`), 'utf8',
+  );
+  it('builds the first stylesheet in step order and finishes with the editor stylesheet', () => {
+    const css = stage(1);
+    const steps = wireframeCSSSteps(78, css);
+    expect(steps[0].preview).toContain('--secondary');
+    expect(steps[0].preview).not.toContain('.nav ul');
+    expect(steps[2].preview).toContain('flex-wrap: wrap');
+    expect(steps[2].preview).not.toContain('.main_content');
+    expect(steps[3].without).toBe(steps[2].preview);
+    expect(steps.at(-1).preview).toBe(css);
+  });
+
+  it('keeps the existing grid and restores changed values in the comparison preview', () => {
+    const step = wireframeCSSSteps(79, stage(2), stage(1)).find(step => step.highlight === '.main_content');
+    expect(step.code).toContain('grid-template-areas: "top_section top_section" "article aside";');
+    expect(step.code).not.toContain('grid-template-columns');
+    expect(step.code).not.toContain('display: grid');
+    expect(step.without).toContain('.main_content {\n  display: grid;');
+    expect(step.without).toContain('grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);');
+    expect(step.without).toContain('gap: 16px;');
+    expect(step.without).not.toContain('grid-template-areas: "top_section top_section" "article aside";');
+  });
+
+  it('turns off balanced text while keeping the menu wrapped', () => {
+    const steps = wireframeCSSSteps(80, stage(3), stage(2));
+    const menu = steps.find(step => step.highlight === '.nav');
+    expect(menu.code).toContain('text-wrap: balance');
+    expect(menu.without).not.toContain('text-wrap: balance');
+    expect(menu.without).toContain('flex-wrap: wrap');
+    expect(menu.without).toContain('.nav a {\n  display: block;');
+    expect(menu.preview).toContain('text-wrap: balance');
+    expect(menu.preview).not.toContain('clamp(26px, 4.5vw, 46px)');
+    expect(menu.preview).not.toContain('prefers-reduced-motion');
+    expect(steps.at(-1).preview).toBe(stage(3));
+    expect(steps.find(step => step.highlight === '.news > article, .aside').code).toBe('');
+    const newsChanges = steps.find(step => step.highlight === '.news').code;
+    expect(newsChanges).toContain('& > h2');
+    expect(newsChanges).not.toContain('font-size: 23px');
+  });
+});
+
+describe('wireframe exercise palettes', () => {
+  it('updates palette colors while preserving other rules and variables', () => {
+    const css = ':root { --other: 1rem; /* tło */ --background: #fff; }\nbody { padding: var(--other); }';
+    const palette = wireframePalettes[3].colors;
+    const updated = applyPaletteColors(css, { '--background': palette['--background'], '--text': palette['--text'] });
+    expect(readPaletteColors(updated)).toEqual({ '--background': palette['--background'], '--text': palette['--text'] });
+    expect(updated).toContain('--other: 1rem;');
+    expect(updated).toContain('body { padding: var(--other); }');
   });
 });
