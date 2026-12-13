@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 import type { Lesson } from '../src/types';
 
 // Load the registry through Vite so lesson assets imported with ?raw are available.
-const vite = await createServer({ configFile: false, server: { middlewareMode: true, watch: null, ws: false } });
+const vite = await createServer({ configFile: false, cacheDir: 'node_modules/.vite-exercises', server: { middlewareMode: true, watch: null, ws: false } });
 let exercises: Lesson[];
 try {
   const { lessons } = await vite.ssrLoadModule('/src/course.ts') as typeof import('../src/course');

@@ -4,9 +4,9 @@
     /* Zieleń na początku gradientu logo. */
     --logo-green: #386650;
     /* Oliwkowy kolor w środku gradientu logo. */
-    --logo-olive: #85834b;
+    --logo-olive: #656431;
     /* Miedziany kolor na końcu gradientu logo. */
-    --logo-copper: #b46b43;
+    --logo-copper: #934f2c;
     /* Jasne tło całej strony. */
     --background: #f5f6f2;
     /* Białe tło kart i jasnych przycisków. */
@@ -14,7 +14,7 @@
     /* Szałwiowe tło nagłówka, stopki i innych akcentów. */
     --secondary: #e0e9e5;
     /* Główny kolor przycisków i akcentów. */
-    --primary: #52766c;
+    --primary: #406459;
     /* Ciemny kolor nagłówków i stanów interakcji. */
     --primary-dark: #304b42;
     /* Ciepły beż do dekoracyjnych powierzchni. */
@@ -34,6 +34,10 @@
     margin: 0;
 }
 
+.logo, header nav, #home h1, h2, article header p, .button, footer > p {
+    text-transform: uppercase; /* Zmienia wygląd liter bez zmiany tekstu w HTML. */
+}
+
 body {
     /* Określa minimalną wysokość, pozwalając elementowi rosnąć wraz z treścią. */
     min-height: 100dvh;
@@ -42,7 +46,7 @@ body {
     /* Definiuje wysokości kolejnych wierszy siatki; auto dopasowuje do treści, fr dzieli wolne miejsce. */
     grid-template-rows: auto 1fr auto;
     /* Nadaje nazwy obszarom siatki i określa ich rozmieszczenie. */
-    grid-template-areas: "header" "main_content" "footer";
+    grid-template-areas: "header" "main" "footer";
     /* Wybiera krój pisma; kolejne nazwy są zapasowe, gdy poprzedni krój jest niedostępny. */
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     /* Ustawia wysokość wiersza tekstu, wpływając na czytelność i odstępy między liniami. */
@@ -78,7 +82,7 @@ h2 {
 
 /* Nagłówek i logo */
 
-.header {
+body > header {
     /* Przypisuje element do nazwanego obszaru siatki rodzica. */
     grid-area: header;
     /* Włącza CSS Grid, aby rozmieszczać elementy w wierszach i kolumnach. */
@@ -107,7 +111,7 @@ h2 {
     /* Wyrównuje tekst do środka. */
     text-align: center;
 
-    p:first-child {
+    .logo-label {
         /* Ustawia rozmiar tekstu. */
         font-size: 11px;
         /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
@@ -118,7 +122,7 @@ h2 {
         color: var(--text);
     }
 
-    p:last-child {
+    .logo-name {
         /* Wybiera krój pisma; kolejne nazwy są zapasowe, gdy poprzedni krój jest niedostępny. */
         font-family: "Arial Black", Arial, sans-serif;
         /* Skaluje tekst wraz z szerokością ekranu, zachowując podane minimum i maksimum. */
@@ -148,7 +152,7 @@ h2 {
 
 /* Nawigacja */
 
-.nav {
+header nav {
     /* Przypisuje element do nazwanego obszaru siatki rodzica. */
     grid-area: nav;
     /* Ustawia tło elementu. */
@@ -163,6 +167,17 @@ h2 {
         padding: 8px 12px;
         /* Wyrównuje długości wierszy, gdy napis linku zawija się. */
         text-wrap: balance;
+        /* Zaokrągla narożniki elementu. */
+        border-radius: 6px;
+        /* Płynnie animuje wskazane właściwości przez 0,2 sekundy. */
+        transition: background .2s, color .2s;
+
+        &[aria-current="page"], &:hover {
+            /* Ustawia tło elementu. */
+            background: var(--surface);
+            /* Ustawia kolor tekstu. */
+            color: var(--primary-dark);
+        }
     }
 
     ul {
@@ -172,6 +187,8 @@ h2 {
         justify-content: center;
         /* Pozwala elementom menu przechodzić do kolejnego wiersza, gdy brakuje miejsca. */
         flex-wrap: wrap;
+        /* Wyrównuje zajętą szerokość rzędów menu w obsługujących to przeglądarkach. */
+        flex-wrap: wrap balance;
         /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
         gap: 8px 24px;
         /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
@@ -189,26 +206,15 @@ h2 {
         letter-spacing: 1px;
         /* Ustawia kolor tekstu. */
         color: var(--text);
-        /* Zaokrągla narożniki elementu. */
-        border-radius: 6px;
-        /* Płynnie animuje wskazane właściwości przez 0,2 sekundy. */
-        transition: background .2s, color .2s;
-
-        &:first-child, &:hover {
-            /* Ustawia tło elementu. */
-            background: var(--surface);
-            /* Ustawia kolor tekstu. */
-            color: var(--primary-dark);
-        }
     }
 
 }
 
 /* Układ główny */
 
-.main_content {
+main {
     /* Przypisuje element do nazwanego obszaru siatki rodzica. */
-    grid-area: main_content;
+    grid-area: main;
     /* Włącza CSS Grid, aby rozmieszczać elementy w wierszach i kolumnach. */
     display: grid;
     /* Definiuje szerokości kolumn; fr dzieli wolne miejsce proporcjonalnie, minmax zapobiega wymuszaniu szerokości przez treść. */
@@ -216,7 +222,7 @@ h2 {
     /* Definiuje wysokości kolejnych wierszy siatki; auto dopasowuje do treści, fr dzieli wolne miejsce. */
     grid-template-rows: auto 1fr;
     /* Nadaje nazwy obszarom siatki i określa ich rozmieszczenie. */
-    grid-template-areas: "top_section top_section" "article aside";
+    grid-template-areas: "hero hero" "news sidebar";
     /* Wyrównuje elementy siatki do początku ich obszarów, bez rozciągania na wysokość. */
     align-items: start;
     /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
@@ -267,9 +273,9 @@ h2 {
 
 /* Sekcja powitalna */
 
-.top_section {
+#home {
     /* Przypisuje element do nazwanego obszaru siatki rodzica. */
-    grid-area: top_section;
+    grid-area: hero;
     /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
     display: flex;
     /* Układa elementy Flexbox pionowo, jeden pod drugim. */
@@ -326,7 +332,7 @@ h2 {
 
 /* Wspólne style kart */
 
-.news > article, .aside {
+article, aside {
     /* Ustawia tło elementu. */
     background: var(--surface);
     /* Rysuje cienkie obramowanie oddzielające kartę od tła. */
@@ -339,9 +345,9 @@ h2 {
 
 /* Aktualności */
 
-.news {
+#news {
     /* Przypisuje element do nazwanego obszaru siatki rodzica. */
-    grid-area: article;
+    grid-area: news;
     /* Włącza CSS Grid, aby rozmieszczać elementy w wierszach i kolumnach. */
     display: grid;
     /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
@@ -376,7 +382,7 @@ h2 {
         gap: 10px;
     }
 
-    .category {
+    article header p {
         /* Ustawia kolor tekstu. */
         color: var(--primary);
         /* Ustawia tło elementu. */
@@ -410,9 +416,9 @@ h2 {
 
 /* Panel boczny */
 
-.aside {
+aside {
     /* Przypisuje element do nazwanego obszaru siatki rodzica. */
-    grid-area: aside;
+    grid-area: sidebar;
     /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
     display: flex;
     /* Układa elementy Flexbox pionowo, jeden pod drugim. */
@@ -455,41 +461,40 @@ h2 {
         }
     }
 
-}
+    section {
+        /* Ustanawia punkt odniesienia dla pozycjonowania pseudoelementu. */
+        position: relative;
+        /* Dodaje odstęp nad elementem. */
+        margin-top: 25px;
+        /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
+        padding: 18px;
+        /* Ustawia tło elementu. */
+        background: var(--accent);
+        /* Dodaje pionową linię po lewej stronie jako akcent dekoracyjny. */
+        border-left: 3px solid var(--border);
+        /* Zaokrągla narożniki elementu. */
+        border-radius: 8px;
 
-.curiosity {
-    /* Ustanawia punkt odniesienia dla pozycjonowania pseudoelementu. */
-    position: relative;
-    /* Dodaje odstęp nad elementem. */
-    margin-top: 25px;
-    /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
-    padding: 18px;
-    /* Ustawia tło elementu. */
-    background: var(--accent);
-    /* Dodaje pionową linię po lewej stronie jako akcent dekoracyjny. */
-    border-left: 3px solid var(--border);
-    /* Zaokrągla narożniki elementu. */
-    border-radius: 8px;
-
-    &::before {
-        /* Tworzy pusty pseudoelement, na którym można narysować dekoracyjną linię. */
-        content: "";
-        /* Pozycjonuje dekorację względem najbliższego pozycjonowanego rodzica, poza normalnym układem. */
-        position: absolute;
-        /* Przesuwa dekoracyjną linię powyżej górnej krawędzi kontenera. */
-        top: -25px;
-        /* Wyrównuje początek linii z lewym obramowaniem kontenera. */
-        left: -3px;
-        /* Dociąga prawy koniec linii do prawej krawędzi kontenera. */
-        right: 0;
-        /* Rysuje poziomą linię oddzielającą obszary strony. */
-        border-top: 1px solid var(--border);
+        &::before {
+            /* Tworzy pusty pseudoelement, na którym można narysować dekoracyjną linię. */
+            content: "";
+            /* Pozycjonuje dekorację względem najbliższego pozycjonowanego rodzica, poza normalnym układem. */
+            position: absolute;
+            /* Przesuwa dekoracyjną linię powyżej górnej krawędzi kontenera. */
+            top: -25px;
+            /* Wyrównuje początek linii z lewym obramowaniem kontenera. */
+            left: -3px;
+            /* Dociąga prawy koniec linii do prawej krawędzi kontenera. */
+            right: 0;
+            /* Rysuje poziomą linię oddzielającą obszary strony. */
+            border-top: 1px solid var(--border);
+        }
     }
 }
 
 /* Stopka */
 
-.footer {
+footer {
     /* Przypisuje element do nazwanego obszaru siatki rodzica. */
     grid-area: footer;
     /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
@@ -512,60 +517,60 @@ h2 {
     font-size: 13px;
 
     small {
-     /* Zachowuje rozmiar tekstu rodzica zamiast domyślnego pomniejszenia small. */
-     font-size: inherit;
+        /* Zachowuje rozmiar tekstu rodzica zamiast domyślnego pomniejszenia small. */
+        font-size: inherit;
     }
 
     address {
-     /* Wyłącza domyślną kursywę znacznika address. */
-     font-style: normal;
+        /* Wyłącza domyślną kursywę znacznika address. */
+        font-style: normal;
+    }
+
+    & > p {
+        /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
+        font-weight: 700;
+        /* Ustawia kolor tekstu. */
+        color: var(--primary-dark);
+        /* Ustawia rozmiar tekstu. */
+        font-size: 14px;
+        /* Reguluje odstępy między literami. */
+        letter-spacing: 2px;
+    }
+
+    div {
+        /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
+        display: flex;
+        /* Układa elementy Flexbox pionowo, jeden pod drugim. */
+        flex-direction: column;
+        /* Centruje elementy w poprzek głównej osi Flexbox. */
+        align-items: center;
+        /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
+        gap: 4px;
     }
 }
 
-.footer_title {
-    /* Ustawia grubość pisma; większa wartość oznacza mocniejsze wyróżnienie. */
-    font-weight: 700;
-    /* Ustawia kolor tekstu. */
-    color: var(--primary-dark);
-    /* Ustawia rozmiar tekstu. */
-    font-size: 14px;
-    /* Reguluje odstępy między literami. */
-    letter-spacing: 2px;
-}
-
-.signature {
-    /* Włącza Flexbox, aby łatwo układać i wyrównywać elementy w jednej osi. */
-    display: flex;
-    /* Układa elementy Flexbox pionowo, jeden pod drugim. */
-    flex-direction: column;
-    /* Centruje elementy w poprzek głównej osi Flexbox. */
-    align-items: center;
-    /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
-    gap: 4px;
-}
-
-.footer a:hover, .aside a:hover {
+footer a:hover, aside a:hover {
  /* Podkreśla odnośnik po najechaniu, sygnalizując jego interaktywność. */
- text-decoration: underline;
+    text-decoration: underline;
 }
 
 /* Responsywność */
 /* Na ekranach do 700 px układ przechodzi na jedną kolumnę. */
 @media (max-width: 700px) {
-    .main_content {
+    main {
         /* Definiuje szerokości kolumn; fr dzieli wolne miejsce proporcjonalnie, minmax zapobiega wymuszaniu szerokości przez treść. */
         grid-template-columns: minmax(0, 1fr);
         /* Definiuje wysokości kolejnych wierszy siatki; auto dopasowuje do treści, fr dzieli wolne miejsce. */
         grid-template-rows: auto auto auto;
         /* Nadaje nazwy obszarom siatki i określa ich rozmieszczenie. */
-        grid-template-areas: "top_section" "article" "aside";
+        grid-template-areas: "hero" "news" "sidebar";
         /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
         padding: 16px 14px 28px;
         /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
         gap: 20px;
     }
 
-    .nav {
+    header nav {
         ul {
             /* Ustawia odstęp między elementami układu Grid lub Flexbox. */
             gap: 2px 6px;
@@ -582,11 +587,11 @@ h2 {
         }
     }
 
-    .top_section {
+    #home {
         /* Określa minimalną wysokość, pozwalając elementowi rosnąć wraz z treścią. */
         min-height: 250px; border-radius: 14px;
     }
-    .news > article, .aside {
+    article, aside {
         /* Ustawia odstęp wewnętrzny między treścią a krawędzią elementu. */
         padding: 20px;
     }
@@ -602,5 +607,23 @@ h2 {
     .button:hover {
         /* Wyłącza przesunięcie przycisku dla osób preferujących ograniczony ruch. */
         transform: none;
+    }
+}
+
+/* Nadpisujemy kolory na body. Potomkowie dziedziczą je w obu schematach. */
+@media (prefers-color-scheme: dark) {
+    body {
+        color-scheme: dark;
+        --background: #101917;
+        --surface: #192824;
+        --secondary: #233832;
+        --accent: #392f26;
+        --text: #ebf4ef;
+        --primary: #94dbc2;
+        --primary-dark: #cef5df;
+        --border: #637f76;
+        --logo-green: #94e5bd;
+        --logo-olive: #e4dd91;
+        --logo-copper: #ffba8d;
     }
 }

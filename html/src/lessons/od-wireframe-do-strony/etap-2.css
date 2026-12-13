@@ -16,6 +16,10 @@
     margin: 0; /* Usuwa domyślne marginesy. */
 }
 
+.logo, header nav, #home h1, h2, article header p, .button, footer > p {
+    text-transform: uppercase; /* Zmienia wygląd liter bez zmiany tekstu w HTML. */
+}
+
 body {
     min-height: 100dvh; /* Wypełnia widoczną wysokość ekranu. */
     display: grid; /* Buduje główny układ. */
@@ -29,11 +33,11 @@ body {
 a {
     color: inherit; /* Odnośniki dziedziczą kolor. */
     text-decoration: none; /* Usuwa domyślne podkreślenie. */
-}
 
-a:focus-visible {
-    outline: 3px solid var(--primary); /* Wskazuje fokus klawiatury. */
-    outline-offset: 4px; /* Odsuwa obrys od elementu. */
+    &:focus-visible {
+        outline: 3px solid var(--primary); /* Wskazuje fokus klawiatury. */
+        outline-offset: 4px; /* Odsuwa obrys od elementu. */
+    }
 }
 
 h2 {
@@ -43,60 +47,62 @@ h2 {
 }
 
 /* Nagłówek i logo. */
-.header {
+body > header {
     background: var(--secondary); /* Nadaje wspólny kolor nagłówka. */
     color: var(--primary-dark); /* Zapewnia ciemny tekst. */
 }
 
 .logo {
+    display: block;
     padding: 24px 16px; /* Dodaje przestrzeń wokół logo. */
     text-align: center; /* Centruje oba akapity. */
+
+    .logo-label {
+        font-size: 11px; /* Opis logo jest mniej ważny niż nazwa. */
+        letter-spacing: 4px; /* Nadaje opisowi lekkości. */
+    }
+
+    .logo-name {
+        display: block; /* Nazwa zaczyna się w osobnym wierszu. */
+        font-size: 32px; /* Wyróżnia nazwę strony. */
+        font-weight: 900; /* Nadaje nazwie mocny wygląd. */
+        letter-spacing: 2px; /* Rozsuwa litery logo. */
+    }
 }
 
-.logo p:first-child {
-    font-size: 11px; /* Opis logo jest mniej ważny niż nazwa. */
-    letter-spacing: 4px; /* Nadaje opisowi lekkości. */
-}
-
-.logo p:last-child {
-    font-size: 32px; /* Wyróżnia nazwę strony. */
-    font-weight: 900; /* Nadaje nazwie mocny wygląd. */
-    letter-spacing: 2px; /* Rozsuwa litery logo. */
-}
-
-.nav {
+header nav {
     border-top: 1px solid var(--surface); /* Oddziela menu od logo. */
-}
 
-.nav ul {
-    display: flex; /* Układa pozycje w rzędzie. */
-    flex-wrap: wrap; /* Zawija menu na telefonie. */
-    justify-content: center; /* Centruje pozycje. */
-    gap: 8px 24px; /* Ustawia odstępy pionowe i poziome. */
-    padding: 10px 16px; /* Odsuwa menu od krawędzi. */
-    list-style: none; /* Ukrywa punktory. */
-}
+    ul {
+        display: flex; /* Układa pozycje w rzędzie. */
+        flex-wrap: wrap; /* Zawija menu na telefonie. */
+        justify-content: center; /* Centruje pozycje. */
+        gap: 8px 24px; /* Ustawia odstępy pionowe i poziome. */
+        padding: 10px 16px; /* Odsuwa menu od krawędzi. */
+        list-style: none; /* Ukrywa punktory. */
+    }
 
-.nav li {
-    font-size: 12px; /* Kompaktowy rozmiar etykiet. */
-    font-weight: 650; /* Wyróżnia pozycje menu. */
-    border-radius: 6px; /* Zaokrągla tło pozycji. */
-}
+    li {
+        font-size: 12px; /* Kompaktowy rozmiar etykiet. */
+        font-weight: 650; /* Wyróżnia pozycje menu. */
+    }
 
-.nav a {
-    display: block; /* Cała powierzchnia odnośnika jest klikalna. */
-    padding: 8px 12px; /* Powiększa obszar kliknięcia. */
-}
+    a {
+        display: block; /* Cała powierzchnia odnośnika jest klikalna. */
+        border-radius: 6px; /* Zaokrągla tło pozycji. */
+        padding: 8px 12px; /* Powiększa obszar kliknięcia. */
 
-.nav li:first-child, .nav li:hover {
-    background: var(--surface); /* Wyróżnia pierwszą pozycję lub tę pod kursorem. */
+        &[aria-current="page"], &:hover {
+            background: var(--surface); /* Wyróżnia bieżącą stronę lub tę pod kursorem. */
+        }
+    }
 }
 
 /* Główny układ: nazwane obszary Grid. */
-.main_content {
+main {
     display: grid; /* Włącza siatkę. */
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); /* Dwie kolumny 3:2. */
-    grid-template-areas: "top_section top_section" "article aside"; /* Rozmieszcza sekcje. */
+    grid-template-areas: "hero hero" "news sidebar"; /* Rozmieszcza sekcje. */
     grid-template-rows: auto 1fr; /* Powitanie ma naturalną wysokość. */
     align-items: start; /* Nie rozciąga kart na całą wysokość wiersza. */
     gap: 24px; /* Zapewnia równe odstępy. */
@@ -106,8 +112,8 @@ h2 {
     padding: 28px 24px 40px; /* Tworzy przestrzeń przy krawędziach. */
 }
 
-.top_section {
-    grid-area: top_section; /* Umieszcza powitanie w górnym wierszu. */
+#home {
+    grid-area: hero; /* Umieszcza powitanie w górnym wierszu. */
     display: flex; /* Ułatwia rozmieszczenie treści. */
     flex-direction: column; /* Układa treść pionowo. */
     align-items: flex-start; /* Nie rozciąga przycisku na całą szerokość. */
@@ -118,11 +124,11 @@ h2 {
     color: var(--primary-dark); /* Wyróżnia tekst powitania. */
     background: var(--secondary); /* Jednolity kolor przed dodaniem gradientu. */
     border-radius: 20px; /* Zaokrągla narożniki. */
-}
 
-.top_section h1 {
-    font-size: 32px; /* Powitanie jest głównym nagłówkiem. */
-    line-height: 1.2; /* Zwarty układ wielowierszowego tytułu. */
+    h1 {
+        font-size: 32px; /* Powitanie jest głównym nagłówkiem. */
+        line-height: 1.2; /* Zwarty układ wielowierszowego tytułu. */
+    }
 }
 
 /* Odnośniki wyglądające jak przyciski. */
@@ -134,108 +140,108 @@ h2 {
     color: var(--surface); /* Ustawia jasny tekst. */
     font-size: 12px; /* Ujednolica etykiety. */
     font-weight: 750; /* Wyróżnia tekst przycisków. */
-}
 
-.button:hover {
-    background: var(--primary-dark); /* Przyciemnia przycisk pod kursorem. */
+    &:hover {
+        background: var(--primary-dark); /* Przyciemnia przycisk pod kursorem. */
+    }
 }
 
 /* Aktualności i panel boczny. */
-.news {
-    grid-area: article; /* Umieszcza aktualności w lewej kolumnie. */
+#news {
+    grid-area: news; /* Umieszcza aktualności w lewej kolumnie. */
     display: grid; /* Układa artykuły w kolejnych wierszach. */
     gap: 16px; /* Oddziela karty. */
+
+    & > article {
+        display: flex; /* Ułatwia rozmieszczenie elementów karty. */
+        flex-direction: column; /* Układa elementy pionowo. */
+        align-items: flex-start; /* Zachowuje naturalną szerokość przycisku. */
+        gap: 10px; /* Oddziela elementy karty. */
+    }
+
+    h3 {
+        font-size: 23px; /* Wyróżnia tytuł artykułu. */
+    }
+
+    article header p {
+        color: var(--primary); /* Odróżnia kategorię od tytułu. */
+        font-size: 11px; /* Pokazuje hierarchię informacji. */
+        font-weight: 750; /* Wyróżnia kategorię mimo małego rozmiaru. */
+    }
 }
 
-.news > article, .aside {
+article, aside {
     padding: 24px; /* Odsuwa treść od krawędzi. */
     background: var(--surface); /* Wyróżnia karty białym tłem. */
     border: 1px solid var(--border); /* Dodaje delikatne obramowanie. */
     border-radius: 14px; /* Zaokrągla narożniki kart. */
 }
 
-.news > article {
-    display: flex; /* Ułatwia rozmieszczenie elementów karty. */
-    flex-direction: column; /* Układa elementy pionowo. */
-    align-items: flex-start; /* Zachowuje naturalną szerokość przycisku. */
-    gap: 10px; /* Oddziela elementy karty. */
-}
-
-.news h3 {
-    font-size: 23px; /* Wyróżnia tytuł artykułu. */
-}
-
-.category {
-    color: var(--primary); /* Odróżnia kategorię od tytułu. */
-    font-size: 11px; /* Pokazuje hierarchię informacji. */
-    font-weight: 750; /* Wyróżnia kategorię mimo małego rozmiaru. */
-}
-
-.aside {
-    grid-area: aside; /* Umieszcza panel w prawej kolumnie. */
+aside {
+    grid-area: sidebar; /* Umieszcza panel w prawej kolumnie. */
     display: flex; /* Porządkuje sekcje panelu. */
     flex-direction: column; /* Układa sekcje pionowo. */
     gap: 24px; /* Oddziela skróty od ciekawostki. */
-}
 
-.aside li {
-    padding: 8px 0; /* Rozdziela pozycje listy. */
-}
+    li {
+        padding: 8px 0; /* Rozdziela pozycje listy. */
+    }
 
-.curiosity {
-    padding: 18px; /* Dodaje odstęp wewnętrzny. */
-    background: var(--accent); /* Wyróżnia ciekawostkę ciepłym kolorem. */
-    border-radius: 8px; /* Zaokrągla panel. */
+    section {
+        padding: 18px; /* Dodaje odstęp wewnętrzny. */
+        background: var(--accent); /* Wyróżnia ciekawostkę ciepłym kolorem. */
+        border-radius: 8px; /* Zaokrągla panel. */
+    }
 }
 
 /* Stopka. */
-.footer {
+footer {
     padding: 28px 16px; /* Dodaje przestrzeń wokół informacji. */
     background: var(--secondary); /* Nawiązuje do nagłówka. */
     text-align: center; /* Centruje tekst. */
     font-size: 13px; /* Informacje pomocnicze są mniejsze. */
+
+    & > p {
+        font-weight: bold; /* Wyróżnia podpis stopki. */
+        margin-bottom: 12px; /* Oddziela podpis od informacji. */
+    }
+
+    address {
+        font-style: normal; /* Usuwa domyślną kursywę adresu. */
+    }
 }
 
-.footer_title {
-    font-weight: bold; /* Wyróżnia podpis stopki. */
-    margin-bottom: 12px; /* Oddziela podpis od informacji. */
-}
-
-.footer address {
-    font-style: normal; /* Usuwa domyślną kursywę adresu. */
-}
-
-.footer a:hover, .aside a:hover {
+footer a:hover, aside a:hover {
     text-decoration: underline; /* Wyróżnia aktywny odnośnik. */
 }
 
 /* Układ na telefonie. */
 @media (max-width: 700px) {
-    .main_content {
+    main {
         grid-template-columns: 1fr; /* Zastępuje dwie kolumny jedną. */
-        grid-template-areas: "top_section" "article" "aside"; /* Układa obszary pionowo. */
+        grid-template-areas: "hero" "news" "sidebar"; /* Układa obszary pionowo. */
         grid-template-rows: auto auto auto; /* Każdy wiersz ma naturalną wysokość. */
         padding: 16px 14px 28px; /* Zmniejsza odstępy przy krawędziach. */
         gap: 20px; /* Zmniejsza odstępy między sekcjami. */
     }
 
-    .logo p:last-child {
+    .logo .logo-name {
         font-size: 24px; /* Dopasowuje logo do wąskiego ekranu. */
     }
 
-    .nav ul {
+    header nav ul {
         gap: 2px 6px; /* Zagęszcza menu. */
     }
 
-    .top_section {
+    #home {
         padding: 24px; /* Oszczędza miejsce na telefonie. */
     }
 
-    .top_section h1 {
+    #home h1 {
         font-size: 26px; /* Dopasowuje tytuł do mniejszej szerokości. */
     }
 
-    .news > article, .aside {
+    article, aside {
         padding: 20px; /* Zmniejsza odstępy wewnątrz kart. */
     }
 }

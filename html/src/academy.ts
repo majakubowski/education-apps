@@ -1277,6 +1277,11 @@ ${LAB_GALLERY_ITEMS}
     $('theory-tip').hidden=!item.tip;
     $('theory-extra').innerHTML='<strong>Warto wiedzieć:</strong> '+inline(item.extra);
     $('theory-extra').hidden=!item.extra;
+    const questions = $('theory-questions');
+    questions.hidden = !item.questions?.length;
+    questions.innerHTML = (item.questions ?? []).map(([question, answer]) =>
+      `<details><summary>${inline(question)}</summary><p>${inline(answer)}</p></details>`
+    ).join('');
     const diagram=$('wireframe-diagram');
     diagram.hidden=task.id!==wireframeHTMLLessonId;
     diagram.innerHTML=diagram.hidden?'':wireframeDiagram;
@@ -1284,6 +1289,26 @@ ${LAB_GALLERY_ITEMS}
     if(task.livePreview&&task.answerCSS)renderWireframeCSSWalkthrough(task);
     highlightInlineTheoryCode();
   }
+  function setupScheme(container: HTMLElement, enabled: boolean, refresh: () => void) {
+    container.replaceChildren();
+    container.hidden = !enabled;
+    if (!enabled) return;
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    select.append(new Option('System', 'system'), new Option('Jasny', 'light'), new Option('Ciemny', 'dark'));
+    select.addEventListener('change', refresh);
+    label.append('Schemat podglądu ', select);
+    container.append(label);
+  }
+
+  // Symulacja dotyczy tylko podglądu. Szkic i przykład zachowują oryginalne zapytania.
+  function previewScheme(css: string, container: HTMLElement) {
+    const scheme = container.querySelector('select')?.value;
+    if (!scheme || scheme === 'system') return css;
+    return css.replace(/@media\s*\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)(?=\s*\{)/gi,
+      (_, preference: string) => preference.toLowerCase() === scheme ? '@media all' : '@media not all');
+  }
+
   function renderWireframeCSSWalkthrough(task: Lesson){
     const previousCSS=lessons[task.id-2].answerCSS;
     const steps=wireframeCSSSteps(task.id,task.answerCSS,previousCSS);
@@ -1306,6 +1331,7 @@ ${LAB_GALLERY_ITEMS}
         <div class="css-walkthrough-controls">
           <label for="css-step-variant">Reguły w podglądzie</label>
           <select id="css-step-variant"></select>
+          <span id="step-scheme" hidden></span>
           <label><input type="checkbox" id="css-step-highlight" checked> Obrysuj elementy</label>
         </div>
         <p id="css-step-observation"></p>
@@ -1327,6 +1353,9 @@ ${LAB_GALLERY_ITEMS}
     const variant=$('css-step-variant','select');
     const width=$('css-step-width','input');
     const frame=$('css-step-preview','iframe');
+    const scheme = $('step-scheme');
+    const hasScheme = task.answerCSS.includes('prefers-color-scheme');
+    if (hasScheme) frame.style.colorScheme = 'light dark';
     const highlight=$('css-step-highlight','input');
     const previous=$('css-step-previous','button');
     const next=$('css-step-next','button');
@@ -1339,7 +1368,7 @@ ${LAB_GALLERY_ITEMS}
     const updatePreview=()=>{
       const step=steps[stepSelect.selectedIndex];
       const comparison=wireframeCSSComparison(step.title);
-      const css=variant.value==='without'?step.without:step.preview;
+      const css=previewScheme(variant.value==='without'?step.without:step.preview, scheme);
       const showAlternative=variant.value==='alternative';
       const hasSample=variant.value==='sample'||showAlternative;
       const additional=(hasSample?comparison?.sample??'':'')+(showAlternative?comparison.alternative:'');
@@ -1350,9 +1379,11 @@ ${LAB_GALLERY_ITEMS}
 ${additional}
 ${outline}</style>`);
     };
+    setupScheme(scheme, hasScheme, updatePreview);
     const selectStep=()=>{
       const index=stepSelect.selectedIndex;
       const step=steps[index];
+      scheme.hidden = !step.preview.includes('prefers-color-scheme');
       const comparison=wireframeCSSComparison(step.title);
       $('css-step-explanation').innerHTML=inline(step.explanation);
       $('css-step-observation').textContent=step.observation;
@@ -1465,6 +1496,10 @@ ${outline}</style>`);
   let paletteOptions: { label: string; colors: ReturnType<typeof readPaletteColors> }[] = [];
   function configurePalette(task: Lesson){
     const panel=$('wireframe-palette');
+    const hasScheme = task.livePreview && task.starterCSS.includes('prefers-color-scheme');
+    $('preview-frame','iframe').style.colorScheme = hasScheme ? 'light dark' : '';
+    setupScheme($('exercise-scheme'), !!hasScheme, () => renderPreview());
+    $('palette-heading').textContent = hasScheme ? 'Paleta jasnego schematu' : 'Paleta kolorów';
     panel.hidden=!(task.livePreview&&task.starterCSS);
     if(panel.hidden)return;
     const original=readPaletteColors(task.starterCSS);
@@ -1632,7 +1667,8 @@ ${outline}</style>`);
     const h=htmlCode;
     // Mark defaults so metadata exercises can grade only the student's tags.
     const meta=`<meta charset="utf-8" data-course-preview><meta data-course-preview name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'">`;
-    const studentSheet=task.livePreview&&!cssCode?'':`<style id="student-css">${escapeStyle(cssCode)}</style>`;
+    const previewCSS = task.livePreview ? previewScheme(cssCode, $('exercise-scheme')) : cssCode;
+    const studentSheet=task.livePreview&&!cssCode?'':`<style id="student-css">${escapeStyle(previewCSS)}</style>`;
     if(task.id===cssResetLessonId){
       const doc=new DOMParser().parseFromString(h,'text/html');
       for(const link of doc.head.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"][href]')){

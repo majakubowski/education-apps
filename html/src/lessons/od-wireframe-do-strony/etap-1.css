@@ -13,6 +13,10 @@
     margin: 0; /* Usuwa domyślne marginesy przeglądarki. */
 }
 
+.logo, header nav, #home h1, h2, article header p, .button, footer > p {
+    text-transform: uppercase; /* Zmienia wygląd liter bez zmiany tekstu w HTML. */
+}
+
 body {
     min-height: 100dvh; /* Strona jest co najmniej tak wysoka jak ekran. */
     display: grid; /* Dzieli stronę na trzy wiersze. */
@@ -28,46 +32,54 @@ a {
 }
 
 /* Nagłówek i menu. */
-.header, .footer {
+body > header, footer {
     background: var(--secondary); /* Wspólny kolor obu obszarów. */
     text-align: center; /* Centruje tekst. */
     padding: 16px; /* Odsuwa treść od krawędzi. */
 }
 
-.logo p:last-child {
-    font-size: 24px; /* Nazwa strony jest większa od opisu. */
-    font-weight: bold; /* Wyróżnia nazwę strony. */
+.logo {
+    display: block;
+    text-decoration: none;
+
+    .logo-name {
+        display: block; /* Nazwa zaczyna się w osobnym wierszu. */
+        font-size: 24px; /* Nazwa strony jest większa od opisu. */
+        font-weight: bold; /* Wyróżnia nazwę strony. */
+    }
 }
 
-.nav ul {
-    display: flex; /* Układa pozycje menu w rzędzie. */
-    flex-wrap: wrap; /* Pozwala zawinąć menu na wąskim ekranie. */
-    justify-content: center; /* Centruje menu. */
-    gap: 12px; /* Rozdziela pozycje menu. */
-    padding: 12px 0; /* Dodaje odstęp nad i pod menu. */
-    list-style: none; /* Usuwa znaczniki listy. */
+header nav {
+    ul {
+        display: flex; /* Układa pozycje menu w rzędzie. */
+        flex-wrap: wrap; /* Pozwala zawinąć menu na wąskim ekranie. */
+        justify-content: center; /* Centruje menu. */
+        gap: 12px; /* Rozdziela pozycje menu. */
+        padding: 12px 0; /* Dodaje odstęp nad i pod menu. */
+        list-style: none; /* Usuwa znaczniki listy. */
+    }
 }
 
 /* Układ głównej treści. */
-.main_content {
+main {
     display: grid; /* Włącza siatkę dla sekcji. */
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); /* Dwie kolumny w proporcji 3:2. */
     gap: 16px; /* Oddziela obszary strony. */
     padding: 16px; /* Dodaje przestrzeń przy krawędziach. */
 }
 
-.top_section {
+#home {
     grid-column: 1 / -1; /* Sekcja powitalna zajmuje całą szerokość siatki. */
     background: var(--secondary); /* Wyróżnia powitanie kolorem. */
     padding: 20px; /* Dodaje przestrzeń wokół tekstu. */
 }
 
-.news > article, .aside {
+article, aside {
     background: var(--surface); /* Białe tło oddziela treść od strony. */
     padding: 16px; /* Zapewnia odstęp wewnętrzny. */
 }
 
-.news > article {
+article {
     margin-top: 12px; /* Oddziela kolejne artykuły. */
 }
 
@@ -82,7 +94,7 @@ a {
 
 /* Na telefonie umieszczamy sekcje jedna pod drugą. */
 @media (max-width: 700px) {
-    .main_content {
+    main {
         grid-template-columns: 1fr; /* Zamiast dwóch kolumn pozostawia jedną. */
     }
 }
