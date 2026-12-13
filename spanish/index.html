@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Español — países, números, profesiones y adjetivos</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      color: #202638;
+      background: #f3f5fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    main {
+      width: min(100%, 560px);
+      padding: clamp(22px, 5vw, 38px);
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px #20263816;
+    }
+
+    h1 { margin: 0 0 10px; }
+    h2 { margin-top: 0; }
+    .modules { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 22px; }
+    .modules button { flex:1 1 145px; background:#e8eaf3; color:#202638; }
+    .modules button.active { background:#5955cb; color:white; }
+    .modules button:not(.active):hover { background:#dcdff0; }
+    .job-card { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:6px 0 22px; padding:15px 20px; border-radius:16px; background:#f0f0fd; }
+    .job-icon { font-size:clamp(2.5rem,9vw,4.3rem); line-height:1.3; }
+    .job-polish { font-size:clamp(1.25rem,4vw,1.65rem); font-weight:750; }
+
+
+    .description, .hint, .note {
+      color: #5b6578;
+      line-height: 1.5;
+    }
+
+    .description { margin-bottom: 28px; }
+
+    .status {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .progress {
+      height: 9px;
+      margin: 13px 0 28px;
+      border-radius: 10px;
+      background: #e8eaf3;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: #5955cb;
+      transition: width .2s;
+    }
+
+    .question-type {
+      margin-bottom: 6px;
+      color: #5b6578;
+    }
+
+    .word {
+      margin: 0 0 24px;
+      font-size: clamp(1.8rem, 6vw, 2.7rem);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 15px;
+      border: 2px solid #d7dce8;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    input:focus, button:focus-visible {
+      outline: 3px solid #a8a5f5;
+      outline-offset: 2px;
+    }
+
+    .hint {
+      margin: 8px 0 18px;
+      font-size: .88rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: #5955cb;
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { background: #4541aa; }
+
+    .next { margin-top: 15px; }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      line-height: 1.5;
+    }
+
+    .correct {
+      background: #e4f6eb;
+      color: #16643a;
+    }
+
+    .incorrect {
+      background: #ffede8;
+      color: #933d2c;
+    }
+
+    .warning {
+      background: #fff4d8;
+      color: #765400;
+    }
+
+    .hidden { display: none !important; }
+
+    .final-score {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #5955cb;
+    }
+
+    .stats-actions { margin: 18px 0; }
+    .stats-actions button { background: #e8eaf3; color: #202638; }
+    .stats-actions button:hover { background: #dcdff0; }
+    .stats-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .stats-tabs button { width: auto; flex: 1 1 120px; padding: 10px; background: #e8eaf3; color: #202638; }
+    .stats-tabs button.active { background: #5955cb; color: white; }
+    .stats-summary { line-height: 1.6; margin: 16px 0; }
+    .stats-table-wrap { max-height: 55vh; overflow: auto; border: 1px solid #d7dce8; border-radius: 10px; }
+    .stats-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .stats-table th, .stats-table td { padding: 10px 8px; border-bottom: 1px solid #e8eaf3; text-align: left; }
+    .stats-table th { position: sticky; top: 0; background: #f0f0fd; }
+    .stats-table td:nth-child(n+3), .stats-table th:nth-child(n+3) { text-align: center; }
+    .stats-table td:first-child { min-width: 110px; }
+    .stats-footer { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .stats-footer button { flex: 1 1 160px; }
+    .stats-footer .reset { background: #a43f36; }
+    .stats-footer .reset:hover { background: #84332c; }
+    .note {
+      margin: 28px 0 0;
+      padding-top: 17px;
+      border-top: 1px solid #e8eaf3;
+      font-size: .82rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="moduleTitle">Países y habitantes 🇪🇸</h1>
+    <nav class="modules" aria-label="Wybór modułu">
+      <button id="countriesModule" type="button" class="active" aria-pressed="true">Países y habitantes</button>
+      <button id="numbersModule" type="button" aria-pressed="false">Números del 1 al 100</button>
+      <button id="professionsModule" type="button" aria-pressed="false">Profesiones</button>
+      <button id="adjectivesModule" type="button" aria-pressed="false">Adjetivos</button>
+    </nav>
+    <p id="description" class="description">Escribe el país o el gentilicio correspondiente. Cada partida contiene 10 preguntas aleatorias.</p>
+
+    <section id="quiz" aria-label="Cuestionario">
+      <div class="status">
+        <span id="counter"></span>
+        <span id="score"></span>
+      </div>
+
+      <div class="progress" aria-hidden="true">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+
+      <p id="questionType" class="question-type"></p>
+      <p id="spanishWord" class="word"></p>
+      <div id="jobCard" class="job-card hidden">
+        <span id="jobIcon" class="job-icon" aria-hidden="true"></span>
+        <span id="jobPolish" class="job-polish" lang="pl"></span>
+      </div>
+
+      <form id="answerForm" novalidate>
+        <label for="answer">Tu respuesta en español:</label>
+        <input
+          id="answer"
+          type="text"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        >
+        <p id="answerHint" class="hint">
+          Para los habitantes, usa el singular masculino.
+          No es obligatorio escribir las tildes.
+        </p>
+        <button id="checkButton" type="submit">Comprobar</button>
+      </form>
+
+      <div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+      <button id="nextButton" class="next hidden" type="button">
+        Siguiente pregunta
+      </button>
+    </section>
+
+    <section id="results" class="hidden" aria-label="Resultado">
+      <h2>¡Fin del cuestionario!</h2>
+      <p id="resultMessage"></p>
+      <p id="finalScore" class="final-score"></p>
+      <button id="restartButton" type="button">Jugar otra vez</button>
+    </section>
+
+    <div class="stats-actions">
+      <button id="statsButton" type="button">Statystyki odpowiedzi</button>
+    </div>
+
+    <section id="statistics" class="hidden" aria-label="Statystyki odpowiedzi">
+      <h2>Statystyki odpowiedzi</h2>
+      <p class="description">Każdy kierunek pytania jest liczony osobno. Losowanie najpierw wybiera najrzadziej pokazywane pytania, a przy remisie te z większą liczbą błędów.</p>
+      <div class="stats-tabs" role="group" aria-label="Grupa statystyk">
+        <button id="countriesStats" type="button">Kraje</button>
+        <button id="numbersStats" type="button">Liczby</button>
+        <button id="professionsStats" type="button">Zawody</button>
+        <button id="adjectivesStats" type="button">Przymiotniki</button>
+      </div>
+      <p id="statsSummary" class="stats-summary"></p>
+      <div class="stats-table-wrap">
+        <table class="stats-table">
+          <thead><tr><th scope="col">Pytanie</th><th scope="col">Odpowiedź</th><th scope="col">Los.</th><th scope="col">Dobrze</th><th scope="col">Źle</th></tr></thead>
+          <tbody id="statsRows"></tbody>
+        </table>
+      </div>
+      <p id="storageNote" class="hint hidden" role="status">Nie udało się zapisać danych w localStorage. Statystyki pozostaną dostępne tylko do zamknięcia tej karty.</p>
+      <div class="stats-footer">
+        <button id="backFromStats" type="button">Wróć do ćwiczenia</button>
+        <button id="resetStats" class="reset" type="button">Wyzeruj tę grupę</button>
+      </div>
+    </section>
+
+    <p id="moduleNote" class="note">
+      La lista se basa en los nombres proporcionados: se han eliminado
+      las repeticiones y corregido algunas grafías.
+      «Inglaterra» se conserva porque aparece en la lista.
+    </p>
+  </main>
+
+  <script>
+    "use strict";
+
+    // [país o territorio, gentilicio masculino singular]
+    const entries = [
+      ["Italia", "italiano"],
+      ["Japón", "japonés"],
+      ["Bolivia", "boliviano"],
+      ["Rusia", "ruso"],
+      ["Francia", "francés"],
+      ["Polonia", "polaco"],
+      ["Alemania", "alemán"],
+      ["Portugal", "portugués"],
+      ["España", "español"],
+      ["Canadá", "canadiense"],
+      ["Estados Unidos", "estadounidense"],
+      ["Grecia", "griego"],
+      ["China", "chino"],
+      ["Brasil", "brasileño"],
+      ["Marruecos", "marroquí"],
+      ["Argentina", "argentino"],
+      ["Chile", "chileno"],
+      ["Perú", "peruano"],
+      ["Venezuela", "venezolano"],
+      ["Colombia", "colombiano"],
+      ["Inglaterra", "inglés"],
+      ["Cuba", "cubano"],
+      ["México", "mexicano"]
+    ];
+
+    const QUESTION_COUNT = 10;
+    const modules = ["countries", "numbers", "professions", "adjectives"];
+    const $ = (id) => document.getElementById(id);
+
+    let questions = [];
+    let questionIndex = 0;
+    let points = 0;
+    let answered = false;
+    let gameFinished = false;
+    let activeModule = "countries";
+    let statsModule = "countries";
+    const STORAGE_KEY = "spanishQuizQuestionStats_v1";
+    let stats = loadStats();
+
+    function loadStats() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && typeof saved === "object" && !Array.isArray(saved)) return saved;
+      } catch (error) {
+        // Uszkodzone dane lub niedostępna pamięć: zaczynamy od pustych statystyk.
+      }
+      return {};
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+      } catch (error) {
+        $("storageNote").classList.remove("hidden");
+      }
+    }
+
+    function questionKey(question) {
+      return `${question.type}:${question.type === "profession" ? question.polish : question.shown}`;
+    }
+
+    function counts(module, question) {
+      const raw = stats[module]?.[questionKey(question)] || {};
+      const safe = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+      return { shown: safe(raw.shown), correct: safe(raw.correct), incorrect: safe(raw.incorrect) };
+    }
+
+    function recordQuestion(module, question, field) {
+      if (!stats[module] || typeof stats[module] !== "object" || Array.isArray(stats[module])) stats[module] = {};
+      const key = questionKey(question);
+      const item = counts(module, question);
+      item[field]++;
+      stats[module][key] = item;
+      saveStats();
+    }
+
+    // Najpierw najmniejsza liczba wyświetleń, potem największa liczba błędów.
+    // Tasowanie przed sortowaniem daje losową kolejność przy pełnym remisie.
+    function prioritized(items, module, amount) {
+      return shuffle(items).sort((a, b) => {
+        const x = counts(module, a), y = counts(module, b);
+        return x.shown - y.shown || y.incorrect - x.incorrect;
+      }).slice(0, amount);
+    }
+
+
+    function normalize(text) {
+      return text
+        .trim()
+        .toLocaleLowerCase("es")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+    }
+
+    function shuffle(items) {
+      const result = [...items];
+
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+
+      return result;
+    }
+
+    function createQuestionPool() {
+      return entries.flatMap(([country, person]) => [
+        {
+          shown: country,
+          expected: person,
+          type: "person"
+        },
+        {
+          shown: person,
+          expected: country,
+          type: "country"
+        }
+      ]);
+    }
+
+
+    // Losowanie bez powtórzeń: 5 z zakresu 1–20, 5 z 21–100.
+    function numberInSpanish(n) {
+      const units = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
+      const teens = ["diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve"];
+      const twenties = ["veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
+      const tens = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
+      if (n === 100) return "cien";
+      if (n < 10) return units[n];
+      if (n < 20) return teens[n - 10];
+      if (n < 30) return twenties[n - 20];
+      return n % 10 ? `${tens[Math.floor(n / 10)]} y ${units[n % 10]}` : tens[n / 10];
+    }
+    function createNumberQuestions() {
+      const make = n => ({ shown: String(n), expected: numberInSpanish(n), type: "number" });
+      const small = prioritized(Array.from({ length: 20 }, (_, i) => make(i + 1)), "numbers", 5);
+      const large = prioritized(Array.from({ length: 80 }, (_, i) => make(i + 21)), "numbers", 5);
+      return shuffle([...small, ...large]);
+    }
+
+    // Ikony i polskie podpisy podpowiadają zawód; odpowiedź nadal trzeba wpisać po hiszpańsku.
+    const professions = [
+      { icon:"🏛️📐", pl:"architekt / architektka", es:"arquitecto/a", answers:["arquitecto","arquitecta"] },
+      { icon:"⚖️👩‍⚖️", pl:"sędzia", es:"juez / jueza", answers:["juez","jueza"] },
+      { icon:"🩺👨‍⚕️", pl:"lekarz / lekarka", es:"médico/a", answers:["medico","medica","doctor","doctora"] },
+      { icon:"👩‍⚕️💉", pl:"pielęgniarz / pielęgniarka", es:"enfermero/a", answers:["enfermero","enfermera"] },
+      { icon:"🦷🪥", pl:"dentysta / dentystka", es:"dentista", answers:["dentista"] },
+      { icon:"🐕🩺", pl:"weterynarz / weterynarka", es:"veterinario/a", answers:["veterinario","veterinaria"] },
+      { icon:"🍽️🤵", pl:"kelner / kelnerka", es:"camarero/a", answers:["camarero","camarera","mesero","mesera"] },
+      { icon:"👩‍✈️✈️", pl:"pilot / pilotka", es:"piloto", answers:["piloto","pilota"] },
+      { icon:"🚕🚖", pl:"taksówkarz / taksówkarka", es:"taxista", answers:["taxista"] },
+      { icon:"⚽🥅", pl:"piłkarz / piłkarka", es:"futbolista", answers:["futbolista"] },
+      { icon:"📰🎤", pl:"dziennikarz / dziennikarka", es:"periodista", answers:["periodista"] },
+      { icon:"👮🚓", pl:"policjant / policjantka", es:"policía", answers:["policia"] },
+      { icon:"🎨🖌️", pl:"malarz / malarka", es:"pintor/a", answers:["pintor","pintora"] },
+      { icon:"🎬🎥", pl:"reżyser / reżyserka filmowa", es:"director/a de cine", answers:["director de cine","directora de cine"] },
+      { icon:"🎭🎬", pl:"aktor / aktorka", es:"actor / actriz", answers:["actor","actriz"] },
+      { icon:"🎤🎵", pl:"piosenkarz / piosenkarka", es:"cantante", answers:["cantante"] },
+      { icon:"📚👩‍🏫", pl:"nauczyciel / nauczycielka", es:"profesor/a", answers:["profesor","profesora","maestro","maestra"] },
+      { icon:"📁⌨️", pl:"sekretarz / sekretarka", es:"secretario/a", answers:["secretario","secretaria"] },
+      { icon:"🏗️🔨", pl:"murarz", es:"albañil", answers:["albanil"] },
+      { icon:"🚗🛞", pl:"kierowca", es:"conductor/a", answers:["conductor","conductora","chofer"] },
+      { icon:"✈️🧳", pl:"steward / stewardesa", es:"asistente de vuelo", answers:["asistente de vuelo","azafato","azafata"] },
+      { icon:"🎓📖", pl:"student / studentka", es:"estudiante", answers:["estudiante"] }
+    ];
+    const professionPrompts = ["¿Cuál es su profesión?", "¿En qué trabaja esta persona?", "¿A qué se dedica esta persona?"];
+    function createProfessionQuestions() {
+      const pool = professions.map(job => ({
+        type: "profession", shown: job.icon, polish: job.pl, expected: job.es,
+        accepted: job.answers
+      }));
+      return shuffle(prioritized(pool, "professions", QUESTION_COUNT))
+        .map((question, i) => ({ ...question, prompt: professionPrompts[i % professionPrompts.length] }));
+    }
+    const adjectives = [
+      ["uprzejmy", "amable"],
+      ["optymistyczny", "optimista"],
+      ["pesymistyczny", "pesimista"],
+      ["sympatyczny", "simpático"],
+      ["antypatyczny", "antipático"],
+      ["ekstrawertyczny", "extrovertido"],
+      ["leniwy", "perezoso"],
+      ["żartobliwy", "gracioso"],
+      ["zabawny", "divertido"],
+      ["introwertyczny", "introvertido"],
+      ["nieśmiały", "tímido"],
+      ["pracowity", "trabajador"],
+      ["głupi", "estúpido"],
+      ["mądry", "sabio"],
+      ["inteligentny", "inteligente"],
+      ["odpowiedzialny", "responsable"],
+      ["nieodpowiedzialny", "irresponsable"],
+      ["gorszy", "peor"],
+      ["lepszy", "mejor"]
+    ];
+
+    function createAdjectivePool() {
+      return adjectives.map(([shown, expected]) => ({ type: "adjective", shown, expected }));
+    }
+
+    function selectModule(module) {
+      activeModule = module;
+      const jobs = module === "professions", numbers = module === "numbers";
+      const isAdjectives = module === "adjectives";
+      $("moduleTitle").textContent = isAdjectives ? "Adjetivos 🇪🇸" : jobs ? "Profesiones 🇪🇸" : numbers ? "Números del 1 al 100 🇪🇸" : "Países y habitantes 🇪🇸";
+      $("description").textContent = isAdjectives
+        ? "Przetłumacz polskie przymiotniki na hiszpański. W każdej turze pojawia się 10 różnych słów."
+        : jobs
+        ? "Spójrz na ikonę i polską nazwę. Wpisz zawód po hiszpańsku. W każdej turze losowanych jest 10 różnych zawodów."
+        : numbers ? "Escribe los números en español. Cada partida incluye 5 números del 1 al 20 y 5 del 21 al 100, sin repeticiones."
+        : "Escribe el país o el gentilicio correspondiente. Cada partida contiene 10 preguntas aleatorias.";
+      $("answerHint").textContent = isAdjectives
+        ? "Użyj formy męskiej w liczbie pojedynczej. Akcenty nie są wymagane."
+        : jobs
+        ? "Możesz wpisać formę męską lub żeńską oraz odpowiedzieć «Soy…». Akcenty nie są wymagane."
+        : numbers ? "Escribe el número con letras (por ejemplo: uno, veintiuno). No es obligatorio escribir las tildes."
+        : "Para los habitantes, usa el singular masculino. No es obligatorio escribir las tildes.";
+      $("moduleNote").hidden = isAdjectives;
+      $("moduleNote").textContent = jobs
+        ? "¿Cuál es tu profesión? / ¿A qué te dedicas? / ¿En qué trabajas? — Soy profesor/a."
+        : numbers ? "Se aceptan respuestas con o sin tildes. Escribe los números por separado, no delante de un sustantivo."
+        : "La lista se basa en los nombres proporcionados: se han eliminado las repeticiones y corregido algunas grafías. «Inglaterra» se conserva porque aparece en la lista.";
+      for (const name of modules) {
+        const button = $(`${name}Module`);
+        button.classList.toggle("active", module === name);
+        button.setAttribute("aria-pressed", String(module === name));
+      }
+      $("statistics").classList.add("hidden");
+      $("statsButton").classList.remove("hidden");
+      startGame();
+    }
+
+    function showQuestion() {
+      const question = questions[questionIndex];
+
+      $("counter").textContent =
+        `Pregunta ${questionIndex + 1} de ${QUESTION_COUNT}`;
+      $("score").textContent = `Puntos: ${points}`;
+      $("progressBar").style.width =
+        `${(questionIndex / QUESTION_COUNT) * 100}%`;
+
+      $("questionType").textContent = question.type === "profession" ? question.prompt
+        : question.type === "adjective" ? "Escribe el adjetivo en español:"
+        : question.type === "number" ? "Escribe en español el número:"
+        : question.type === "person" ? "Escribe el gentilicio masculino singular de:"
+        : "Escribe el país de origen de:";
+      $("jobCard").classList.toggle("hidden", question.type !== "profession");
+      $("jobIcon").textContent = question.type === "profession" ? question.shown : "";
+      $("jobPolish").textContent = question.type === "profession" ? question.polish : "";
+      $("spanishWord").classList.toggle("hidden", question.type === "profession");
+      $("spanishWord").lang = question.type === "adjective" ? "pl" : "es";
+      $("spanishWord").textContent = question.type === "profession" ? "" : question.shown;
+
+      $("answer").value = "";
+      $("answer").disabled = false;
+      $("checkButton").disabled = false;
+      $("answerForm").classList.remove("hidden");
+
+      $("feedback").textContent = "";
+      $("feedback").className = "feedback hidden";
+
+      $("nextButton").textContent =
+        questionIndex === QUESTION_COUNT - 1
+          ? "Ver resultado"
+          : "Siguiente pregunta";
+      $("nextButton").classList.add("hidden");
+
+      answered = false;
+      recordQuestion(activeModule, question, "shown");
+      $("answer").focus();
+    }
+
+    function startGame() {
+      questions = activeModule === "numbers" ? createNumberQuestions()
+        : activeModule === "professions" ? createProfessionQuestions()
+        : activeModule === "adjectives" ? shuffle(prioritized(createAdjectivePool(), "adjectives", QUESTION_COUNT))
+        : shuffle(prioritized(createQuestionPool(), "countries", QUESTION_COUNT));
+      questionIndex = 0;
+      points = 0;
+      answered = false;
+      gameFinished = false;
+
+      $("results").classList.add("hidden");
+      $("quiz").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function checkAnswer(event) {
+      event.preventDefault();
+
+      if (answered) return;
+
+      const typedAnswer = $("answer").value.trim();
+
+      if (!typedAnswer) {
+        $("feedback").textContent = "Escribe una respuesta antes de comprobar.";
+        $("feedback").className = "feedback warning";
+        $("answer").focus();
+        return;
+      }
+
+      const question = questions[questionIndex];
+      const normalized = normalize(typedAnswer);
+      const simplified = question.type === "profession"
+        ? normalized.replace(/^(?:(?:yo |el |ella )?(?:soy |es )|un |una |el |la )+/g, "")
+        : normalized;
+      const isCorrect = (question.accepted || [question.expected])
+        .some(answer => normalize(answer) === simplified);
+
+      answered = true;
+
+      if (isCorrect) points++;
+      recordQuestion(activeModule, question, isCorrect ? "correct" : "incorrect");
+
+      $("score").textContent = `Puntos: ${points}`;
+      $("answer").disabled = true;
+      $("checkButton").disabled = true;
+
+      $("feedback").textContent = isCorrect
+        ? question.type === "profession" ? `¡Correcto! ${question.expected}.`
+          : `¡Correcto! ${question.shown} → ${question.expected}.`
+        : `No es correcto. La respuesta es: ${question.expected}.`;
+      $("feedback").className =
+        `feedback ${isCorrect ? "correct" : "incorrect"}`;
+
+      $("nextButton").classList.remove("hidden");
+      $("nextButton").focus();
+    }
+
+    function showResults() {
+      gameFinished = true;
+      $("quiz").classList.add("hidden");
+      $("results").classList.remove("hidden");
+
+      $("finalScore").textContent = `${points} / ${QUESTION_COUNT}`;
+
+      $("resultMessage").textContent =
+        points === QUESTION_COUNT
+          ? "¡Excelente! Has acertado todas las respuestas."
+          : points >= 7
+            ? "¡Muy bien! Sigue practicando."
+            : "Sigue practicando y vuelve a intentarlo.";
+
+      $("restartButton").focus();
+    }
+
+    function allQuestions(module) {
+      if (module === "countries") return createQuestionPool();
+      if (module === "numbers")
+        return Array.from({ length: 100 }, (_, i) => ({
+          type: "number", shown: String(i + 1), expected: numberInSpanish(i + 1)
+        }));
+      if (module === "adjectives") return createAdjectivePool();
+      return professions.map(job => ({
+        type: "profession", shown: job.icon, polish: job.pl, expected: job.es
+      }));
+    }
+
+    function renderStats() {
+      for (const module of modules) {
+        const button = $(`${module}Stats`);
+        button.classList.toggle("active", module === statsModule);
+        button.setAttribute("aria-pressed", String(module === statsModule));
+      }
+      const list = allQuestions(statsModule);
+      const totals = { shown: 0, correct: 0, incorrect: 0 };
+      const rows = document.createDocumentFragment();
+      for (const question of list) {
+        const item = counts(statsModule, question);
+        for (const field of ["shown", "correct", "incorrect"]) totals[field] += item[field];
+        const row = document.createElement("tr");
+        const label = question.type === "profession"
+          ? `${question.shown} ${question.polish}`
+          : question.type === "person" ? `${question.shown} → gentilicio`
+          : question.type === "country" ? `${question.shown} → país` : question.shown;
+        for (const value of [label, question.expected, item.shown, item.correct, item.incorrect]) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        }
+        rows.appendChild(row);
+      }
+      $("statsRows").replaceChildren(rows);
+      $("statsSummary").textContent =
+        `Pytania: ${list.length} · Wyświetlenia: ${totals.shown} · Poprawne: ${totals.correct} · Błędne: ${totals.incorrect}`;
+    }
+
+    for (const module of modules) {
+      $(`${module}Module`).addEventListener("click", () => selectModule(module));
+      $(`${module}Stats`).addEventListener("click", () => {
+        statsModule = module;
+        renderStats();
+      });
+    }
+    $("statsButton").addEventListener("click", () => {
+      statsModule = activeModule;
+      $("quiz").classList.add("hidden");
+      $("results").classList.add("hidden");
+      $("statistics").classList.remove("hidden");
+      $("statsButton").classList.add("hidden");
+      renderStats();
+      $("backFromStats").focus();
+    });
+    $("backFromStats").addEventListener("click", () => {
+      $("statistics").classList.add("hidden");
+      $("statsButton").classList.remove("hidden");
+      (gameFinished ? $("results") : $("quiz")).classList.remove("hidden");
+      $("statsButton").focus();
+    });
+    $("resetStats").addEventListener("click", () => {
+      const labels = { countries: "kraje", numbers: "liczby", professions: "zawody", adjectives: "przymiotniki" };
+      if (!confirm(`Wyzerować statystyki grupy „${labels[statsModule]}”?`)) return;
+      delete stats[statsModule];
+      saveStats();
+      renderStats();
+    });
+    $("answerForm").addEventListener("submit", checkAnswer);
+
+    $("nextButton").addEventListener("click", () => {
+      if (!answered) return;
+
+      if (questionIndex === QUESTION_COUNT - 1) {
+        showResults();
+      } else {
+        questionIndex++;
+        showQuestion();
+      }
+    });
+
+    $("restartButton").addEventListener("click", startGame);
+
+    startGame();
+  </script>
+</body>
+</html>
