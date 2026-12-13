@@ -1,3 +1,7 @@
+import { applyPaletteColors, colorRoles, readPaletteColors, wireframePalettes } from './lessons/od-wireframe-do-strony/palety';
+import { wireframeCSSSteps } from './lessons/od-wireframe-do-strony/kroki-css';
+import { wireframeCSSComparison } from './lessons/od-wireframe-do-strony/porownania-css';
+import wireframeDiagram from './lessons/od-wireframe-do-strony/wireframe.html?raw';
 import { normalizeImportedState } from './progress';
 import type { editor } from 'monaco-editor';
 import type {
@@ -31,6 +35,7 @@ import {
   selectorLessonHTML,
   selectorExamples,
   cssSelectorsLessonId,
+  wireframeHTMLLessonId,
 } from './course';
 
 interface Diagnostic {
@@ -1157,6 +1162,7 @@ ${LAB_GALLERY_ITEMS}
     }
     $('fallback-editor').hidden=true;
     updateEditorStatus();
+    refreshPalette();
     refreshSyntaxStatus();
   }
 
@@ -1271,8 +1277,107 @@ ${LAB_GALLERY_ITEMS}
     $('theory-tip').hidden=!item.tip;
     $('theory-extra').innerHTML='<strong>Warto wiedzieć:</strong> '+inline(item.extra);
     $('theory-extra').hidden=!item.extra;
+    const diagram=$('wireframe-diagram');
+    diagram.hidden=task.id!==wireframeHTMLLessonId;
+    diagram.innerHTML=diagram.hidden?'':wireframeDiagram;
     renderTheoryVisual(task);
+    if(task.livePreview&&task.answerCSS)renderWireframeCSSWalkthrough(task);
     highlightInlineTheoryCode();
+  }
+  function renderWireframeCSSWalkthrough(task: Lesson){
+    const previousCSS=lessons[task.id-2].answerCSS;
+    const steps=wireframeCSSSteps(task.id,task.answerCSS,previousCSS);
+    const visual=$('theory-visual');
+    visual.hidden=false;
+    visual.innerHTML=`
+      <section class="css-walkthrough" aria-labelledby="css-walkthrough-title">
+        <h3 id="css-walkthrough-title">Arkusz CSS krok po kroku</h3>
+        <p>Podgląd zaczyna od poprzedniego etapu i dodaje style do wybranego kroku włącznie.</p>
+        <label for="css-step">Krok</label>
+        <div class="css-walkthrough-controls">
+          <button type="button" class="btn btn-secondary" id="css-step-previous">← Poprzedni</button>
+          <select id="css-step">${steps.map((step,index)=>`<option value="${index}">${index+1}. ${escapeHTML(step.title)}</option>`).join('')}</select>
+          <button type="button" class="btn btn-secondary" id="css-step-next">Następny →</button>
+        </div>
+        <p id="css-step-explanation"></p>
+        ${previousCSS?'<p>Fragment pokazuje deklaracje dodane lub zmienione względem poprzedniego etapu.</p>':''}
+        <pre class="lab-code" data-language="css" id="css-step-code"></pre>
+        <p id="css-step-unchanged" hidden>Ten fragment ma takie same deklaracje jak w poprzednim etapie.</p>
+        <div class="css-walkthrough-controls">
+          <label for="css-step-variant">Reguły w podglądzie</label>
+          <select id="css-step-variant"></select>
+          <label><input type="checkbox" id="css-step-highlight" checked> Obrysuj elementy</label>
+        </div>
+        <p id="css-step-observation"></p>
+        <p id="css-step-comparison" hidden></p>
+        <pre class="lab-code" data-language="css" id="css-step-alternative" hidden></pre>
+        <div class="css-walkthrough-controls">
+          <label for="css-step-width">Szerokość podglądu <output id="css-step-width-value" for="css-step-width"></output></label>
+          <input type="range" id="css-step-width" min="320" max="1280" step="1" value="800">
+        </div>
+        <div class="css-step-surface" tabindex="0" role="region" aria-label="Przewijany podgląd kroku">
+          <iframe id="css-step-preview" title="Wpływ reguł CSS na stronę Technologie 2026" sandbox></iframe>
+        </div>
+        <details class="exercise-html-example">
+          <summary>Pokaż cały arkusz CSS tego etapu</summary>
+          <pre class="lab-code" data-language="css" id="css-step-full"></pre>
+        </details>
+      </section>`;
+    const stepSelect=$('css-step','select');
+    const variant=$('css-step-variant','select');
+    const width=$('css-step-width','input');
+    const frame=$('css-step-preview','iframe');
+    const highlight=$('css-step-highlight','input');
+    const previous=$('css-step-previous','button');
+    const next=$('css-step-next','button');
+    const markup=task.answerHTML.replace(/href="(?:[^"#]+\.html|mailto:[^"]+)"/g,'href="#"');
+    const policy=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">`;
+    const updateWidth=()=>{
+      frame.style.width=width.value+'px';
+      $('css-step-width-value').textContent=width.value+' px';
+    };
+    const updatePreview=()=>{
+      const step=steps[stepSelect.selectedIndex];
+      const comparison=wireframeCSSComparison(step.title);
+      const css=variant.value==='without'?step.without:step.preview;
+      const showAlternative=variant.value==='alternative';
+      const hasSample=variant.value==='sample'||showAlternative;
+      const additional=(hasSample?comparison?.sample??'':'')+(showAlternative?comparison.alternative:'');
+      const outline=highlight.checked?`${step.highlight} { outline: 2px dashed #465cc5; outline-offset: -2px; }`:'';
+      $('css-step-alternative').hidden=!showAlternative;
+      if(showAlternative)setHighlightedExample($('css-step-alternative'),comparison.alternative,'css');
+      frame.srcdoc=markup.replace('<head>',()=>`<head>${policy}<style>${css}
+${additional}
+${outline}</style>`);
+    };
+    const selectStep=()=>{
+      const index=stepSelect.selectedIndex;
+      const step=steps[index];
+      const comparison=wireframeCSSComparison(step.title);
+      $('css-step-explanation').innerHTML=inline(step.explanation);
+      $('css-step-observation').textContent=step.observation;
+      const code=step.code;
+      $('css-step-code').hidden=!code;
+      $('css-step-unchanged').hidden=!!code;
+      setHighlightedExample($('css-step-code'),code,'css');
+      variant.replaceChildren(new Option('Ze zmianami kroku','with'),new Option('Bez zmian z tego kroku','without'));
+      if(comparison?.sample)variant.add(new Option('Reguły kroku z długą treścią','sample'));
+      if(comparison)variant.add(new Option(comparison.title,'alternative'));
+      $('css-step-comparison').hidden=!comparison;
+      $('css-step-comparison').innerHTML=comparison?inline(comparison.explanation):'';
+      previous.disabled=index===0;
+      next.disabled=index===steps.length-1;
+      updatePreview();
+    };
+    previous.addEventListener('click',()=>{stepSelect.selectedIndex--;selectStep();});
+    next.addEventListener('click',()=>{stepSelect.selectedIndex++;selectStep();});
+    stepSelect.addEventListener('change',selectStep);
+    variant.addEventListener('change',updatePreview);
+    highlight.addEventListener('change',updatePreview);
+    width.addEventListener('input',updateWidth);
+    setHighlightedExample($('css-step-full'),task.answerCSS,'css');
+    updateWidth();
+    selectStep();
   }
   function setLessonView(view: string){
     lessonView=view==='exercise'?'exercise':'theory';
@@ -1283,6 +1388,12 @@ ${LAB_GALLERY_ITEMS}
     $('open-theory').setAttribute('aria-pressed',String(lessonView==='theory'));
     $('open-exercise').setAttribute('aria-pressed',String(lessonView==='exercise'));
     if(lessonView==='exercise'){
+      const task=lessons[current];
+      if(task.livePreview&&!state.completed.includes(task.id)){
+        state.completed.push(task.id);
+        store();
+        renderSidebar();
+      }
       mountMonacoEditor();
       monacoEditor?.layout();
     }
@@ -1351,6 +1462,60 @@ ${LAB_GALLERY_ITEMS}
       })
     });
   }
+  let paletteOptions: { label: string; colors: ReturnType<typeof readPaletteColors> }[] = [];
+  function configurePalette(task: Lesson){
+    const panel=$('wireframe-palette');
+    panel.hidden=!(task.livePreview&&task.starterCSS);
+    if(panel.hidden)return;
+    const original=readPaletteColors(task.starterCSS);
+    const names=Object.keys(original) as (keyof typeof colorRoles)[];
+    paletteOptions=[{label:'Paleta z lekcji',colors:original},...wireframePalettes.map(({label,colors})=>({
+      label,
+      colors:Object.fromEntries(names.map(name=>[name,colors[name]])),
+    }))];
+    const custom=new Option('Własne kolory','custom');
+    custom.disabled=true;
+    $('palette-choice','select').replaceChildren(
+      ...paletteOptions.map(({label},index)=>new Option(label,String(index))),custom,
+    );
+    delete $('palette-swatches').dataset.colors;
+  }
+
+  function refreshPalette(){
+    if($('wireframe-palette').hidden)return;
+    const colors=readPaletteColors(cssCode);
+    const names=Object.keys(paletteOptions[0].colors) as (keyof typeof colorRoles)[];
+    const selected=paletteOptions.findIndex(option=>names.every(name=>option.colors[name]===colors[name]));
+    $('palette-choice','select').value=selected===-1?'custom':String(selected);
+    const swatches=$('palette-swatches');
+    const signature=JSON.stringify(colors);
+    if(swatches.dataset.colors===signature)return;
+    swatches.dataset.colors=signature;
+    for(const name of names)swatches.style.setProperty(name,colors[name]??'');
+    swatches.replaceChildren(...names.map(name=>{
+      const item=document.createElement('li');
+      const swatch=document.createElement('span');
+      swatch.className='palette-swatch';
+      swatch.style.backgroundColor=`var(${name}, transparent)`;
+      swatch.setAttribute('aria-hidden','true');
+      const description=document.createElement('span');
+      const variable=document.createElement('code');
+      variable.textContent=name+(colors[name]?' · '+colors[name]:'');
+      description.append(colorRoles[name],variable);
+      item.append(swatch,description);
+      return item;
+    }));
+  }
+
+  $('palette-choice','select').addEventListener('change',event=>{
+    const option=paletteOptions[Number((event.currentTarget as HTMLSelectElement).value)];
+    if(!option)return;
+    cssCode=applyPaletteColors(cssCode,option.colors);
+    saveDraft();
+    switchTab('css');
+    renderPreview();
+  });
+
   function selectLesson(id: number){
     if(!Number.isInteger(id)||id<1||id>lessons.length)return;
     current=id-1;state.lastId=id;store();expanded=lessons[current].chapter;
@@ -1364,10 +1529,21 @@ ${LAB_GALLERY_ITEMS}
     $('crumb-chapter').textContent=chapters[task.chapter].name;
     $('crumb-num').textContent='Lekcja '+lessonPosition(task.id);
     $('lesson-title').textContent=task.title;
-    $('lesson-counter').textContent='Zadanie '+lessonPosition(task.id)+' / '+lessons.length;
+    $('lesson-counter').textContent=(task.livePreview?'Lekcja ':'Zadanie ')+lessonPosition(task.id)+' / '+lessons.length;
+    $('open-exercise').textContent=task.livePreview?'⌨ 2. Edytor i podgląd':'⌨ 2. Ćwiczenie';
+    $('theory-kicker').textContent=task.livePreview?'Technologie 2026':'Najpierw zrozum, potem napisz kod';
+    $('theory-next').textContent=task.livePreview?'Otwórz edytor i podgląd →':'Rozumiem — przejdź do zadania →';
+    for(const id of ['exercise-intro','exercise-actions','check-shortcut']){
+      $(id).hidden=!!task.livePreview;
+    }
+    $('exercise-workspace').classList.toggle('live-preview',!!task.livePreview);
+    $('preview-panel').setAttribute('aria-label',task.livePreview?'Podgląd na żywo':'Podgląd Twojej strony');
+    $('preview-heading').textContent=task.livePreview?'◩ Podgląd na żywo':'◩ Podgląd strony';
+    $('preview-frame').title=task.livePreview?'Technologie 2026 — '+task.title:'Bezpieczny podgląd wpisanego kodu';
+    $('next-btn').textContent=task.livePreview?'Następna lekcja →':'Następne zadanie →';
     $('task-goal').innerHTML=inline(task.goal);
     $('info-text').innerHTML=inline(task.info);
-    $('tab-css').hidden=task.mode==='html'||javascript;
+    $('tab-css').hidden=(task.mode==='html'&&!task.livePreview)||javascript;
     $('tab-html').hidden=javascript;
     $('tab-javascript').hidden=!usesJavaScript(task);
     $('emmet-editor-shortcut').hidden=javascript;
@@ -1376,6 +1552,7 @@ ${LAB_GALLERY_ITEMS}
     if(javascript)renderExerciseHTML(task);
     $('preview-btn').textContent=usesJavaScript(task)?'▷ Uruchom kod':'▷ Tylko podgląd';
     $('editor-context').innerHTML=task.mode==='html'?'W edytorze znajduje się <strong>cały dokument HTML</strong>: <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> i <code>&lt;body&gt;</code>. Tekst z <code>title</code> pojawia się na pasku „Tytuł karty” po odświeżeniu podglądu. Pod paskiem zobaczysz treść z <code>body</code>.':'Zakładka <strong>HTML</strong> zawiera cały dokument, a w zakładce <strong>CSS</strong> wpisujesz style. Aplikacja dodaje te style do <code>head</code> podczas podglądu.';
+    if(task.livePreview)$('editor-context').textContent='Zmieniaj HTML i CSS w zakładkach edytora. Podgląd odświeża się podczas pisania, a szkic zapisuje się na tym urządzeniu.';
     if(javascript)$('editor-context').textContent='Edytujesz JavaScript. Kliknij „Uruchom kod”, aby zobaczyć efekt na stronie i wpisy w konsoli.';
     if(task.mode==='full')$('editor-context').textContent='Edytujesz strukturę w HTML, wygląd w CSS i zachowanie formularza w JavaScript. Kliknij „Uruchom kod”, aby wypróbować wszystkie trzy części razem.';
     if(task.id===cssResetLessonId)$('editor-context').textContent='Zakładka CSS to plik style.css. Gotowy plik reset.css oraz style.css podłączasz w nagłówku dokumentu HTML.';
@@ -1383,6 +1560,7 @@ ${LAB_GALLERY_ITEMS}
     $('hint-btn','button').disabled=!task.hints.length;
     $('next-btn','button').disabled=lessonPosition(task.id)===lessons.length;
     $('frame-shell').classList.toggle('wide-preview',!!task.widePreview);
+    configurePalette(task);
     hideFeedback();switchTab(activeTab,true);renderTheory(task);setLessonView('theory');renderSidebar();renderPreview();
   }
   function updateEditorStatus(){
@@ -1403,6 +1581,7 @@ ${LAB_GALLERY_ITEMS}
       paintCode();
     }
     updateEditorStatus();
+    refreshPalette();
     refreshSyntaxStatus();
   }
   function highlightCode(source: string,lang: string){
@@ -1433,19 +1612,27 @@ ${LAB_GALLERY_ITEMS}
     $('highlighted').scrollTop=$('editor','textarea').scrollTop;$('highlighted').scrollLeft=$('editor','textarea').scrollLeft;
     $('line-nums').scrollTop=$('editor','textarea').scrollTop;
   }
+  let livePreviewTimer: ReturnType<typeof setTimeout>;
   function flushEditor(value: string){
     if(activeTab==='html')htmlCode=value;
-    else if(activeTab==='css')cssCode=value;
+    else if(activeTab==='css'){
+      cssCode=value;
+      refreshPalette();
+    }
     else jsCode=value;
     saveDraft();
     if(!monacoEditor)paintCode();
     refreshSyntaxStatus();hideFeedback();
+    if(lessons[current].livePreview){
+      clearTimeout(livePreviewTimer);
+      livePreviewTimer=setTimeout(()=>renderPreview(),220);
+    }
   }
   function docSource(task=lessons[current]){
     const h=htmlCode;
     // Mark defaults so metadata exercises can grade only the student's tags.
     const meta=`<meta charset="utf-8" data-course-preview><meta data-course-preview name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'">`;
-    const studentSheet=`<style id="student-css">${escapeStyle(cssCode)}</style>`;
+    const studentSheet=task.livePreview&&!cssCode?'':`<style id="student-css">${escapeStyle(cssCode)}</style>`;
     if(task.id===cssResetLessonId){
       const doc=new DOMParser().parseFromString(h,'text/html');
       for(const link of doc.head.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"][href]')){
@@ -1651,6 +1838,7 @@ ${LAB_GALLERY_ITEMS}
   }
 
   function renderPreview(test=false){
+    clearTimeout(livePreviewTimer);
     const task=lessons[current];
     const javascript=usesJavaScript(task);
     const jsFrame=$('javascript-preview-frame','iframe');
@@ -1673,7 +1861,16 @@ ${LAB_GALLERY_ITEMS}
           const doc=iframe.contentDocument;
           const title=doc?.title.trim()||'Brak tytułu';
           updatePreviewTitle(title);
-          if(doc)hydrateAssets(doc);
+          if(doc){
+            hydrateAssets(doc);
+            if(task.livePreview){
+              // Podglądy zawierają tylko jedną stronę. Zachowaj nawigację po jej sekcjach.
+              doc.addEventListener('click',event=>{
+                const link=(event.target as Element).closest('a[href]');
+                if(link&&!link.getAttribute('href').startsWith('#'))event.preventDefault();
+              });
+            }
+          }
           resolve(doc);
         }catch(err){resolve(null);}
       };
@@ -1862,19 +2059,27 @@ ${LAB_GALLERY_ITEMS}
           syntaxError(errors,source,offset,'Wygląda na brak średnika `;` między dwiema deklaracjami.','CSS');
       }
     }
-    function parseRules(text: string,base: number){
+    function parseRules(text: string,base: number,inStyle=false){
       let i=0;
       while(i<text.length&&errors.length<MAX_SYNTAX_ERRORS){
         while(i<text.length&&/\s/.test(text[i]))i++;
         if(i>=text.length)break;
-        const ruleStart=i;let quote=null,parens=0;
+        const ruleStart=i;let quote=null,parens=0,brackets=0;
         for(;i<text.length;i++){
           const ch=text[i];
           if(quote){if(ch==='\\')i++;else if(ch===quote)quote=null;continue;}
+          if(ch==='\\'){i++;continue;}
           if(ch==='"'||ch==="'"){quote=ch;continue;}
           if(ch==='(')parens++;
           else if(ch===')')parens=Math.max(0,parens-1);
-          else if(!parens&&(ch==='{'||ch==='}'||ch===';'))break;
+          else if(ch==='[')brackets++;
+          else if(ch===']')brackets=Math.max(0,brackets-1);
+          else if(!parens&&!brackets&&(ch==='{'||ch==='}'||ch===';'))break;
+        }
+        // Reguła stylu może zawierać zarówno deklaracje, jak i zagnieżdżone selektory.
+        if(inStyle&&(i>=text.length||text[i]===';')){
+          checkDeclarations(text.slice(ruleStart,i),base+ruleStart);
+          i++;continue;
         }
         if(i>=text.length){
           syntaxError(errors,source,base+ruleStart,'Brakuje `{` i bloku deklaracji CSS. Przykład: h1 { color: blue; }.','CSS');break;
@@ -1884,21 +2089,26 @@ ${LAB_GALLERY_ITEMS}
         }
         const selector=text.slice(ruleStart,i).trim();
         if(!selector)syntaxError(errors,source,base+ruleStart,'Przed `{` brakuje selektora, np. `h1`.','CSS');
-        const innerStart=++i;let depth=1;quote=null;
+        const innerStart=++i;let depth=1;quote=null;parens=0; brackets=0;
         for(;i<text.length;i++){
           const ch=text[i];
           if(quote){if(ch==='\\')i++;else if(ch===quote)quote=null;continue;}
+          if(ch==='\\'){i++;continue;}
           if(ch==='"'||ch==="'"){quote=ch;continue;}
-          if(ch==='{')depth++;
-          else if(ch==='}'){
+          if(ch==='(')parens++;
+          else if(ch===')')parens=Math.max(0,parens-1);
+          else if(ch==='[')brackets++;
+          else if(ch===']')brackets=Math.max(0,brackets-1);
+          else if(!parens&&!brackets&&ch==='{')depth++;
+          else if(!parens&&!brackets&&ch==='}'){
             depth--;if(!depth)break;
           }
         }
         if(depth){syntaxError(errors,source,base+ruleStart,'Nie zamknięto bloku CSS. Dodaj `}`.','CSS');break;}
         const inner=text.slice(innerStart,i);
-        if(/^@(?:media|supports|container|layer)\b/i.test(selector))parseRules(inner,base+innerStart);
-        else if(/^@keyframes\b/i.test(selector))parseRules(inner,base+innerStart);
-        else checkDeclarations(inner,base+innerStart);
+        const groupingRule=/^@(?:media|supports|container|layer|scope)\b/i.test(selector);
+        const keyframes=/^@(?:-webkit-)?keyframes\b/i.test(selector);
+        parseRules(inner,base+innerStart,!keyframes&&(!groupingRule||inStyle));
         i++;
       }
     }
@@ -1971,9 +2181,9 @@ ${LAB_GALLERY_ITEMS}
   }
   let running=false;
   async function verify(){
-    if(running)return;
-    running=true;$('check-btn','button').disabled=true;
     const task=lessons[current];
+    if(running||task.livePreview)return;
+    running=true;$('check-btn','button').disabled=true;
     const javascript=usesJavaScript(task);
     const checkedCode=jsCode,checkedHTML=htmlCode,checkedCSS=cssCode;
     let results;
@@ -2070,7 +2280,7 @@ ${LAB_GALLERY_ITEMS}
     setFeedback('note','Wstawiono przykładowe rozwiązanie.',null,'Prześledź kod w edytorze, a następnie kliknij „Sprawdź odpowiedź”, aby zobaczyć, jakie warunki sprawdza aplikacja.');
   });
   $('reset-code').addEventListener('click',()=>{
-    const task=lessons[current];htmlCode=task.starterHTML;cssCode=task.starterCSS;jsCode=task.starterJS||'';saveDraft();switchTab(defaultTab(task));renderPreview();hideFeedback();notify('Przywrócono kod startowy tego zadania.');
+    const task=lessons[current];htmlCode=task.starterHTML;cssCode=task.starterCSS;jsCode=task.starterJS||'';saveDraft();switchTab(defaultTab(task));renderPreview();hideFeedback();notify(task.livePreview?'Przywrócono kod początkowy etapu.':'Przywrócono kod startowy tego zadania.');
   });
   $('next-btn','button').addEventListener('click',()=>selectLesson(courseOrder[lessonPosition(lessons[current].id)]));
   $('reset-progress').addEventListener('click',()=>{

@@ -1,6 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
-import { lessons } from '../src/course';
+import { createServer } from 'vite';
 import type { Lesson } from '../src/types';
+
+// Load the registry through Vite so lesson assets imported with ?raw are available.
+const vite = await createServer({ configFile: false, server: { middlewareMode: true, watch: null, ws: false } });
+let exercises: Lesson[];
+try {
+  const { lessons } = await vite.ssrLoadModule('/src/course.ts') as typeof import('../src/course');
+  exercises = lessons.filter(lesson => !lesson.livePreview);
+} finally {
+  await vite.close();
+}
 
 async function openExercise(page: Page, lesson: Lesson) {
   // Test grading independently of optional CDN resources.
@@ -18,7 +28,7 @@ async function openExercise(page: Page, lesson: Lesson) {
   await page.locator('#theory-next').click();
 }
 
-for (const lesson of lessons) {
+for (const lesson of exercises) {
   test(`Exercise ${lesson.id} accepts its provided solution`, async ({ page }) => {
     await openExercise(page, lesson);
     await page.locator('#solution-btn').click();
@@ -36,7 +46,7 @@ for (const { name, tag, check } of [
   { name: 'viewport', tag: /<meta name="viewport"[^>]+>/, check: 'Strona dopasowuje się do szerokości ekranu' },
 ]) {
   test(`Exercise 66 rejects a solution that omits the ${name} tag`, async ({ page }) => {
-    const lesson = lessons[65];
+    const lesson = exercises.find(({ id }) => id === 66);
     await openExercise(page, lesson);
     await page.locator('#editor').fill(lesson.answerHTML.replace(tag, ''));
     await page.locator('#check-btn').click();

@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 const monacoCdn = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/';
 
-async function openMonaco(page: Page, lessonId: number) {
+async function openMonaco(page: Page, lessonId: number, clearEditor = true) {
   // Use the installed, pinned Monaco build, including its language workers.
   // Keep the tests independent of the public CDN.
   await page.context().route('https://cdn.jsdelivr.net/**', async route => {
@@ -24,6 +24,7 @@ async function openMonaco(page: Page, lessonId: number) {
   await page.locator('#theory-next').click();
   await expect(page.locator('#monaco-host .monaco-editor')).toBeVisible();
   await expect(page.locator('#fallback-editor')).toBeHidden();
+  if (!clearEditor) return;
   await page.locator('#monaco-host .view-lines').click();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('Backspace');
@@ -130,3 +131,21 @@ for (const hasTouch of [false, true]) {
     });
   });
 }
+
+test('accepts native CSS nesting in the final wireframe lesson', async ({ page }) => {
+  await openMonaco(page, 80, false);
+  await page.locator('#tab-css').click();
+  const status = page.locator('#syntax-status');
+  await expect(status).toHaveText('✓ Składnia bez wykrytych błędów');
+  const cssMarkers = () => page.evaluate(() => window.monaco.editor
+    .getModelMarkers({ owner: 'html-academy' })
+    .filter(marker => marker.source === 'CSS')
+    .map(marker => marker.message));
+  expect(await cssMarkers()).toEqual([]);
+
+  await page.evaluate(() => window.monaco.editor.getModels()
+    .find(model => model.getLanguageId() === 'css')
+    .setValue('.nav { @media (max-width: 700px) { & a { color red; } } }'));
+  await expect(status).toHaveText('⚠ 1 błąd składni');
+  expect(await cssMarkers()).toEqual([expect.stringContaining('Brakuje dwukropka')]);
+});
