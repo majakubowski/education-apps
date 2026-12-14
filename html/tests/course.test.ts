@@ -98,7 +98,9 @@ describe('wireframe CSS steps', () => {
       expect(lesson.starterHTML).toBe(html);
       expect(lesson.answerHTML).toBe(html);
       expect(lesson.starterCSS).toBe(lesson.answerCSS);
-      const steps = wireframeCSSSteps(lesson.id, lesson.answerCSS, lessons[lesson.id - 2].answerCSS);
+      const stageNumber = lesson.id - 77;
+      if (stageNumber === 0) continue;
+      const steps = wireframeCSSSteps(lesson.id, stage(stageNumber), stageNumber > 1 ? stage(stageNumber - 1) : '');
       for (const step of steps) {
         expect(doc.querySelector(step.highlight), step.title).not.toBeNull();
         expect(step.observation, step.title).toBeTruthy();
@@ -131,8 +133,12 @@ describe('wireframe CSS steps', () => {
   it('keeps the existing grid and restores changed values in the comparison preview', () => {
     const step = wireframeCSSSteps(79, stage(2), stage(1)).find(step => step.highlight === 'main');
     expect(step.code).toContain('grid-template-areas: "hero hero" "news sidebar";');
-    expect(step.code).not.toContain('grid-template-columns');
-    expect(step.code).not.toContain('display: grid');
+    expect(step.code).toContain('grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);');
+    expect(step.code).toContain('display: grid');
+    expect(step.code).toContain('grid-area: hero;');
+    expect(step.code).toContain('grid-area: news;');
+    expect(step.code).toContain('grid-area: sidebar;');
+    expect(step.preview).not.toContain('grid-column: 1 / -1;');
     expect(step.without).toContain('main {\n  display: grid;');
     expect(step.without).toContain('grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);');
     expect(step.without).toContain('gap: 16px;');
@@ -152,10 +158,30 @@ describe('wireframe CSS steps', () => {
     expect(menu.preview).not.toContain('clamp(26px, 4.5vw, 46px)');
     expect(menu.preview).not.toContain('prefers-reduced-motion');
     expect(steps.at(-1).preview).toBe(stage(3));
-    expect(steps.find(step => step.highlight === 'article, aside').code).toBe('');
+    expect(steps.find(step => step.highlight === 'article, aside').code).toContain('border-radius: 14px;');
     const newsChanges = steps.find(step => step.highlight === '#news').code;
     expect(newsChanges).toContain('& > h2');
-    expect(newsChanges).not.toContain('font-size: 23px');
+    expect(newsChanges).toContain('font-size: 23px;');
+  });
+
+  it.each([1, 2, 3])('uses excerpts from the complete stage %i stylesheet', number => {
+    const css = stage(number);
+    const steps = wireframeCSSSteps(77 + number, css, number === 1 ? '' : stage(number - 1));
+    const withoutComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
+
+    expect(withoutComments(steps.map(step => step.code).join('\n'))).toBe(withoutComments(css));
+    expect(steps.at(-1).preview).toBe(css);
+  });
+
+  it('lets clamp replace the old mobile heading sizes in the relevant steps', () => {
+    const steps = wireframeCSSSteps(80, stage(3), stage(2));
+    const logo = steps.find(step => step.title.includes('gradient na litery'));
+    const welcome = steps.find(step => step.highlight === '#home');
+
+    expect(logo.without).toContain('font-size: 24px;');
+    expect(logo.preview).not.toContain('font-size: 24px;');
+    expect(welcome.without).toContain('font-size: 26px;');
+    expect(welcome.preview).not.toContain('font-size: 26px;');
   });
 });
 

@@ -114,6 +114,17 @@ main {
 
 #home {
     grid-area: hero; /* Umieszcza powitanie w górnym wierszu. */
+}
+
+#news {
+    grid-area: news; /* Umieszcza aktualności w lewej kolumnie. */
+}
+
+aside {
+    grid-area: sidebar; /* Umieszcza panel w prawej kolumnie. */
+}
+
+#home {
     display: flex; /* Ułatwia rozmieszczenie treści. */
     flex-direction: column; /* Układa treść pionowo. */
     align-items: flex-start; /* Nie rozciąga przycisku na całą szerokość. */
@@ -148,7 +159,6 @@ main {
 
 /* Aktualności i panel boczny. */
 #news {
-    grid-area: news; /* Umieszcza aktualności w lewej kolumnie. */
     display: grid; /* Układa artykuły w kolejnych wierszach. */
     gap: 16px; /* Oddziela karty. */
 
@@ -178,7 +188,6 @@ article, aside {
 }
 
 aside {
-    grid-area: sidebar; /* Umieszcza panel w prawej kolumnie. */
     display: flex; /* Porządkuje sekcje panelu. */
     flex-direction: column; /* Układa sekcje pionowo. */
     gap: 24px; /* Oddziela skróty od ciekawostki. */

@@ -26,7 +26,7 @@ const clamp: Comparison = {
 
 const navigation: Comparison = {
   title: 'Płaskie selektory',
-  explanation: 'Przykład rozpisuje zagnieżdżenie i znak `&` jako osobne selektory. Wynik zmiany tła jest taki sam. Najedź na pozycję menu lub użyj klawisza Tab w podglądzie.',
+  explanation: 'Przykład rozpisuje zagnieżdżenie i znak `&` jako osobne selektory. Najedź na pozycję menu, żeby porównać zmianę tła i koloru tekstu.',
   alternative: 'header nav a[aria-current="page"], header nav a:hover { background: var(--surface); color: var(--primary-dark); }',
 };
 
