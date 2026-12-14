@@ -1325,9 +1325,7 @@ ${LAB_GALLERY_ITEMS}
           <button type="button" class="btn btn-secondary" id="css-step-next">Następny →</button>
         </div>
         <p id="css-step-explanation"></p>
-        ${previousCSS?'<p>Fragment pokazuje deklaracje dodane lub zmienione względem poprzedniego etapu.</p>':''}
         <pre class="lab-code" data-language="css" id="css-step-code"></pre>
-        <p id="css-step-unchanged" hidden>Ten fragment ma takie same deklaracje jak w poprzednim etapie.</p>
         <div class="css-walkthrough-controls">
           <label for="css-step-variant">Reguły w podglądzie</label>
           <select id="css-step-variant"></select>
@@ -1372,7 +1370,7 @@ ${LAB_GALLERY_ITEMS}
       const showAlternative=variant.value==='alternative';
       const hasSample=variant.value==='sample'||showAlternative;
       const additional=(hasSample?comparison?.sample??'':'')+(showAlternative?comparison.alternative:'');
-      const outline=highlight.checked?`${step.highlight} { outline: 2px dashed #465cc5; outline-offset: -2px; }`:'';
+      const outline=highlight.checked?`:is(${step.highlight}):not(:focus-visible) { outline: 2px dashed #465cc5; outline-offset: -2px; }`:'';
       $('css-step-alternative').hidden=!showAlternative;
       if(showAlternative)setHighlightedExample($('css-step-alternative'),comparison.alternative,'css');
       frame.srcdoc=markup.replace('<head>',()=>`<head>${policy}<style>${css}
@@ -1387,10 +1385,7 @@ ${outline}</style>`);
       const comparison=wireframeCSSComparison(step.title);
       $('css-step-explanation').innerHTML=inline(step.explanation);
       $('css-step-observation').textContent=step.observation;
-      const code=step.code;
-      $('css-step-code').hidden=!code;
-      $('css-step-unchanged').hidden=!!code;
-      setHighlightedExample($('css-step-code'),code,'css');
+      setHighlightedExample($('css-step-code'),step.code,'css');
       variant.replaceChildren(new Option('Ze zmianami kroku','with'),new Option('Bez zmian z tego kroku','without'));
       if(comparison?.sample)variant.add(new Option('Reguły kroku z długą treścią','sample'));
       if(comparison)variant.add(new Option(comparison.title,'alternative'));

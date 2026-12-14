@@ -38,49 +38,6 @@ function declarationKey(context: string, selector: string, declaration: string) 
   return context + '\n' + selector + '\n' + declaration.split(':', 1)[0].trim();
 }
 
-function normalized(declaration: string) {
-  return declaration.replace(/\s+/g, ' ');
-}
-
-export function compareCSSWith(previousCSS: string) {
-  const previous = new Map<string, string>();
-
-  function collect(rules: Rule[], parents: string[] = [], context = '') {
-    for (const rule of rules) {
-      if (rule.header.startsWith('@media')) {
-        collect(rule.nested, parents, context + '\n' + rule.header);
-        continue;
-      }
-      const selectors = selectorsFor(rule.header, parents);
-      for (const declaration of rule.declarations) {
-        for (const selector of selectors) {
-          previous.set(declarationKey(context, selector, declaration), declaration);
-        }
-      }
-      collect(rule.nested, selectors, context);
-    }
-  }
-
-  function renderChanges(rules: Rule[], parents: string[] = [], context = ''): string[] {
-    return rules.flatMap(rule => {
-      if (rule.header.startsWith('@media')) {
-        const contents = renderChanges(rule.nested, parents, context + '\n' + rule.header);
-        return contents.length ? [formatBlock(rule.header, contents)] : [];
-      }
-      const selectors = selectorsFor(rule.header, parents);
-      const declarations = rule.declarations.filter(declaration => selectors.some(selector =>
-        normalized(previous.get(declarationKey(context, selector, declaration)) ?? '') !== normalized(declaration),
-      ));
-      const nested = renderChanges(rule.nested, selectors, context);
-      const contents = [...declarations.map(declaration => declaration + ';'), ...nested];
-      return contents.length ? [formatBlock(rule.header, contents)] : [];
-    });
-  }
-
-  collect(readRules(previousCSS));
-  return (css: string) => renderChanges(readRules(css)).join('\n\n');
-}
-
 export function previewCSSByStep(previousCSS: string, fragments: string[], fullCSS: string) {
   const declarationSteps = new Map<string, number>();
   const selectorSteps = new Map<string, number>();
@@ -121,6 +78,8 @@ export function previewCSSByStep(previousCSS: string, fragments: string[], fullC
         const selectorStep = selectorSteps.get(context + '\n' + selector);
         const declarations = rule.declarations.filter(declaration => {
           const replacement = declarationSteps.get(declarationKey(context, selector, declaration))
+            // Gdy znika mobilne nadpisanie, nowa wartość bazowa obowiązuje od jej kroku.
+            ?? (context ? declarationSteps.get(declarationKey('', selector, declaration)) : undefined)
             ?? selectorStep ?? mediaSteps.get(context) ?? last;
           return replacement > step;
         });
