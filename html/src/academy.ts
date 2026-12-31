@@ -988,7 +988,7 @@ ${LAB_GALLERY_ITEMS}
   }
   lessons.forEach(task=>{
     task.starterHTML=completeDocument(task.starterHTML,task);
-    task.answerHTML=completeDocument(task.answerHTML,task);
+    if(task.hasSolution!==false)task.answerHTML=completeDocument(task.answerHTML,task);
   });
   // MECHANIZM APLIKACJI — wszystko działa lokalnie w przeglądarce
   const STORAGE_KEY='html-academy-progress-v1';
@@ -1270,6 +1270,7 @@ ${LAB_GALLERY_ITEMS}
     $('theory-heading').textContent=task.title;
     $('theory-lead').innerHTML=inline(item.what);
     $('theory-overview').hidden=!item.example&&!item.steps.length;
+    $('theory-code').parentElement.hidden=!item.example;
     renderTheoryExample(task);
     $('theory-points').replaceChildren();
     item.steps.forEach(point=>{const li=document.createElement('li');li.innerHTML=inline(point);$('theory-points').append(li);});
@@ -1283,8 +1284,9 @@ ${LAB_GALLERY_ITEMS}
       `<details><summary>${inline(question)}</summary><p>${inline(answer)}</p></details>`
     ).join('');
     const diagram=$('wireframe-diagram');
-    diagram.hidden=task.id!==wireframeHTMLLessonId;
-    diagram.innerHTML=diagram.hidden?'':wireframeDiagram;
+    const diagramMarkup=task.wireframe??(task.id===wireframeHTMLLessonId?wireframeDiagram:'');
+    diagram.hidden=!diagramMarkup;
+    diagram.innerHTML=diagramMarkup;
     renderTheoryVisual(task);
     if(task.livePreview&&task.answerCSS)renderWireframeCSSWalkthrough(task);
     highlightInlineTheoryCode();
@@ -1588,6 +1590,8 @@ ${outline}</style>`);
     if(task.id===cssResetLessonId)$('editor-context').textContent='Zakładka CSS to plik style.css. Gotowy plik reset.css oraz style.css podłączasz w nagłówku dokumentu HTML.';
     $('hint-btn','button').textContent='Podpowiedź'+(task.hints.length?' (1/'+task.hints.length+')':'');
     $('hint-btn','button').disabled=!task.hints.length;
+    $('solution-btn','button').hidden=task.hasSolution===false;
+    $('solution-btn','button').disabled=task.hasSolution===false;
     $('next-btn','button').disabled=lessonPosition(task.id)===lessons.length;
     $('frame-shell').classList.toggle('wide-preview',!!task.widePreview);
     configurePalette(task);
@@ -2305,6 +2309,7 @@ ${outline}</style>`);
   });
   $('solution-btn').addEventListener('click',()=>{
     const task=lessons[current];
+    if(task.hasSolution===false)return;
     htmlCode=task.answerHTML;cssCode=task.answerCSS;jsCode=task.answerJS||'';saveDraft();
     switchTab(defaultTab(task));
     renderPreview();

@@ -17,6 +17,19 @@ describe('course registry', () => {
     expect(lessons[75].title).toBe('Selektory CSS — znacznik, klasa i id');
   });
 
+  it('registers the independent wireframe lesson without a model solution', () => {
+    const lesson = lessons.find(({ id }) => id === 81);
+    expect(lesson).toMatchObject({
+      chapter: 10, mode: 'both', hasSolution: false, starterHTML: '', starterCSS: '',
+      answerHTML: '', answerCSS: '', checkWidths: [390, 768, 1100],
+    });
+    expect(lesson.theory.example).toBe('');
+    expect(lesson.checks.length).toBeGreaterThan(0);
+    const diagram = new DOMParser().parseFromString(lesson.wireframe, 'text/html');
+    expect(diagram.querySelectorAll('svg.wireframe')).toHaveLength(2);
+    expect(diagram.querySelectorAll('input[name="wireframe-mode"]')).toHaveLength(3);
+  });
+
   it('groups lessons by chapter and preserves their order within each chapter', () => {
     const grouped = chapters.flatMap((_, chapter) =>
       lessons.filter((lesson) => lesson.chapter === chapter).map(({ id }) => id),

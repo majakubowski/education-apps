@@ -54,3 +54,8 @@ To add a lesson, give it the next available `id`, set `chapter` to the
 section's index in `chapters`, and add its import and entry at the end of
 `lessons` in `src/course.ts`. The menu groups lessons by chapter. Keep the IDs
 of existing lessons stable because saved progress and drafts refer to them.
+
+For an independent exercise without a model solution, set `hasSolution: false`
+and leave the answer fields empty. The solution button is hidden, but the normal
+editor and grading checks remain available. Use `wireframe` for an optional
+HTML/SVG diagram in the theory view.
