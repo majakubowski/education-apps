@@ -28,7 +28,7 @@ async function openExercise(page: Page, lesson: Lesson) {
   await page.locator('#theory-next').click();
 }
 
-for (const lesson of exercises) {
+for (const lesson of exercises.filter(lesson => lesson.hasSolution !== false)) {
   test(`Exercise ${lesson.id} accepts its provided solution`, async ({ page }) => {
     await openExercise(page, lesson);
     await page.locator('#solution-btn').click();
@@ -56,3 +56,27 @@ for (const { name, tag, check } of [
     await expect(page.locator('.lesson-button.selected')).not.toHaveClass(/\bdone\b/);
   });
 }
+
+test('Exercise 81 offers an independent HTML/CSS exercise without a solution', async ({ page }) => {
+  const lesson = exercises.find(({ id }) => id === 81);
+  await openExercise(page, lesson);
+  await expect(page.locator('#solution-btn')).toBeHidden();
+  await expect(page.locator('#editor')).toHaveValue('');
+  await page.locator('#tab-css').click();
+  await expect(page.locator('#editor')).toHaveValue('');
+  await page.locator('#check-btn').click();
+  await expect(page.locator('#feedback.failure')).toBeVisible();
+  await expect(page.locator('.lesson-button.selected')).not.toHaveClass(/\bdone\b/);
+  await page.locator('#open-theory').click();
+  const diagram = page.locator('#wireframe-diagram');
+  await expect(diagram).toBeVisible();
+  await expect(diagram.locator('.wireframe-desktop')).toBeVisible();
+  await expect(page.locator('#theory-code')).toBeHidden();
+  await diagram.locator('input[value="phone"]').check();
+  await expect(diagram.locator('.wireframe-mobile')).toBeVisible();
+  await expect(diagram.locator('.wireframe-desktop')).toBeHidden();
+  await diagram.locator('input[value="blocks"]').check();
+  await expect(diagram.locator('.wireframe-mobile .wireframe-blocks')).toBeVisible();
+  await diagram.locator('input[value="tags"]').check();
+  await expect(diagram.locator('.wireframe-mobile .wireframe-tags')).toBeVisible();
+});
