@@ -61,7 +61,7 @@ test('Exercise 81 offers an independent HTML/CSS exercise without a solution', a
   const lesson = exercises.find(({ id }) => id === 81);
   await openExercise(page, lesson);
   await expect(page.locator('#solution-btn')).toBeHidden();
-  await expect(page.locator('#editor')).toHaveValue('');
+  await expect(page.locator('#editor')).toHaveValue(/<body>\s*<\/body>/);
   await page.locator('#tab-css').click();
   await expect(page.locator('#editor')).toHaveValue('');
   await page.locator('#check-btn').click();

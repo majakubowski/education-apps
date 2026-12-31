@@ -988,7 +988,7 @@ ${LAB_GALLERY_ITEMS}
   }
   lessons.forEach(task=>{
     task.starterHTML=completeDocument(task.starterHTML,task);
-    task.answerHTML=completeDocument(task.answerHTML,task);
+    if(task.hasSolution!==false)task.answerHTML=completeDocument(task.answerHTML,task);
   });
   // MECHANIZM APLIKACJI — wszystko działa lokalnie w przeglądarce
   const STORAGE_KEY='html-academy-progress-v1';
